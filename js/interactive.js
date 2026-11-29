@@ -26,36 +26,42 @@ async function renderInteractiveSection() {
         <span id="interLinkTxt" style="font-size:12px; color:var(--text-muted); direction:ltr; word-break:break-all;"></span>
       </div>
     </div>
-    <div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("edit")} التحكم بالاختبارات الإلكترونية</h3></div><div id="interExams"></div></div>
+    <div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("note")} إرسال ورقة عمل للطلاب</h3></div>
+      <p style="color:var(--text-muted); font-size:12.5px; line-height:1.9; margin-bottom:10px;">اختر الدرس ثم انسخ الرابط أو الرسالة الجاهزة وأرسلها للطلاب (واتساب/منصة المدرسة). يحل الطالب الورقة ويسلّمها وتظهر درجته هنا، ثم <b>تُسحب تلقائياً إلى «المهام الأدائية»</b> عند فتح الحصة المرتبطة بالدرس في سجل المتابعة.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="interWs" style="${LEARN_SELECT_STYLE} max-width:360px;">${learnWsOptions()}</select>
+        <button class="btn-add" id="interWsCopy">${icon("link", 14)} نسخ رابط الورقة</button>
+        <button class="btn-add" id="interWsMsg">${icon("note", 14)} نسخ رسالة جاهزة</button>
+        <button class="btn-add" id="interWsPrint">${icon("folder", 14)} طباعة الورقة</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn-secondary" style="width:auto; padding:8px 14px;" id="interLessonsCopy">رابط الدروس</button>
+        <button class="btn-secondary" style="width:auto; padding:8px 14px;" id="interLabCopy">رابط المعمل الافتراضي</button>
+        <button class="btn-secondary" style="width:auto; padding:8px 14px;" id="interWsAllCopy">رابط كل أوراق العمل</button>
+      </div></div>
     <div class="section-card"><div class="section-head"><h3>${icon("chart")} نتائج الطلاب</h3></div><div id="interResults"><div class="empty-state">جاري التحميل...</div></div></div>`}`;
   hydrateIcons(area);
   if (!list.length) return;
   document.getElementById("interClass").addEventListener("change", (e) => { interClassId = e.target.value; interLoadClass(); });
   document.getElementById("interCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId), "تم نسخ رابط الطلاب"));
+  const wsKey = () => document.getElementById("interWs").value;
+  const clsName = () => { const o = document.getElementById("interClass"); return o ? o.options[o.selectedIndex].text : ""; };
+  document.getElementById("interWsCopy").addEventListener("click", () => learnCopy(learnWsLink(interClassId, wsKey()), "تم نسخ رابط الورقة — أرسله للطلاب"));
+  document.getElementById("interWsMsg").addEventListener("click", () => {
+    const l = learnLesson(wsKey());
+    learnCopy(`السلام عليكم ورحمة الله وبركاته\nطلابي الأعزاء (${clsName()})\nحلّوا ورقة العمل التفاعلية: «${l ? l.title : ""}»\nالرابط: ${learnWsLink(interClassId, wsKey())}\nاختر اسمك ثم أجب وسلّم الورقة وستُسجَّل درجتك تلقائياً.\nالمعلم: ${LEARN_TEACHER}`, "تم نسخ الرسالة — الصقها وأرسلها");
+  });
+  document.getElementById("interWsPrint").addEventListener("click", () => window.open(learnBase() + "print.html?w=" + wsKey() + "&f=1&key=0", "_blank"));
+  document.getElementById("interLessonsCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, "lessons"), "تم نسخ رابط الدروس"));
+  document.getElementById("interLabCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, "lab"), "تم نسخ رابط المعمل"));
+  document.getElementById("interWsAllCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, "ws"), "تم نسخ رابط أوراق العمل"));
   interLoadClass();
 }
 
 async function interLoadClass() {
   const cid = String(interClassId);
   document.getElementById("interLinkTxt").textContent = learnStudentLink(cid);
-  interLoadExams(cid);
   interLoadResults(cid);
-}
-
-async function interLoadExams(cid) {
-  const holder = document.getElementById("interExams"); if (!holder) return;
-  const { data } = await supabaseClient.from("mh_exam_access").select("exam_id, open").eq("class_id", cid);
-  const ac = {}; (data || []).forEach((a) => (ac[a.exam_id] = a.open));
-  holder.innerHTML = `<table class="grade-table"><thead><tr><th>الاختبار</th><th>النوع</th><th>الحالة</th><th></th></tr></thead><tbody>${LEARN_EXAMS.map((e) => `
-    <tr><td style="text-align:right">${escapeHtml(e.t)}</td><td>${e.kind === "written_exam" ? "تحريري" : "عملي"}</td>
-    <td><span style="font-weight:800; color:${ac[e.id] ? "#047857" : "#B91C1C"}">${ac[e.id] ? "مفتوح" : "مغلق"}</span></td>
-    <td><button class="btn-add" style="padding:6px 14px;" data-x="${e.id}" data-o="${ac[e.id] ? 0 : 1}">${ac[e.id] ? "إغلاق" : "فتح"}</button></td></tr>`).join("")}</tbody></table>
-    <p style="color:var(--text-muted); font-size:11.5px; margin-top:8px;">افتح الاختبار وقت الحصة فقط. لكل طالب محاولة واحدة.</p>`;
-  holder.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", async () => {
-    const { error } = await supabaseClient.from("mh_exam_access").upsert({ exam_id: b.dataset.x, class_id: cid, open: b.dataset.o === "1" }, { onConflict: "exam_id,class_id" });
-    if (error) { alert("تعذر التغيير: " + error.message); return; }
-    interLoadExams(cid);
-  }));
 }
 
 async function interLoadResults(cid) {
@@ -73,17 +79,7 @@ async function interLoadResults(cid) {
     const ws = r.filter((x) => x.kind === "worksheet"), ex = r.filter((x) => x.kind.startsWith("exam"));
     return { s, xp: l.reduce((a, b) => a + (b.xp || 0), 0), ch: l.length, wsn: ws.length, wsa: ws.length ? Math.round(ws.reduce((a, b) => a + 100 * b.score / (b.max || 1), 0) / ws.length) : null, ln: r.filter((x) => x.kind === "lesson").length, ex };
   });
-  holder.innerHTML = `<div class="grade-table-wrap"><table class="grade-table"><thead><tr><th>الطالب</th><th>المعمل XP</th><th>التحديات</th><th>أوراق العمل</th><th>متوسطها</th><th>الدروس</th><th>الاختبارات الإلكترونية</th></tr></thead><tbody>${rows.map((r) => `
+  holder.innerHTML = `<div class="grade-table-wrap"><table class="grade-table"><thead><tr><th>الطالب</th><th>المعمل XP</th><th>التحديات</th><th>أوراق العمل</th><th>متوسطها</th><th>الدروس</th></tr></thead><tbody>${rows.map((r) => `
     <tr><td class="student-name-cell">${escapeHtml(r.s.full_name)}</td><td>${r.xp}</td><td>${r.ch}/35</td><td>${r.wsn}</td><td>${r.wsa === null ? "—" : r.wsa + "%"}</td><td>${r.ln}</td>
-    <td style="text-align:right">${r.ex.length ? r.ex.map((x) => {
-      const e = learnExam(x.ref_id), started = x.detail && x.detail.status === "started";
-      return `<span style="display:inline-flex; gap:4px; align-items:center; margin:2px 0;">${escapeHtml(e ? e.t.replace(/^اختبار /, "") : x.ref_id)}: <b>${started ? "بدأ" : x.score + "/" + x.max}</b> <button class="sess-act" title="السماح بإعادة الاختبار" data-reset="${r.s.id}|${x.kind}|${x.ref_id}">↺</button></span><br>`;
-    }).join("") : "—"}</td></tr>`).join("")}</tbody></table></div>`;
-  holder.querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", async () => {
-    if (!confirm("حذف نتيجة هذا الاختبار والسماح للطالب بإعادته؟")) return;
-    const [sid, kind, ref] = b.dataset.reset.split("|");
-    const { error } = await supabaseClient.from("mh_results").delete().eq("student_id", sid).eq("kind", kind).eq("ref_id", ref);
-    if (error) { alert("تعذر الحذف: " + error.message); return; }
-    interLoadResults(cid);
-  }));
+</tr>`).join("")}</tbody></table></div>`;
 }

@@ -27,3 +27,10 @@ function learnLessonOptions(selected){
 function learnExamOptions(kind,selected){
   return '<option value="">— بدون ربط باختبار —</option>'+LEARN_EXAMS.filter((e)=>e.kind===kind).map((e)=>'<option value="'+e.id+'"'+(e.id===selected?" selected":"")+'>'+e.t+'</option>').join("");
 }
+
+const LEARN_TEACHER = "فيصل بن تويم الزهراني";
+function learnWsOptions() {
+  const parts = {};
+  LEARN_LESSONS.forEach((l) => { const k = l.part + " — " + l.unit; (parts[k] = parts[k] || []).push(l); });
+  return Object.keys(parts).map((k) => '<optgroup label="' + k + '">' + parts[k].map((l) => '<option value="' + l.id + '">' + l.title + '</option>').join("") + "</optgroup>").join("");
+}

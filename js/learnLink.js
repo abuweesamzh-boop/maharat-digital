@@ -6,7 +6,8 @@ function learnCopy(text, msg) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => prompt("انسخ الرابط:", text));
   else prompt("انسخ الرابط:", text);
 }
-function learnStudentLink(classId) { return learnBase() + "login.html?c=" + encodeURIComponent(classId); }
+function learnStudentLink(classId, go, extra) { return learnBase() + "login.html?c=" + encodeURIComponent(classId) + (go ? "&go=" + go : "") + (extra ? "&ws=" + encodeURIComponent(extra) : ""); }
+function learnWsLink(classId, lessonKey) { return learnStudentLink(classId, "ws", lessonKey); }
 
 /* حقل اختيار الدرس/الاختبار داخل نافذة إنشاء/تعديل الحصة */
 function learnPickerHtml(kind, selected) {
@@ -44,10 +45,11 @@ function renderLearnBar(sess, kind, students) {
           <button type="button" class="btn-add" id="lbWs">${icon("note", 14)} سحب ورقة العمل ← المهام الأدائية</button>
           ${hasLab ? `<button type="button" class="btn-add" id="lbLab">${icon("check", 14)} سحب المعمل ← التطبيق العملي</button>` : ""}`
         : `<button type="button" class="btn-add" id="lbToggle">…</button>
-          <button type="button" class="btn-add" id="lbExam">${icon("check", 14)} سحب درجات الاختبار الإلكتروني (من 30)</button>`}
+          <button type="button" class="btn-add" id="lbExam">${icon("check", 14)} نتائج هذا الاختبار (صفحة الاختبارات الإلكترونية)</button>
+          <button type="button" class="btn-add" id="lbPrint">${icon("note", 14)} طباعة نماذج ورقية</button>`}
         <button type="button" class="btn-secondary" id="lbLink">${icon("link", 14)} نسخ رابط الطلاب</button>
       </div>
-      <p style="color:var(--text-muted); font-size:11.5px; margin-top:10px; line-height:1.8;">بعد السحب راجع الدرجات ثم اضغط «حفظ الكل». ${isCont ? "ورقة العمل تُحتسب في عمود المهام الأدائية (من 10)." : "تُحوَّل درجة الاختبار الإلكتروني إلى الدرجة من 30."}</p>
+      <p id="learnAutoMsg" style="margin-top:10px; font-weight:700; color:var(--text-primary); font-size:12.5px;"></p><p style="color:var(--text-muted); font-size:11.5px; margin-top:6px; line-height:1.8;">بعد السحب راجع الدرجات ثم اضغط «حفظ الكل». ${isCont ? "ورقة العمل تُحتسب في عمود المهام الأدائية (من 10)." : "تُحوَّل درجة الاختبار الإلكتروني إلى الدرجة من 30."}</p>
     </div>`;
   hydrateIcons(holder);
   const classId = sess.class_id;
@@ -55,26 +57,35 @@ function renderLearnBar(sess, kind, students) {
   if (isCont) {
     document.getElementById("lbOpen").onclick = () => window.open(learnBase() + "lessons/" + key + ".html", "_blank");
     document.getElementById("lbWs").onclick = () => learnPullWorksheet(key, students);
+    learnPullWorksheet(key, students, true);
     const lb = document.getElementById("lbLab"); if (lb) lb.onclick = () => learnPullLab(key, students);
   } else {
     learnWireExamToggle(key, classId);
-    document.getElementById("lbExam").onclick = () => learnPullExam(key, kind, students);
+    document.getElementById("lbExam").onclick = () => { if (typeof examResGo === "function") examResGo(classId, key); };
+    document.getElementById("lbPrint").onclick = () => window.open(learnBase() + "print.html?e=" + key + "&f=2", "_blank");
   }
 }
 
-async function learnPullWorksheet(key, students) {
+async function learnPullWorksheet(key, students, auto) {
   const ids = students.map((s) => String(s.id));
   const { data, error } = await supabaseClient.from("mh_results").select("student_id, score, max").eq("kind", "worksheet").eq("ref_id", key).in("student_id", ids);
   if (error) { alert("تعذر سحب الدرجات: " + error.message); return; }
   const map = {}; (data || []).forEach((r) => (map[String(r.student_id)] = r));
   const missing = ids.filter((id) => !map[id]).length;
-  const zero = missing > 0 && confirm(`${missing} طالب لم يسلّموا ورقة العمل بعد.\nهل تسجّل لهم (0) كـ «لم ينفذ»؟\n(إلغاء = تترك درجاتهم كما هي)`);
+  const zero = !auto && missing > 0 && confirm(`${missing} طالب لم يسلّموا ورقة العمل بعد.\nهل تسجّل لهم (0) كـ «لم ينفذ»؟\n(إلغاء = تترك درجاتهم كما هي)`);
   let n = 0;
   document.querySelectorAll('#gradeTableBody .score-chips[data-field="tasks"]').forEach((g) => {
     const r = map[g.dataset.student];
     if (r) { setCircValue(g, String(learnRound((r.score / (r.max || 1)) * 10))); n++; }
     else if (zero) setCircValue(g, "0");
   });
+  if (auto) {
+    const m = document.getElementById("learnAutoMsg");
+    if (n > 0) {
+      if (m) m.innerHTML = `✅ سُحبت تلقائياً درجات <b>${n}</b> طالب من ورقة العمل إلى «المهام الأدائية» (${missing} لم يسلّموا بعد). راجع الحضور ثم اضغط <b>حفظ الكل</b>.`;
+    } else if (m) m.innerHTML = `⏳ لم يسلّم أي طالب ورقة هذا الدرس بعد (${missing} طالب). ستُسحب الدرجات تلقائياً عند فتح الحصة بعد التسليم.`;
+    return;
+  }
   alert(`تم تحديث ${n} طالب من ورقة العمل. راجع ثم اضغط «حفظ الكل».`);
 }
 
