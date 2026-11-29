@@ -225,6 +225,10 @@ function requireStudent(){const S=getStudent();if(!S){location.href='login.html'
 (function(){function f(){if(document.querySelector('header')||document.getElementById('foot')||!document.body)return;const e=document.createElement('footer');e.id='foot';e.className='foot';e.innerHTML='<b>منصة المهارات الرقمية</b> · إعداد وإشراف المعلم: <b>'+TEACHER+'</b>';document.body.appendChild(e)}
  new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',f)})();
 
+/* فتح الدروس/الأوراق: يرجع Set للمفتوح، أو null = الكل مسموح (معاينة/بدون قاعدة) */
+async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)return null;
+ try{const r=await DB.get('mh_exam_access','select=exam_id,open&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
+
 </script><script>const S=requireStudent();
 if(S){
 document.body.innerHTML=topbar(S)+`<div class="wrap"><div class="card hero"><h1>مرحباً ${esc(S.name)} 👋</h1><p style="margin:4px 0 0;opacity:.95">اختر ما تريد: تعلّم، تدرّب، ثم اختبر نفسك.</p></div>
@@ -233,6 +237,7 @@ document.body.innerHTML=topbar(S)+`<div class="wrap"><div class="card hero"><h1>
 <a class="tile" href="worksheets.html"><div class="ic">📝</div><h3>أوراق العمل</h3><p>ورقة تفاعلية لكل درس بتصحيح فوري</p></a>
 <a class="tile" href="exam.html"><div class="ic">🎯</div><h3>الاختبارات</h3><p>اختبارات تحريرية إلكترونية تُسجَّل درجتها في السجل</p></a></div>
 <div class="card"><h2 style="margin-bottom:8px">📊 درجاتي</h2><div id="st"><div class="msg">جارٍ التحميل…</div></div></div></div>`;
+(async()=>{const a=await openSet(S,'ls:'),b=await openSet(S,'ws:');if(a||b){const n=(a?a.size:0),m=(b?b.size:0);const bx=document.createElement('div');bx.className='card';bx.style.cssText='margin-bottom:18px;border-inline-start:5px solid #EE8A2B';bx.innerHTML='<h2 style="margin-bottom:6px">🔔 المفتوح لك الآن</h2>'+((n||m)?`<p>فتح المعلم لك <b>${n}</b> درساً و<b>${m}</b> ورقة عمل. ما عدا ذلك يُفتح تباعاً بحسب سير الحصص.</p>`:'<p>لم يفتح المعلم دروساً أو أوراقاً بعد. سيظهر هنا ما يُفتح لك.</p>');document.querySelector('.grid').after(bx)}})();
 (async()=>{flushQueue();const st=$('#st');
  if(!DB.on()||S.id==='guest'){st.innerHTML='<div class="msg">وضع الضيف: لا تُسجَّل الدرجات.</div>';return}
  try{const [lab,res]=await Promise.all([DB.get('lab_progress','select=challenge_id,xp,stars,passed&student_id=eq.'+encodeURIComponent(S.id)),DB.get('mh_results','select=kind,ref_id,title,score,max,updated_at&student_id=eq.'+encodeURIComponent(S.id)+'&order=updated_at.desc')]);

@@ -225,6 +225,10 @@ function requireStudent(){const S=getStudent();if(!S){location.href='login.html'
 (function(){function f(){if(document.querySelector('header')||document.getElementById('foot')||!document.body)return;const e=document.createElement('footer');e.id='foot';e.className='foot';e.innerHTML='<b>منصة المهارات الرقمية</b> · إعداد وإشراف المعلم: <b>'+TEACHER+'</b>';document.body.appendChild(e)}
  new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',f)})();
 
+/* فتح الدروس/الأوراق: يرجع Set للمفتوح، أو null = الكل مسموح (معاينة/بدون قاعدة) */
+async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)return null;
+ try{const r=await DB.get('mh_exam_access','select=exam_id,open&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
+
 </script><script>document.body.innerHTML=`<div class="top"><span class="logo"><i>🎓</i><div>منصة المهارات الرقمية<small>المعلم: ${TEACHER}</small></div></span></div><div class="wrap" style="max-width:560px"><div class="card" id="box" style="text-align:center"><div style="font-size:56px">👋</div><h1>أهلاً بك!</h1><p style="color:var(--mut)">اختر شعبتك ثم اسمك للدخول</p><div id="f"></div></div></div><div class="ov" id="ov"></div>`;
 const Q=new URLSearchParams(location.search);
 function dest(){const g=Q.get('go');return g==='ws'&&Q.get('ws')?'worksheets.html#ws='+encodeURIComponent(Q.get('ws')):g==='ws'?'worksheets.html':g==='exam'?'exam.html':g==='lab'?'lab.html':g==='lessons'?'lessons/index.html':'hub.html'}

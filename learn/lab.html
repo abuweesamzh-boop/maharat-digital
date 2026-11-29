@@ -391,6 +391,10 @@ function requireStudent(){const S=getStudent();if(!S){location.href='login.html'
 (function(){function f(){if(document.querySelector('header')||document.getElementById('foot')||!document.body)return;const e=document.createElement('footer');e.id='foot';e.className='foot';e.innerHTML='<b>منصة المهارات الرقمية</b> · إعداد وإشراف المعلم: <b>'+TEACHER+'</b>';document.body.appendChild(e)}
  new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',f)})();
 
+/* فتح الدروس/الأوراق: يرجع Set للمفتوح، أو null = الكل مسموح (معاينة/بدون قاعدة) */
+async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)return null;
+ try{const r=await DB.get('mh_exam_access','select=exam_id,open&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
+
 const WORLDS=[
 {id:'w1',icon:'🖨️',name:'عالم الطباعة',lab:'py'},
 {id:'w2',icon:'📦',name:'عالم المتغيرات',lab:'py'},
@@ -989,13 +993,15 @@ function renderHeader(){
  const x=totalXP(),L=level(x),pct=L.to?Math.round((x-L.from)/(L.to-L.from)*100):100;
  $('#lvl').textContent=`${L.ic} ${L.name}`;$('#xpv').innerHTML=`<span dir="ltr">${x}${L.to?' / '+L.to:''} XP</span>`;$('#xpb').style.width=pct+'%';
  $('#who').textContent='👤 '+(S.student?S.student.name:'ضيف')+(S.student&&S.student.class_name?' · '+S.student.class_name:'')}
-function unlocked(c){const w=CH.filter(x=>x.w===c.w);const i=w.indexOf(c);return i===0||done(w[i-1].id)}
+let LAB_OPEN=null;const wOpen=w=>!LAB_OPEN||LAB_OPEN.has(w);
+function unlocked(c){if(!wOpen(c.w))return false;const w=CH.filter(x=>x.w===c.w);const i=w.indexOf(c);return i===0||done(w[i-1].id)}
+async function loadLabOpen(){if(isGuest||!S.student.class_id||!SB.on())return;try{const r=await fetch(CFG.url+'/rest/v1/mh_exam_access?select=exam_id&open=eq.true&class_id=eq.'+encodeURIComponent(S.student.class_id),{headers:SB.h()});const j=await r.json();LAB_OPEN=new Set(j.filter(x=>x.exam_id.startsWith('lab:')).map(x=>x.exam_id.slice(4)))}catch(e){}}
 function worldOf(){return S.free?'free':(S.cur?S.cur.w:(S.navW||null))}
 function renderSide(){
  const aw=worldOf()||(CH.find(c=>unlocked(c)&&!done(c.id))||CH[0]).w;
  let tabs='';
  WORLDS.forEach(w=>{const cs=CH.filter(c=>c.w===w.id),d=cs.filter(c=>done(c.id)).length;
-  tabs+=`<button class="wt ${aw===w.id?'on':''} ${d===cs.length?'full':''}" data-w="${w.id}"><span class="wi">${w.icon}</span><span class="wn">${w.name.replace('عالم ','')}</span><small>${d}/${cs.length}</small></button>`});
+  tabs+=`<button class="wt ${aw===w.id?'on':''} ${d===cs.length?'full':''}" data-w="${w.id}"><span class="wi">${wOpen(w.id)?w.icon:'🔒'}</span><span class="wn">${w.name.replace('عالم ','')}</span><small>${wOpen(w.id)?d+'/'+cs.length:'مقفل'}</small></button>`});
  tabs+=`<button class="wt ${aw==='free'?'on':''}" data-w="free"><span class="wi">🧪</span><span class="wn">ساحات حرة</span></button>`;
  let steps='';
  if(aw==='free'){steps=`<span class="sl">جرّب بحرية دون تقييم:</span><button class="st free" data-free="py">🐍 بايثون</button><button class="st free" data-free="turtle">🐢 السلحفاة</button><button class="st free" data-free="sheet">📊 الجداول</button>`}
@@ -1163,7 +1169,7 @@ function boot(){
  $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
  $('#who').onclick=profile;$('#lvlbox').onclick=profile;
  $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
- SB.pull().then(()=>{renderHeader();renderSide()});
+ loadLabOpen().then(()=>SB.pull()).then(()=>{renderHeader();renderSide()});
  const h=location.hash.match(/c=([\w-]+)/);
  const first=CH.find(c=>unlocked(c)&&!done(c.id))||CH[0];
  if(h&&CH.find(c=>c.id===h[1])&&unlocked(CH.find(c=>c.id===h[1])))openCh(h[1]);
