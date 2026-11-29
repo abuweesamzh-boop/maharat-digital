@@ -64,3 +64,28 @@ create policy lab_progress_anon on public.lab_progress for all to anon using (tr
 create policy mh_results_anon   on public.mh_results   for all to anon using (true) with check (true);
 create policy mh_exam_access_anon on public.mh_exam_access for select to anon using (true);
 -- ملاحظة: الطالب لا يستطيع قراءة جداول الطلاب أو الدرجات الرسمية؛ فقط الأسماء عبر الدالتين أعلاه.
+
+
+-- 7) دخول الطالب من ملفه الشخصي (رمز QR) دون اختيار الاسم — يُرجع طالباً واحداً فقط لمن يملك الرمز
+create or replace function public.learn_by_token(p_token text)
+returns table(id text, full_name text, class_id text, class_name text)
+language sql security definer set search_path = public as $$
+  select s.id::text, s.full_name, s.class_id::text, c.title
+  from public.students s left join public.classes c on c.id = s.class_id
+  where s.parent_token::text = p_token and p_token is not null and length(p_token) > 8 limit 1;
+$$;
+grant execute on function public.learn_by_token(text) to anon, authenticated;
+
+-- 8) الإعلانات والواجبات (مدرستي / مشروع / مهمة) تظهر في ملف الطالب
+create table if not exists public.mh_announcements (
+  id bigint generated always as identity primary key,
+  class_id text,                       -- فارغ = لكل الفصول
+  kind text not null default 'homework', -- homework | project | task | notice
+  title text not null, body text, link text,
+  due_date date, active boolean not null default true,
+  created_at timestamptz not null default now());
+alter table public.mh_announcements enable row level security;
+drop policy if exists mh_ann_all on public.mh_announcements;
+drop policy if exists mh_ann_anon on public.mh_announcements;
+create policy mh_ann_all  on public.mh_announcements for all to authenticated using (true) with check (true);
+create policy mh_ann_anon on public.mh_announcements for select to anon using (active);
