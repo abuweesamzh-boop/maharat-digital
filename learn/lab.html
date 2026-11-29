@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>معمل المهارات الرقمية</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 <style>:root{--bg:#FBF6EC;--card:#fff;--ink:#1F2A37;--mut:#6B7280;--line:#E7DFCF;--teal:#0F766E;--teal2:#14B8A6;--tealbg:#E6F4F1;--coral:#E5604D;--coralbg:#FDECE8;--amber:#F2A93B;--amberbg:#FEF3DC;--code:#14232B;--codeink:#E6EDF3;--ok:#16A34A;--bad:#DC2626}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6}
@@ -109,6 +109,106 @@ table.sh td.err input{color:var(--bad)}
 }
 #conf{position:fixed;inset:0;pointer-events:none;z-index:60}
 @media(max-width:900px){.ws{flex:none;min-height:0}.ws.two{grid-auto-rows:minmax(330px,auto)}.edwrap{min-height:230px}canvas#cv{min-height:300px}.right .pane{min-height:300px}}
+/* ===== Aurora theme — موحّد للمعمل والمنصة ===== */
+:root{--bg:#F3F4FB;--card:#fff;--ink:#17173A;--mut:#6A6D8E;--line:#E4E6F4;
+--teal:#6C4DFF;--teal2:#8B6BFF;--tealbg:#EFEBFF;--coral:#FF5C7A;--coralbg:#FFE9EE;--amber:#FFB22E;--amberbg:#FFF4DB;
+--ok:#12B886;--bad:#F03E5A;--code:#12123A;--codeink:#E8E9FF;
+--g:linear-gradient(135deg,#6C4DFF 0%,#4D7CFF 55%,#22C7E8 100%);--g2:linear-gradient(135deg,#FF5C7A,#FF9A5C);--g3:linear-gradient(135deg,#FFB22E,#FF7A59);
+--sh:0 14px 34px -20px rgba(40,30,130,.45);--sh2:0 22px 44px -18px rgba(60,40,200,.38);--r:22px}
+body{font-family:'Tajawal','IBM Plex Sans Arabic',system-ui,sans-serif;font-weight:500;font-size:16.5px;color:var(--ink);
+background:radial-gradient(900px 520px at 92% -8%,#E3DBFF 0,transparent 62%),radial-gradient(760px 520px at -8% 6%,#D2F2FF 0,transparent 58%),radial-gradient(700px 500px at 50% 112%,#FFE3EC 0,transparent 60%),var(--bg);background-attachment:fixed}
+h1,h2,h3,.disp,.logo,.btn,.chip,.badge,.tag,.modal h2{font-family:'Cairo','Tajawal',sans-serif}
+h1{font-weight:800;font-size:28px;line-height:1.35}h2{font-weight:800}h3{font-weight:700}
+::selection{background:#6C4DFF;color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+/* header */
+.top,header{background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid rgba(108,77,255,.14);box-shadow:0 8px 24px -18px rgba(40,30,130,.5)}
+.logo{color:var(--ink);font-weight:800;letter-spacing:-.2px;text-decoration:none}
+.logo i{background:var(--g);box-shadow:0 8px 18px -6px rgba(108,77,255,.7);border-radius:14px;color:#fff}
+.chip{background:var(--tealbg);color:var(--teal);font-weight:700;border:1px solid rgba(108,77,255,.14)}
+/* buttons */
+.btn{background:var(--g);border-radius:14px;font-weight:700;box-shadow:0 10px 22px -10px rgba(108,77,255,.7);transition:transform .18s cubic-bezier(.2,1.2,.4,1),box-shadow .2s,filter .15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 14px 26px -10px rgba(108,77,255,.75)}
+.btn:active{transform:scale(.97)}
+.btn.coral{background:var(--g2);box-shadow:0 10px 22px -10px rgba(255,92,122,.7)}
+.btn.amber{background:var(--g3);color:#3a1d00;box-shadow:0 10px 22px -10px rgba(255,150,40,.7)}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid rgba(108,77,255,.45);box-shadow:none}
+.btn.ghost:hover{background:var(--tealbg)}
+/* cards */
+.card,.pane,.brief{border:1px solid rgba(108,77,255,.1);border-radius:var(--r);box-shadow:var(--sh);background:rgba(255,255,255,.92)}
+.card{animation:rise .5s both}
+.tile{border:1px solid rgba(108,77,255,.1);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;animation:rise .55s both;transition:transform .25s cubic-bezier(.2,1.2,.4,1),box-shadow .25s,border-color .25s}
+.tile::after{content:"";position:absolute;inset:auto -30px -40px auto;width:120px;height:120px;border-radius:50%;background:var(--g);opacity:.08;transition:transform .4s,opacity .3s}
+.tile:hover{transform:translateY(-7px);box-shadow:var(--sh2);border-color:rgba(108,77,255,.4)}
+.tile:hover::after{transform:scale(1.9);opacity:.13}
+.tile .ic{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;font-size:30px;background:var(--tealbg);margin-bottom:8px}
+.grid>.tile:nth-child(4n+1) .ic{background:#EFEBFF}.grid>.tile:nth-child(4n+2) .ic{background:#E0F7FF}.grid>.tile:nth-child(4n+3) .ic{background:#FFE9EE}.grid>.tile:nth-child(4n+4) .ic{background:#FFF4DB}
+.grid>*:nth-child(2){animation-delay:.05s}.grid>*:nth-child(3){animation-delay:.1s}.grid>*:nth-child(4){animation-delay:.15s}.grid>*:nth-child(5){animation-delay:.2s}.grid>*:nth-child(6){animation-delay:.25s}.grid>*:nth-child(n+7){animation-delay:.3s}
+.tile h3{color:var(--ink)}
+.hero{background:var(--g);color:#fff;border:0!important;position:relative;overflow:hidden;border-radius:30px!important;padding:26px 30px!important;box-shadow:0 26px 50px -24px rgba(77,70,255,.8)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero::before{width:230px;height:230px;inset:-90px auto auto -60px}.hero::after{width:150px;height:150px;inset:auto 40px -70px auto;animation:floaty 5s ease-in-out infinite}
+.hero h1,.hero p{position:relative;z-index:1;color:#fff}
+/* badges / bars / tags */
+.badge,.tag{border-radius:20px;padding:2px 12px;font-weight:700}
+.badge.ok{background:#D9F7EC;color:#087353}.badge.bad{background:#FFE3E9;color:#B4223D}
+.bar{height:12px;background:#E9E9F8;border-radius:12px}.bar b{background:linear-gradient(90deg,#22C7E8,#6C4DFF 55%,#FF5C7A);border-radius:12px;position:relative;transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.bar b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);background-size:200% 100%;animation:shine 2.4s linear infinite}
+.tag.boss{background:var(--g2);color:#fff}
+input[type=text],input[type=password],input[type=number],select,textarea{border:1.5px solid var(--line);border-radius:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(108,77,255,.14)}
+.msg{background:var(--tealbg);border-radius:16px;color:#2c2565}
+table.tb th{background:#F3F1FF;color:var(--teal)}
+table.tb td,table.tb th{border-bottom:1px solid #ECECF8}
+/* choices (worksheets / exams) */
+label:has(input[type=radio]),label:has(input[type=checkbox]){border:1.5px solid var(--line)!important;border-radius:16px!important;background:#fff;transition:all .18s;padding:10px 14px!important}
+label:has(input[type=radio]):hover{border-color:var(--teal2)!important;background:var(--tealbg);transform:translateX(-4px)}
+label:has(input:checked){border-color:var(--teal)!important;background:var(--tealbg);box-shadow:0 0 0 4px rgba(108,77,255,.12)}
+input[type=radio],input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px}
+/* modal */
+.ov{background:rgba(23,23,58,.55);backdrop-filter:blur(6px)}
+.modal{border-radius:30px;box-shadow:0 40px 90px -30px rgba(40,20,160,.6);border:1px solid rgba(108,77,255,.14)}
+.modal h2{color:var(--teal);font-weight:800}
+.stars{color:var(--amber);filter:drop-shadow(0 4px 8px rgba(255,170,40,.5))}
+.xp{background:var(--g3);color:#3a1d00;border-radius:22px}
+.toast{background:var(--ink);border-radius:16px;box-shadow:var(--sh2)}
+.spin{border-color:#E4E1FA;border-top-color:var(--teal)}
+/* ===== lab ===== */
+aside{background:rgba(255,255,255,.7);backdrop-filter:blur(14px);border-left:1px solid rgba(108,77,255,.12)}
+.world{background:#fff;border:1px solid rgba(108,77,255,.1);border-radius:20px;padding:10px;box-shadow:0 8px 20px -16px rgba(40,30,130,.4)}
+.world h3{font-weight:800;font-size:15px}
+.cl{background:#F6F6FD;border:1.5px solid transparent;border-radius:14px;transition:all .2s;position:relative}
+.cl:hover:not([disabled]){border-color:rgba(108,77,255,.4);background:#fff;transform:translateX(-3px)}
+.cl.on{background:linear-gradient(90deg,#EFEBFF,#fff);border-color:var(--teal);box-shadow:0 8px 18px -12px rgba(108,77,255,.7)}
+.cl .n{background:#E4E6F4;color:var(--ink);font-family:'Cairo'}
+.cl.on .n{background:var(--g);color:#fff}
+.cl.done .n{background:linear-gradient(135deg,#12B886,#38D9A9);color:#fff}
+.cl .boss{background:var(--g2)}
+section.work>*{animation:rise .45s both}
+.brief{background:linear-gradient(135deg,#fff 0%,#F5F2FF 100%);border-inline-start:5px solid var(--teal)}
+.brief h2{font-size:22px}
+.task code,.story code,.hint code{background:#EFEBFF;color:#4a30c9;border-radius:8px}
+.hint{background:var(--amberbg);border:1px dashed #FFC95C;border-radius:14px}
+.pane{overflow:hidden}
+.ph{background:linear-gradient(90deg,#F4F2FF,#fff);border-bottom:1px solid #ECECF8;font-family:'Cairo';font-weight:700;color:#3d2fa8}
+.edwrap{background:var(--code)}.gut{background:#0C0C2E;color:#59598f}
+.console{background:var(--code);color:var(--codeink)}.console .info{color:#7FE3F5}.console .err{color:#FF8AA0}
+.chips button{border-radius:10px;border:1px solid #E1DEFA;background:#fff;color:#4a30c9;transition:all .15s}
+.chips button:hover{background:var(--tealbg);border-color:var(--teal2);transform:translateY(-1px)}
+.errfriendly{background:var(--coralbg);border-top:1px solid var(--coral);color:#8d1f3a}
+canvas#cv{background:#fff;background-image:linear-gradient(#EEF0FA 1px,transparent 1px),linear-gradient(90deg,#EEF0FA 1px,transparent 1px);background-size:28px 28px}
+table.sh th,table.sh td.rh{background:#F1F0FC;border-color:#E1DFF5;color:#4a30c9}
+table.sh td{border-color:#E8E7F7}
+table.sh td.given{background:#EFEBFF}
+table.sh td:focus-within{outline:3px solid var(--teal)}
+.fbar b{background:var(--tealbg);color:var(--teal)}
+.bd{border:1.5px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 18px -14px rgba(40,30,130,.5)}
+.lb tr.me{background:var(--tealbg)}
+.xpbox .l{font-family:'Cairo';font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.brief .top{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:0;position:static}
 </style></head><body>
 <div id="app">
 <header>
@@ -127,17 +227,19 @@ table.sh td.err input{color:var(--bad)}
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getStudent(){try{const u=new URLSearchParams(location.search);
+ if(u.get('preview')){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع المعاينة — لا تُسجَّل الدرجات'}}
  if(u.get('sid')){const s={id:u.get('sid'),name:u.get('sname')||'طالب',class_id:u.get('cid')||'',class_name:u.get('cname')||''};localStorage.setItem('maharat_student',JSON.stringify(s));return s}
  const s=JSON.parse(localStorage.getItem('maharat_student')||'null');return s&&s.id?s:null}catch(e){return null}}
 const DB={
  on:()=>!!(CFG.url&&CFG.key),
  h(x){return Object.assign({apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},x||{})},
  async get(t,q){const r=await fetch(`${CFG.url}/rest/v1/${t}?${q||''}`,{headers:this.h()});if(!r.ok)throw new Error(await r.text());return r.json()},
+ async rpc(fn,args){const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:this.h(),body:JSON.stringify(args||{})});if(!r.ok)throw new Error(await r.text());return r.json()},
  async upsert(t,row,conflict){const r=await fetch(`${CFG.url}/rest/v1/${t}?on_conflict=${conflict}`,{method:'POST',headers:this.h({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(row)});if(!r.ok)throw new Error(await r.text())},
  async insert(t,row){const r=await fetch(`${CFG.url}/rest/v1/${t}`,{method:'POST',headers:this.h({Prefer:'return=minimal'}),body:JSON.stringify(row)});if(!r.ok)throw new Error(await r.text())},
  async del(t,q){const r=await fetch(`${CFG.url}/rest/v1/${t}?${q}`,{method:'DELETE',headers:this.h()});if(!r.ok)throw new Error(await r.text())}};
 async function saveResult(S,kind,ref,title,score,max,detail){
- if(!S||!DB.on())return false;
+ if(!S||!DB.on()||S.id==='guest')return false;
  const row={student_id:String(S.id),student_name:S.name,class_id:String(S.class_id||''),class_name:S.class_name||'',kind,ref_id:ref,title,score,max,detail:detail||{},updated_at:new Date().toISOString()};
  try{await DB.upsert('mh_results',row,'student_id,kind,ref_id');return true}catch(e){console.warn(e);
   try{const q=JSON.parse(localStorage.getItem('mh_queue')||'[]');q.push(row);localStorage.setItem('mh_queue',JSON.stringify(q))}catch(_){}return false}}
@@ -528,7 +630,7 @@ const TG={
    else if(o.t==='text'){c.fillStyle=o.c;c.font=(o.font[2]==='bold'?'bold ':'')+Math.round((o.font[1]||8)*1.35)+'px '+(o.font[0]||'Arial')+',sans-serif';c.textAlign=o.align==='center'?'center':o.align==='right'?'right':'left';c.fillText(o.s,X(o.x),Y(o.y))}
   }
   if(last&&last.v){
-   c.save();c.translate(X(last.x),Y(last.y));c.rotate(-last.h*Math.PI/180);c.fillStyle='#0F766E';c.beginPath();c.moveTo(14,0);c.lineTo(-9,8);c.lineTo(-5,0);c.lineTo(-9,-8);c.closePath();c.fill();c.restore()}
+   c.save();c.translate(X(last.x),Y(last.y));c.rotate(-last.h*Math.PI/180);c.fillStyle='#6C4DFF';c.beginPath();c.moveTo(14,0);c.lineTo(-9,8);c.lineTo(-5,0);c.lineTo(-9,-8);c.closePath();c.fill();c.restore()}
  },
  anim:null,
  play(cv,ops,done){
@@ -936,57 +1038,4 @@ function boot(){
   $('#work').innerHTML=`<div class="splash"><div><div style="font-size:64px">🧪</div><h2 class="disp" style="color:var(--teal)">أهلاً بك في معمل المهارات الرقمية</h2><p>${isGuest?'أنت في وضع الضيف: التقدم يُحفظ على هذا الجهاز فقط ولا تُسجَّل الدرجات للمعلم. للدخول بحسابك افتح رابط شعبتك.':'ابدأ التحديات من القائمة، اجمع النجوم والنقاط، وسيصل تقدمك إلى معلمك تلقائياً.'}</p><button class="btn" id="go" style="margin-top:10px">ابدأ التحدي ▶</button></div></div>`;
   $('#go').onclick=()=>openCh(first.id)}}
 document.addEventListener('DOMContentLoaded',()=>boot());
-
-/* ===== Practical exam mode (?exam=prac_a) ===== */
-const EXID=PRM.get('exam');
-const EXM=EXID?EXAMS_PRAC.find(e=>e.id===EXID):null;
-if(EXM){
- S.exd={};S.left=EXM.min*60;S.fin=false;
- const tasks=EXM.tasks.map(id=>CH_EX.find(c=>c.id===id));
- WORLDS.push({id:'ex',icon:'📋',name:'اختبار عملي',lab:'py'});
- tasks.forEach(c=>{c.w='ex';c.xp=0;c.story=EXM.t;c.hints=[];c.solution='';c.boss=0});
- CH.length=0;CH.push(...tasks);
- saveLocal=()=>{};loadLocal=()=>{S.prog={}};
- unlocked=()=>true;
- renderHeader=()=>{};
- renderSide=function(){
-  const sd=$('#side');
-  sd.innerHTML=`<div class="world"><h3>📋 ${esc(EXM.t)}</h3></div>`+CH.map((c,i)=>`<button class="cl ${S.exd[c.id]?'done':''} ${S.cur&&S.cur.id===c.id?'on':''}" data-ch="${c.id}"><span class="n">${S.exd[c.id]?'✓':i+1}</span><span class="t">${esc(c.title)}</span><span class="s">${S.exd[c.id]?'✔':''}</span></button>`).join('')+`<div style="margin-top:14px"><button class="btn coral" id="finB" style="width:100%;justify-content:center">📤 تسليم الاختبار</button></div><p style="font-size:13px;color:var(--mut)">اضغط «تحقّق» لحفظ إجابتك في كل مهمة. يمكنك تعديلها قبل التسليم.</p>`;
-  sd.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{openCh(b.dataset.ch);sd.classList.remove('open')});
-  $('#finB').onclick=()=>{const n=CH.length-Object.keys(S.exd).filter(k=>S.exd[k]).length;if(confirm(n?`لديك ${n} مهام غير مكتملة. تسليم الاختبار نهائياً؟`:'تسليم الاختبار نهائياً؟'))submitExam(false)}};
- const _rw=renderWork;
- renderWork=function(){_rw();['#hintB','#solB'].forEach(s=>{const e=$(s);e&&e.remove()});document.querySelectorAll('.brief .tag').forEach(t=>{if(/XP|عالم|اختبار عملي/.test(t.textContent))t.remove()})};
- doCheck=async function(){const c=S.cur;const res=await evalCh(c);if(!res)return;S.exd[c.id]=!!res.ok;renderSide();
-  toast(res.ok?'✅ إجابتك صحيحة وتم حفظها':'تم حفظ محاولتك — المهمة لم تكتمل بعد')};
- async function evalCode(c,code){
-  try{
-   if(c.lab==='sheet'){let raw=Object.assign({},c.sheet.data);try{Object.assign(raw,JSON.parse(code||'{}'))}catch(e){}return sheetCheck(c.sheet,raw).ok}
-   await Py.load();if(!code)return false;
-   if(c.lab==='py')return pyCheck(c,code).ok;
-   const r=Py.run(code,[],false);return !r.err&&TG.check(c.tl.check,r.ops)===true}catch(e){return false}}
- async function submitExam(auto){
-  if(S.fin)return;S.fin=true;clearInterval(S.tick);window.removeEventListener('beforeunload',S.warn);
-  $('#work').innerHTML='<div class="splash"><div><div class="spin"></div>جارٍ تصحيح إجاباتك وحفظ الدرجة…</div></div>';
-  const det={};let sc=0;
-  for(const c of CH){const p=S.prog[c.id]||{};const ok=await evalCode(c,p.code);det[c.id]={ok,code:(p.code||'').slice(0,3000)};if(ok)sc++}
-  let saved=true;if(S.student)saved=await saveResult(S.student,'exam_practical',EXM.id,EXM.t,sc,CH.length,{status:'done',auto,tasks:det,secs:EXM.min*60-Math.max(S.left,0),at:new Date().toISOString()});
-  const p=Math.round(100*sc/CH.length);
-  $('#work').innerHTML=`<div class="splash"><div class="modal" style="box-shadow:none"><div style="font-size:60px">${p>=90?'🏆':p>=50?'🎉':'💪'}</div><h2>${auto?'انتهى الوقت وتم التسليم':'تم تسليم الاختبار'}</h2><h1 style="font-size:44px;color:${p>=50?'var(--teal)':'var(--coral)'}">${sc} / ${CH.length}</h1><p>${p}%</p>${S.student?(saved?'<div class="msg">✔ حُفظت درجتك في سجل المتابعة</div>':'<div class="msg">⚠️ تعذّر الحفظ، لا تغلق الصفحة وأخبر معلمك.</div>'):'<div class="msg">وضع الضيف: لا تُسجَّل الدرجة.</div>'}<a class="btn" href="hub.html">الصفحة الرئيسية</a></div></div>`;
-  $('#side').innerHTML=''};
- boot=async function(){
-  $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
-  $('#lvlbox').innerHTML='<div class="l"><span>⏱ الوقت المتبقي</span><b id="tmr" dir="ltr" style="font-size:20px">--:--</b></div>';$('#lvlbox').style.cursor='default';
-  $('#who').textContent='👤 '+(S.student?S.student.name:'ضيف');$('#syncb').textContent='📋 وضع الاختبار';
-  const w=$('#work');
-  if(S.student&&SB.on()){
-   w.innerHTML='<div class="splash"><div><div class="spin"></div>جارٍ التحقق…</div></div>';
-   try{const [ac,ex]=await Promise.all([DB.get('mh_exam_access','select=open&exam_id=eq.'+EXM.id+'&class_id=eq.'+encodeURIComponent(S.student.class_id)),DB.get('mh_results','select=id&kind=eq.exam_practical&ref_id=eq.'+EXM.id+'&student_id=eq.'+encodeURIComponent(S.student.id))]);
-    if(!(ac[0]&&ac[0].open)){w.innerHTML='<div class="splash"><div><div style="font-size:60px">🔒</div><h2>هذا الاختبار غير متاح الآن</h2><a class="btn" href="exam.html">رجوع</a></div></div>';$('#side').innerHTML='';return}
-    if(ex.length){w.innerHTML='<div class="splash"><div><div style="font-size:60px">✅</div><h2>سبق أن بدأت هذا الاختبار</h2><p>للإعادة راجع معلمك.</p><a class="btn" href="exam.html">رجوع</a></div></div>';$('#side').innerHTML='';return}
-    await saveResult(S.student,'exam_practical',EXM.id,EXM.t,0,CH.length,{status:'started',at:new Date().toISOString()})}
-   catch(e){w.innerHTML='<div class="splash"><div><h2>تعذّر بدء الاختبار</h2><p>تأكد من الاتصال بالإنترنت.</p><a class="btn" href="exam.html">رجوع</a></div></div>';$('#side').innerHTML='';return}}
-  else if(!S.student){/* guest preview */}
-  S.warn=e=>{if(!S.fin){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',S.warn);
-  S.tick=setInterval(()=>{S.left--;const m=Math.floor(Math.max(S.left,0)/60),s=Math.max(S.left,0)%60;const t=$('#tmr');if(t){t.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(S.left<=60)t.style.color='var(--coral)'}if(S.left<=0)submitExam(true)},1000);
-  renderSide();openCh(CH[0].id)}}
 </script></body></html>

@@ -13,8 +13,8 @@ async function renderInteractiveSection() {
       <p style="color:var(--text-muted); font-size:13px; line-height:1.9; margin-bottom:12px;">يدخل الطالب من <b>رابط فصله</b> فيختار اسمه، ثم يصل إلى الدروس التفاعلية والمعمل الافتراضي وأوراق العمل والاختبارات. تظهر نتائجه هنا وتُسحب إلى سجل المتابعة من داخل <b>الحصة</b> المرتبطة بالدرس (المهام الأدائية / التطبيق العملي / الاختبارات).</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn-add" onclick="window.open(learnBase()+'lessons/index.html','_blank')">${icon("folder", 14)} معاينة الدروس التفاعلية</button>
-        <button class="btn-add" onclick="window.open(learnBase()+'lab.html','_blank')">${icon("rocket", 14)} معاينة المعمل الافتراضي</button>
-        <button class="btn-add" onclick="window.open(learnBase()+'worksheets.html','_blank')">${icon("note", 14)} معاينة أوراق العمل</button>
+        <button class="btn-add" onclick="window.open(learnBase()+'lab.html?preview=1','_blank')">${icon("rocket", 14)} معاينة المعمل الافتراضي</button>
+        <button class="btn-add" onclick="window.open(learnBase()+'worksheets.html?preview=1','_blank')">${icon("note", 14)} معاينة أوراق العمل</button>
       </div>
     </div>
     ${list.length === 0 ? `<div class="section-card"><div class="empty-state">أضف فصلاً وطلاباً من «سجل المتابعة» أولاً</div></div>` : `
