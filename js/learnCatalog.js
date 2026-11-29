@@ -14,7 +14,7 @@ const LEARN_LAB_MAP = {
   u4l2:["py-01","py-02","py-03","py-04","py-05","py-06","py-07","py-08"],
   u4l3:["py-09","py-10","py-11","py-12"], u4l4:["py-13","py-14","py-15","py-16","py-17","py-18"],
   u4l5:["tl-01","tl-02","tl-03","tl-04","tl-05","tl-06","tl-07","tl-08","tl-09","tl-10"]};
-function learnBase(){ return window.location.href.replace(/[^/]*$/, "").replace(/\/(js)?\/?$/, "/") + "learn/"; }
+function learnBase(){ return window.location.origin + window.location.pathname.replace(/[^/]*$/, "").replace(/\/js\/$/, "/") + "learn/"; }
 function learnLesson(key){ return LEARN_LESSONS.find((l)=>l.id===key); }
 function learnExam(key){ return LEARN_EXAMS.find((e)=>e.id===key); }
 /* خيارات <select> مجمّعة بالجزء والوحدة */

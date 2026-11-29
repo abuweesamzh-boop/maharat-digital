@@ -19,7 +19,7 @@ async function renderExamResultsSection() {
   area.innerHTML = `
     <div class="section-card" style="margin-bottom:18px; border-inline-start:4px solid var(--gold);">
       <div class="section-head"><h3>${icon("edit")} الاختبارات الإلكترونية — ${escapeHtml(LEARN_TEACHER)}</h3></div>
-      <p style="color:var(--text-muted); font-size:12.5px; line-height:1.9; margin-bottom:12px;">هذه الصفحة <b>مستقلة عن سجل المتابعة</b>: درجات الاختبارات الإلكترونية تُحفظ هنا فقط للمراجعة والطباعة والتصدير. كل طالب له محاولة واحدة، وأسئلته مختلفة عن زميله وتغطي جميع دروس الوحدة.</p>
+      <p style="color:var(--text-muted); font-size:12.5px; line-height:1.9; margin-bottom:12px;">هذه الصفحة <b>مستقلة عن سجل المتابعة</b>: درجات الاختبارات الإلكترونية تُحفظ هنا فقط للمراجعة والطباعة والتصدير. كل طالب له محاولة واحدة، والاختبار موحّد لجميع الطلاب (نفس الأسئلة من 30 درجة) ويغطي جميع دروس الوحدة.</p>
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px;">
         <div class="field"><label>الفصل</label><select id="exClass" style="${LEARN_SELECT_STYLE}">${list.map((c) => `<option value="${c.id}" ${String(c.id) === String(exClassId) ? "selected" : ""}>${escapeHtml(c.title)}</option>`).join("")}</select></div>
         <div class="field"><label>الاختبار</label><select id="exExam" style="${LEARN_SELECT_STYLE}">${examOpts}<option value="all" ${exExamId === "all" ? "selected" : ""}>— ملخص كل الاختبارات —</option></select></div>
