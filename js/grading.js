@@ -117,6 +117,11 @@ async function loadGradingKinds() {
 
 async function insertSessionRow(row) {
   let res = await supabaseClient.from("class_sessions").insert(row).select().single();
+  if (res.error && row.lesson_key !== undefined && /lesson_key/i.test(res.error.message || "")) {
+    const { lesson_key, ...rest0 } = row; row = rest0;
+    res = await supabaseClient.from("class_sessions").insert(row).select().single();
+    if (!res.error) alert("تم إنشاء السجل لكن ربط الدرس لم يُحفظ: شغّل ملف learn_integration.sql في Supabase أولاً.");
+  }
   if (res.error && row.lesson_title !== undefined && /lesson_title/i.test(res.error.message || "")) {
     const { lesson_title, ...rest } = row;
     res = await supabaseClient.from("class_sessions").insert(rest).select().single();
@@ -129,11 +134,12 @@ async function createSession(kind) {
   const isContinuous = kind === "continuous";
   document.getElementById("modalTitle").textContent = isContinuous ? "حصة جديدة" : "اختبار جديد";
   document.getElementById("modalFields").innerHTML = `
-    <div class="field"><label>${isContinuous ? "عنوان الدرس" : "عنوان الاختبار"}</label><input type="text" id="ns_title" placeholder="${isContinuous ? "مثال: مقدمة في الخوارزميات" : "مثال: اختبار الفترة الأولى"}" autocomplete="off" /></div>
+    ${learnPickerHtml(kind, "")}
+    <div class="field"><label>${isContinuous ? "عنوان الدرس" : "عنوان الاختبار"}</label><input type="text" id="ns_title" placeholder="${isContinuous ? "يُعبَّأ تلقائياً عند اختيار الدرس — أو اكتب عنواناً خاصاً" : "مثال: اختبار الفترة الأولى"}" autocomplete="off" /></div>
     <div class="field"><label>التاريخ</label><input type="date" id="ns_date" value="${new Date().toISOString().slice(0, 10)}" /></div>
     <p style="color:var(--text-muted); font-size:11.5px; line-height:1.8;">يمكنك ترك العنوان فارغاً وتعديله لاحقاً.</p>`;
   document.getElementById("modalOverlay").classList.add("show");
-  setTimeout(() => { const t = document.getElementById("ns_title"); if (t) t.focus(); }, 50);
+  learnWirePicker(kind, "ns_title");
   document.getElementById("modalCancel").onclick = () => document.getElementById("modalOverlay").classList.remove("show");
   document.getElementById("modalForm").onsubmit = async (e) => {
     e.preventDefault();
@@ -145,6 +151,8 @@ async function createSession(kind) {
     const nextNumber = existing && existing.length > 0 ? existing[0].session_number + 1 : 1;
     const row = { class_id: gradingClassId, period: gradingPeriod, session_kind: kind, session_number: nextNumber, session_date: date };
     if (title) row.lesson_title = title;
+    const pickedKey = learnPickedKey();
+    if (pickedKey) row.lesson_key = pickedKey;
     const { data: newSession, error } = await insertSessionRow(row);
     submitBtn.disabled = false; submitBtn.textContent = "حفظ";
     if (error) { alert("تعذر إنشاء السجل: " + error.message); return; }
@@ -182,6 +190,7 @@ async function openEditSessionModal(sessionId, kind) {
   const isContinuous = kind === "continuous";
   document.getElementById("modalTitle").textContent = `تعديل ${isContinuous ? "الحصة" : "الاختبار"}`;
   document.getElementById("modalFields").innerHTML = `
+    ${learnPickerHtml(kind, s.lesson_key || "")}
     <div class="field"><label>${isContinuous ? "عنوان الدرس" : "عنوان الاختبار"}</label><input type="text" id="es_title" value="${escapeHtml(s.lesson_title || "").replace(/"/g, "&quot;")}" placeholder="اكتب عنوان الدرس" autocomplete="off" /></div>
     <div class="field"><label>رقم ${isContinuous ? "الحصة" : "الاختبار"}</label><input type="number" id="es_number" min="1" value="${s.session_number}" required /></div>
     <div class="field"><label>الفترة</label>
@@ -193,6 +202,7 @@ async function openEditSessionModal(sessionId, kind) {
     <div class="field"><label>التاريخ</label><input type="date" id="es_date" value="${s.session_date || ""}" /></div>
     <p style="color:var(--text-muted); font-size:11px;">اليوم: <span id="es_day">${weekdayNameFromDate(s.session_date)}</span></p>
     <p style="color:var(--text-muted); font-size:11.5px; line-height:1.8;">ملاحظة: نوع السجل (${isContinuous ? "حصة" : "اختبار"}) لا يمكن تغييره بعد الإنشاء — لو احتجت نوع مختلف أنشئ سجل جديد واحذف هذا.</p>`;
+  learnWirePicker(kind, "es_title");
   document.getElementById("es_date").addEventListener("input", (e) => {
     document.getElementById("es_day").textContent = weekdayNameFromDate(e.target.value);
   });
@@ -205,7 +215,13 @@ async function openEditSessionModal(sessionId, kind) {
     const period = document.getElementById("es_period").value;
     const session_date = document.getElementById("es_date").value || null;
     const lesson_title = document.getElementById("es_title").value.trim() || null;
-    let { error } = await supabaseClient.from("class_sessions").update({ session_number, period, session_date, lesson_title }).eq("id", sessionId);
+    const lesson_key = learnPickedKey();
+    let { error } = await supabaseClient.from("class_sessions").update({ session_number, period, session_date, lesson_title, lesson_key }).eq("id", sessionId);
+    if (error && /lesson_key/i.test(error.message || "")) {
+      const r1 = await supabaseClient.from("class_sessions").update({ session_number, period, session_date, lesson_title }).eq("id", sessionId);
+      error = r1.error;
+      if (!error) alert("تم الحفظ لكن ربط الدرس لم يُحفظ: شغّل ملف learn_integration.sql في Supabase أولاً.");
+    }
     if (error && /lesson_title/i.test(error.message || "")) {
       const r2 = await supabaseClient.from("class_sessions").update({ session_number, period, session_date }).eq("id", sessionId);
       error = r2.error;
@@ -297,6 +313,7 @@ async function openSessionGrid(sessionId, kind, sessionNumber) {
   contentArea.innerHTML = `
     <button class="btn-back no-print" onclick="openClass('${gradingClassId}', '${escapeAttr(gradingClassTitle)}')">${icon("back", 15)} رجوع للفصل</button>
     <div class="field" style="max-width:220px;"><label>تاريخ ${isContinuous ? "الحصة" : "الاختبار"}</label><input type="date" id="sessionDateInput" value="${currentDate}" /><div style="font-size:11px; color:var(--gold); font-weight:700; margin-top:4px;">اليوم: <span id="sessionDayLabel">${weekdayNameFromDate(currentDate)}</span></div></div>
+    <div id="learnBar"></div>
     ${isContinuous ? `<div class="column-picker" id="columnPicker">${CONTINUOUS_COLS.map((c) => `<label><input type="checkbox" class="col-check" value="${c.field}" checked /> ${c.label}</label>`).join("")}</div>` : ""}
     <div class="section-card">
       <div class="section-head"><h3>إدخال الدرجات — ${students.length} طالب</h3><button class="btn-add" id="saveGridBtn">${icon("check", 14)} حفظ الكل</button></div>
@@ -380,6 +397,7 @@ async function openSessionGrid(sessionId, kind, sessionNumber) {
   }
 
   renderTableRows();
+  renderLearnBar(sessionRow, kind, students);
   if (isContinuous) {
     document.querySelectorAll(".col-check").forEach((chk) => {
       chk.addEventListener("change", () => {

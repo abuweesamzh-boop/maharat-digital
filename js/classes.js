@@ -257,6 +257,7 @@ async function openClass(classId, title) {
         </div>
       </div>
       <div class="class-head-actions no-print">
+        <button class="class-head-btn" id="learnLinkBtn">${icon("link", 15)} رابط الطلاب</button>
         <button class="class-head-btn" id="toggleSearchBtn">${icon("search", 15)} بحث</button>
         <button class="class-head-btn" id="toggleImportBtn">${icon("upload", 15)} استيراد إكسل</button>
         <button class="class-head-btn solid" id="addStudentBtn">${icon("plus", 14)} إضافة طالب</button>
@@ -329,6 +330,7 @@ async function openClass(classId, title) {
     panel.style.display = panel.style.display === "none" ? "" : "none";
   });
 
+  document.getElementById("learnLinkBtn").addEventListener("click", () => learnCopy(learnStudentLink(classId), "تم نسخ رابط طلاب هذا الفصل — أرسله لهم ليدخلوا ويختاروا أسماءهم"));
   document.getElementById("addStudentBtn").addEventListener("click", () => openAddStudentModal(classId));
   document.getElementById("importBtn").addEventListener("click", () => handleExcelImport(classId));
   document.getElementById("printQrBtn").addEventListener("click", () => printClassQRCodes(classId, title));
