@@ -340,6 +340,10 @@ pre.code .s{color:#8fe3a0}pre.code .k{color:#ff9bd0}pre.code .c{color:#8aa0ad}
 .out{direction:rtl;background:#e6f4ff;border:1px solid #b9dcf5;border-radius:12px;padding:10px 14px;margin:6px 0 12px;font-family:inherit}
 .out:before{content:"الناتج: ";font-weight:700;color:#1F6FB2}
 
+.mm-t{width:100%;margin-top:22px;background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.4));border:1.5px dashed var(--accent);border-radius:18px;padding:12px 16px}
+.mm-t h4{margin:0 0 8px;color:var(--accent)}.mm-t div{display:flex;flex-wrap:wrap;gap:8px}
+.mm-t span{background:#fff;border:1px solid #e5e0cf;border-radius:12px;padding:5px 12px;font-size:.88em;box-shadow:0 2px 6px rgba(0,0,0,.05)}.mm-t b{color:var(--accent);direction:ltr;unicode-bidi:embed;margin-inline-end:4px}
+
 :root{--accent:#0E7C7B;--accent-2:#0A5C5B;--accent-soft:#E3F3F1}
 
 
@@ -444,7 +448,7 @@ R.summary=function(s){
 };
 R.map=function(s){
   var b=s.branches.map(function(x,i){return '<div class="mm-b" style="--c:'+x.color+';--d:'+(i*.18+.25)+'s"><div class="mm-h"><span class="mm-i">'+x.icon+'</span>'+x.title+'</div><ul>'+x.kids.map(function(k,j){return '<li style="--d:'+(i*.18+.45+j*.08)+'s">'+k+'</li>'}).join('')+'</ul></div>'}).join('');
-  return head(s)+'<div class="wrap"><div class="mm"><div class="mm-c"><span>'+s.center.icon+'</span><b>'+s.center.title+'</b>'+(s.center.sub?'<small>'+s.center.sub+'</small>':'')+'</div><div class="mm-stem"></div><div class="mm-g">'+b+'</div></div></div>';
+  return head(s)+'<div class="wrap"><div class="mm"><div class="mm-c"><span>'+s.center.icon+'</span><b>'+s.center.title+'</b>'+(s.center.sub?'<small>'+s.center.sub+'</small>':'')+'</div><div class="mm-stem"></div><div class="mm-g">'+b+'</div>'+(s.terms&&s.terms.length?'<div class="mm-t"><h4>🔤 مصطلحات الدرس</h4><div>'+s.terms.map(function(t){return '<span><b>'+t[0]+'</b> '+t[1]+'</span>'}).join('')+'</div></div>':'')+'</div></div>';
 };
 R.cert=function(s){
   return head(s)+'<div class="wrap"><div class="cert"><div class="big-emoji">🏆</div><h2>شهادة إنجاز</h2><p>تُمنح هذه الشهادة للطالب/ـة</p><div class="nm" data-nm></div><p>لإتمامه درس «'+L.title+'» بنجاح<br>وحصوله على <b data-cp>0</b> نقطة من <b data-ct>0</b></p><p class="hint" data-lv></p></div>'+
