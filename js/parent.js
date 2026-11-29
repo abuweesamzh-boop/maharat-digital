@@ -96,16 +96,18 @@ function fillBehaviorNotes() {
   holder.innerHTML = notes.map((n) => `<div class="behavior-note ${n.note_type}"><div><div class="txt"><span class="dot-badge ${n.note_type}"></span> ${escapeHtmlP(n.note)}</div><div class="date">${new Date(n.created_at).toLocaleDateString("ar-SA")}</div></div></div>`).join("");
 }
 
+let learnPG = "1";
 function learnUrl(go){
   const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, "") + "learn/login.html";
-  return base + "?t=" + encodeURIComponent(new URLSearchParams(location.search).get("token")) + "&go=" + go;
+  return base + "?t=" + encodeURIComponent(new URLSearchParams(location.search).get("token")) + "&go=" + go + (learnPG === "2" ? "&g=2" : "");
 }
 async function renderMyTasks() {
   const holder = document.createElement("div");
   holder.className = "section-card";
   holder.style.marginTop = "20px";
-  const tile = (go, ico, t, d) => `<a href="${learnUrl(go)}" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,#1B2F6B,#2F6FD6);border-radius:16px;padding:16px;text-align:center;color:#fff"><div style="font-size:30px">${ico}</div><div style="font-weight:800">${t}</div><div style="font-size:12px;opacity:.85">${d}</div></a>`;
+  const tile = (go, ico, t, d) => `<a data-go="${go}" href="${learnUrl(go)}" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,#1B2F6B,#2F6FD6);border-radius:16px;padding:16px;text-align:center;color:#fff"><div style="font-size:30px">${ico}</div><div style="font-weight:800">${t}</div><div style="font-size:12px;opacity:.85">${d}</div></a>`;
   holder.innerHTML = `<div class="section-head"><h3>📚 مهامي اليومية</h3></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px"><button type="button" class="btn-add" id="pgBtn1">الصف الأول المتوسط</button><button type="button" class="btn-secondary" id="pgBtn2" style="width:auto;padding:8px 14px">الصف الثاني المتوسط</button></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px">
       ${tile("exam", "📝", "الاختبار الإلكتروني", "يظهر إذا فتحه المعلم")}
       ${tile("ws", "📄", "أوراق العمل", "حلّها وسلّمها")}
@@ -113,6 +115,8 @@ async function renderMyTasks() {
       ${tile("lab", "💻", "المعمل الافتراضي", "جرّب البرمجة")}
     </div><div id="myTaskRes"></div>`;
   document.getElementById("parentContent").appendChild(holder);
+  const setPG = (g) => { learnPG = g; holder.querySelectorAll("a[data-go]").forEach((a) => (a.href = learnUrl(a.dataset.go))); document.getElementById("pgBtn1").className = g === "1" ? "btn-add" : "btn-secondary"; document.getElementById("pgBtn2").className = g === "2" ? "btn-add" : "btn-secondary"; };
+  document.getElementById("pgBtn1").onclick = () => setPG("1"); document.getElementById("pgBtn2").onclick = () => setPG("2");
   try {
     const tk = new URLSearchParams(location.search).get("token");
     const { data: me } = await supabaseClient.rpc("learn_by_token", { p_token: tk });

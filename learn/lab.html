@@ -1029,7 +1029,7 @@ function renderWork(){
  let brief='';
  if(free)brief=`<div class="brief"><div class="top"><h2>🧪 ${esc(c.title)}</h2><span class="tag">بدون تقييم</span></div><div class="story">جرّب ما تشاء! لا نقاط هنا، فقط تعلّم واكتشف.</div></div>`;
  else{const wd=WORLDS.find(x=>x.id===c.w);
-  const WC={w1:'#27A15B',w2:'#EE8A2B',w3:'#6B43C9',w4:'#2F6FD6',w5:'#14A89B',w6:'#D9468B'};const idx=CH.filter(x=>x.w===c.w).indexOf(c)+1;
+  const WC={w1:'#27A15B',w2:'#EE8A2B',w3:'#6B43C9',w4:'#2F6FD6',w5:'#14A89B',w6:'#D9468B',g2w1:'#27A15B',g2w2:'#EE8A2B',g2w3:'#6B43C9',g2w4:'#2F6FD6',g2w5:'#14A89B'};const idx=CH.filter(x=>x.w===c.w).indexOf(c)+1;
   brief=`<div class="brief" style="--c:${WC[c.w]||'#2F6FD6'}"><div class="top"><span class="qn">${idx}</span><h2>${esc(c.title)}</h2><span class="tag ${c.boss?'boss':''}">${wd.icon} ${wd.name}</span><span class="tag">+${c.xp} XP</span>${done(c.id)?`<span class="tag" style="background:#dcfce7;color:#166534">${stars(p.stars)} مكتمل</span>`:''}</div>
   <div class="story">${c.story}</div><div class="task">🎯 ${c.task}</div>
   <div class="acts"><button class="btn amber sm" id="hintB">💡 تلميح (${2-Math.min(S.hints,2)} متبقٍ)</button><button class="btn ghost sm" id="solB" style="display:none">👀 عرض الحل (نجمة واحدة فقط)</button><button class="btn ghost sm" id="resetB">↺ إعادة الكود الأصلي</button></div>

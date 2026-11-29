@@ -230,8 +230,9 @@ async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)re
  try{const r=await DB.get('mh_exam_access','select=exam_id,open&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
 
 </script><script>const S=requireStudent();
+const G2=/hub2/.test(location.pathname),GN=G2?'الثاني':'الأول';
 if(S){
-document.body.innerHTML=topbar(S)+`<div class="wrap"><div class="card hero"><h1>مرحباً ${esc(S.name)} 👋</h1><p style="margin:4px 0 0;opacity:.95">اختر ما تريد: تعلّم، تدرّب، ثم اختبر نفسك.</p></div>
+document.body.innerHTML=topbar(S,'<a class="chip" href="grades.html">🔁 تغيير الصف</a>')+`<div class="wrap"><div class="card hero"><h1>مرحباً ${esc(S.name)} 👋</h1><div class="badge" style="background:#fff;margin-top:6px">الصف ${GN} المتوسط</div><p style="margin:4px 0 0;opacity:.95">اختر ما تريد: تعلّم، تدرّب، ثم اختبر نفسك.</p></div>
 <div class="grid" style="margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><a class="tile" href="${CFG.lessonsUrl||'lessons/index.html'}"><div class="ic">📚</div><h3>الدروس التفاعلية</h3><p>34 درساً من الكتاب بشرح وأنشطة</p></a>
 <a class="tile" href="lab.html"><div class="ic">🧪</div><h3>المعمل الافتراضي</h3><p>بايثون والسلحفاة والجداول مع تحديات ونقاط</p></a>
 <a class="tile" href="worksheets.html"><div class="ic">📝</div><h3>أوراق العمل</h3><p>ورقة تفاعلية لكل درس بتصحيح فوري</p></a>
@@ -240,8 +241,8 @@ document.body.innerHTML=topbar(S)+`<div class="wrap"><div class="card hero"><h1>
 (async()=>{const a=await openSet(S,'ls:'),b=await openSet(S,'ws:');if(a||b){const n=(a?a.size:0),m=(b?b.size:0);const bx=document.createElement('div');bx.className='card';bx.style.cssText='margin-bottom:18px;border-inline-start:5px solid #EE8A2B';bx.innerHTML='<h2 style="margin-bottom:6px">🔔 المفتوح لك الآن</h2>'+((n||m)?`<p>فتح المعلم لك <b>${n}</b> درساً و<b>${m}</b> ورقة عمل. ما عدا ذلك يُفتح تباعاً بحسب سير الحصص.</p>`:'<p>لم يفتح المعلم دروساً أو أوراقاً بعد. سيظهر هنا ما يُفتح لك.</p>');document.querySelector('.grid').after(bx)}})();
 (async()=>{flushQueue();const st=$('#st');
  if(!DB.on()||S.id==='guest'){st.innerHTML='<div class="msg">وضع الضيف: لا تُسجَّل الدرجات.</div>';return}
- try{const [lab,res]=await Promise.all([DB.get('lab_progress','select=challenge_id,xp,stars,passed&student_id=eq.'+encodeURIComponent(S.id)),DB.get('mh_results','select=kind,ref_id,title,score,max,updated_at&student_id=eq.'+encodeURIComponent(S.id)+'&order=updated_at.desc')]);
-  const xp=lab.filter(x=>x.passed).reduce((a,b)=>a+(b.xp||0),0),dn=lab.filter(x=>x.passed).length;
+ try{let [lab,res]=await Promise.all([DB.get('lab_progress','select=challenge_id,xp,stars,passed&student_id=eq.'+encodeURIComponent(S.id)),DB.get('mh_results','select=kind,ref_id,title,score,max,updated_at&student_id=eq.'+encodeURIComponent(S.id)+'&order=updated_at.desc')]);
+  const gl=x=>String(x.challenge_id).startsWith('g2')===G2,gr=r=>String(r.ref_id||'').startsWith('g2')===G2;lab=lab.filter(gl);res=res.filter(gr);const xp=lab.filter(x=>x.passed).reduce((a,b)=>a+(b.xp||0),0),dn=lab.filter(x=>x.passed).length;
   const ws=res.filter(r=>r.kind==='worksheet'),ex=res.filter(r=>r.kind.startsWith('exam')),ls=res.filter(r=>r.kind==='lesson');
   const pc=r=>Math.round(100*r.score/(r.max||1));
   st.innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div class="msg">🧪 المعمل<br><b style="font-size:22px">${xp} XP</b><br>${dn} من 35 تحدياً</div><div class="msg">📝 أوراق العمل<br><b style="font-size:22px">${ws.length}</b> ورقة${ws.length?`<br>المتوسط ${Math.round(ws.reduce((a,r)=>a+pc(r),0)/ws.length)}%`:''}</div><div class="msg">📚 الدروس المكتملة<br><b style="font-size:22px">${ls.length}</b> درساً</div></div>

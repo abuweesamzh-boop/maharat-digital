@@ -6,7 +6,7 @@ function learnCopy(text, msg) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => prompt("انسخ الرابط:", text));
   else prompt("انسخ الرابط:", text);
 }
-function learnStudentLink(classId, go, extra) { return learnBase() + "login.html?c=" + encodeURIComponent(classId) + (go ? "&go=" + go : "") + (extra ? "&ws=" + encodeURIComponent(extra) : ""); }
+function learnStudentLink(classId, go, extra, grade) { const g2 = grade === "2" || grade === 2 || (!grade && learnG2(extra)); return learnBase() + "login.html?c=" + encodeURIComponent(classId) + (go ? "&go=" + go : "") + (extra ? "&ws=" + encodeURIComponent(extra) : "") + (g2 ? "&g=2" : ""); }
 function learnWsLink(classId, lessonKey) { return learnStudentLink(classId, "ws", lessonKey); }
 
 /* حقل اختيار الدرس/الاختبار داخل نافذة إنشاء/تعديل الحصة */
@@ -53,7 +53,7 @@ function renderLearnBar(sess, kind, students) {
     </div>`;
   hydrateIcons(holder);
   const classId = sess.class_id;
-  document.getElementById("lbLink").onclick = () => learnCopy(learnStudentLink(classId), "تم نسخ رابط الطلاب — أرسله لهم");
+  document.getElementById("lbLink").onclick = () => learnCopy(learnStudentLink(classId, null, null, learnG2(key) ? "2" : ""), "تم نسخ رابط الطلاب — أرسله لهم");
   if (isCont) {
     document.getElementById("lbOpen").onclick = () => window.open(learnBase() + "lessons/" + key + ".html", "_blank");
     document.getElementById("lbWs").onclick = () => learnPullWorksheet(key, students);
@@ -62,7 +62,7 @@ function renderLearnBar(sess, kind, students) {
   } else {
     learnWireExamToggle(key, classId);
     document.getElementById("lbExam").onclick = () => { if (typeof examResGo === "function") examResGo(classId, key); };
-    document.getElementById("lbPrint").onclick = () => window.open(learnBase() + "print.html?e=" + key + "&f=2", "_blank");
+    document.getElementById("lbPrint").onclick = () => window.open(learnBase() + (learnG2(key) ? "print2.html" : "print.html") + "?e=" + key + "&f=2", "_blank");
   }
 }
 

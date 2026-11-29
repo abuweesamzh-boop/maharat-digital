@@ -54,9 +54,10 @@ function exRenderSend() {
   const { access, cid } = exCache;
   if (exExamId === "all") {
     holder.innerHTML = `<div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("link")} إرسال الاختبارات</h3></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><button class="btn-add" id="exCopyAll">${icon("link", 14)} نسخ رابط الاختبارات للطلاب</button></div></div>`;
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><button class="btn-add" id="exCopyAll">${icon("link", 14)} نسخ رابط اختبارات الأول المتوسط</button><button class="btn-add" id="exCopyAll2">${icon("link", 14)} نسخ رابط اختبارات الثاني المتوسط</button></div></div>`;
     hydrateIcons(holder);
-    document.getElementById("exCopyAll").onclick = () => learnCopy(learnStudentLink(cid, "exam"), "تم نسخ رابط الاختبارات");
+    document.getElementById("exCopyAll").onclick = () => learnCopy(learnStudentLink(cid, "exam"), "تم نسخ رابط اختبارات الصف الأول");
+    const b2 = document.getElementById("exCopyAll2"); if (b2) b2.onclick = () => learnCopy(learnStudentLink(cid, "exam", null, "2"), "تم نسخ رابط اختبارات الصف الثاني");
     return;
   }
   const e = learnExam(exExamId), open = !!access[exExamId];
@@ -75,9 +76,9 @@ function exRenderSend() {
     if (error) { alert("تعذر التغيير: " + error.message); return; }
     exLoad();
   };
-  document.getElementById("exCopy").onclick = () => learnCopy(learnStudentLink(cid, "exam"), "تم نسخ رابط الاختبار — أرسله للطلاب");
-  document.getElementById("exMsg").onclick = () => learnCopy(`السلام عليكم ورحمة الله وبركاته\nطلابي الأعزاء\n${e.t}\nالرابط: ${learnStudentLink(cid, "exam")}\nاختر اسمك ثم ابدأ الاختبار (محاولة واحدة، والوقت محدد).\nالمعلم: ${LEARN_TEACHER}`, "تم نسخ الرسالة");
-  document.getElementById("exPrint").onclick = () => window.open(learnBase() + "print.html?e=" + exExamId + "&f=2", "_blank");
+  document.getElementById("exCopy").onclick = () => learnCopy(learnStudentLink(cid, "exam", null, learnG2(exExamId) ? "2" : ""), "تم نسخ رابط الاختبار — أرسله للطلاب");
+  document.getElementById("exMsg").onclick = () => learnCopy(`السلام عليكم ورحمة الله وبركاته\nطلابي الأعزاء\n${e.t}\nالرابط: ${learnStudentLink(cid, "exam", null, learnG2(exExamId) ? "2" : "")}\nاختر اسمك ثم ابدأ الاختبار (محاولة واحدة، والوقت محدد).\nالمعلم: ${LEARN_TEACHER}`, "تم نسخ الرسالة");
+  document.getElementById("exPrint").onclick = () => window.open(learnBase() + (learnG2(exExamId) ? "print2.html" : "print.html") + "?e=" + exExamId + "&f=2", "_blank");
 }
 
 function exRowFor(student, examId) {
