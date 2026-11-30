@@ -1,0 +1,1163 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معمل المهارات الرقمية — الصف الثاني</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--bg:#FBF6EC;--card:#fff;--ink:#1F3732;--mut:#6B7280;--line:#E7DFCF;--teal:#0F766E;--teal2:#14B8A6;--tealbg:#E6F4F1;--coral:#E5604D;--coralbg:#FDECE8;--amber:#F2A93B;--amberbg:#FEF3DC;--code:#142B26;--codeink:#E6F3F0;--ok:#16A34A;--bad:#DC2626}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6}
+h1,h2,h3,.disp{font-family:'IBM Plex Sans Arabic','IBM Plex Sans Arabic',sans-serif;margin:0}
+button{font:inherit;cursor:pointer}
+#app{display:grid;grid-template-rows:auto 1fr;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#fff;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Sans Arabic';font-weight:700;font-size:19px;color:var(--teal)}
+.logo i{font-style:normal;background:var(--teal);color:#fff;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;font-size:20px}
+.sp{flex:1}
+.xpbox{min-width:210px}
+.xpbox .l{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:3px}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--coral));border-radius:9px;transition:width .6s}
+.chip{background:var(--tealbg);color:var(--teal);border-radius:20px;padding:5px 13px;font-weight:600;font-size:14px;border:0}
+.btn{border:0;border-radius:12px;padding:9px 18px;font-weight:700;background:var(--teal);color:#fff;display:inline-flex;align-items:center;gap:7px;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}
+.btn.coral{background:var(--coral)}.btn.amber{background:var(--amber);color:#3a2a00}.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}.btn.sm{padding:5px 12px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:300px 1fr;min-height:0}
+aside{background:#fff;border-left:2px solid var(--line);overflow:auto;padding:14px}
+.world{margin-bottom:14px}
+.world h3{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.world h3 small{margin-inline-start:auto;color:var(--mut);font-weight:500}
+.cl{display:flex;align-items:center;gap:9px;width:100%;text-align:right;background:var(--bg);border:2px solid transparent;border-radius:12px;padding:8px 10px;margin-bottom:5px;color:var(--ink)}
+.cl:hover:not([disabled]){border-color:var(--teal2)}
+.cl.on{border-color:var(--teal);background:var(--tealbg)}
+.cl[disabled]{opacity:.5;cursor:not-allowed}
+.cl .n{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.cl.done .n{background:var(--ok);color:#fff}
+.cl .t{flex:1;font-size:14px;font-weight:600;line-height:1.3}
+.cl .s{font-size:12px;letter-spacing:1px;color:var(--amber);white-space:nowrap}
+.cl .boss{font-size:11px;background:var(--coral);color:#fff;border-radius:8px;padding:0 6px}
+section.work{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto;padding:16px;gap:12px}
+.brief{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 18px;display:grid;gap:6px}
+.brief .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brief h2{font-size:20px}
+.tag{font-size:12px;font-weight:700;padding:2px 10px;border-radius:12px;background:var(--amberbg);color:#8a5a00}
+.tag.boss{background:var(--coral);color:#fff}
+.story{color:var(--mut);font-size:15px}.task{font-weight:600}
+.task code,.story code,.hint code{direction:ltr;unicode-bidi:embed;background:var(--amberbg);padding:0 6px;border-radius:6px;font-family:'Fira Code',ui-monospace,monospace;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{background:var(--amberbg);border-radius:12px;padding:8px 12px;font-size:14px;display:none}
+.hint.show{display:block}
+.ws{display:grid;gap:12px;flex:1;min-height:340px}
+.ws.two{grid-template-columns:1fr 1fr}
+.pane{background:#fff;border:2px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:2px solid var(--line);font-weight:700;font-size:14px;background:var(--bg);flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid var(--line)}
+.chips button{direction:ltr;font-family:'Fira Code',ui-monospace,monospace;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 9px}
+.chips button:hover{background:var(--tealbg);border-color:var(--teal2)}
+.edwrap{position:relative;flex:1;display:flex;background:var(--code);min-height:200px;direction:ltr}
+.gut{padding:12px 8px;text-align:right;color:#5f7380;font:14px/1.6 'Fira Code',ui-monospace,monospace;user-select:none;overflow:hidden;background:#10221E;white-space:pre}
+textarea.ed{flex:1;background:transparent;color:var(--codeink);border:0;outline:0;resize:none;padding:12px;font:14px/1.6 'Fira Code',ui-monospace,monospace;tab-size:4;white-space:pre;overflow:auto;direction:ltr;text-align:left}
+.console{background:var(--code);color:var(--codeink);font:14px/1.6 'Fira Code',ui-monospace,monospace;padding:10px 12px;flex:1;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left;min-height:120px}
+.console .err{color:#ff8a80}.console .info{color:#8bd5ca}
+.errfriendly{background:var(--coralbg);color:#8a2a1c;padding:8px 12px;font-size:14px;border-top:2px solid var(--coral);display:none}
+.errfriendly.show{display:block}
+canvas#cv{width:100%;flex:1;min-height:260px;background:#fff;display:block}
+.right{display:flex;flex-direction:column;gap:12px;min-height:0}
+.right .pane{flex:1}
+/* sheet */
+.sheetwrap{overflow:auto;padding:8px;flex:1}
+table.sh{border-collapse:collapse;direction:rtl;font-size:15px;width:100%}
+table.sh th{background:#E3ECE9;border:1px solid #CBD5D9;padding:3px 8px;font-weight:600;font-size:13px;min-width:30px;position:sticky;top:0}
+table.sh td{border:1px solid #CBD5D9;padding:0;min-width:92px}
+table.sh td.rh{background:#E3ECE9;text-align:center;font-size:13px;min-width:32px;padding:0 6px}
+table.sh input{width:100%;border:0;padding:6px 8px;font:inherit;background:transparent;outline:0;direction:ltr;text-align:center}
+table.sh td.given{background:var(--tealbg)}
+table.sh td:focus-within{outline:3px solid var(--teal);outline-offset:-2px;background:#fff}
+table.sh td.err input{color:var(--bad)}
+.fbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);direction:ltr}
+.fbar b{background:var(--tealbg);color:var(--teal);padding:1px 10px;border-radius:8px;min-width:44px;text-align:center;font-family:'Fira Code',monospace}
+.fbar input{flex:1;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:14px 'Fira Code',monospace;direction:ltr}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(20,30,40,.55);display:none;place-items:center;z-index:50;padding:16px}
+.ov.show{display:grid}
+.modal{background:#fff;border-radius:24px;padding:24px 28px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.2,1.4,.4,1);max-height:90vh;overflow:auto}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.modal h2{font-size:26px;color:var(--teal)}
+.stars{font-size:46px;letter-spacing:6px;color:var(--amber);margin:6px 0}
+.stars .off{color:#d8d2c2}
+.xp{display:inline-block;background:var(--amberbg);color:#8a5a00;border-radius:20px;padding:4px 16px;font-weight:800;font-size:18px}
+.modal.bad h2{color:var(--coral)}
+.faillist{text-align:right;background:var(--coralbg);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px;direction:rtl}
+.faillist pre{direction:ltr;text-align:left;margin:4px 0;white-space:pre-wrap;font-family:'Fira Code',monospace;font-size:13px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:12px 0}
+.bd{border:2px solid var(--line);border-radius:16px;padding:10px 6px;font-size:13px;font-weight:600}
+.bd i{display:block;font-style:normal;font-size:32px}
+.bd.off{opacity:.35;filter:grayscale(1)}
+.lb{width:100%;border-collapse:collapse;text-align:right;margin:8px 0}
+.lb td,.lb th{padding:6px 8px;border-bottom:1px solid var(--line)}
+.lb tr.me{background:var(--tealbg);font-weight:700}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 20px;border-radius:14px;z-index:99;display:none;font-weight:600}
+.splash{display:grid;place-items:center;flex:1;text-align:center;color:var(--mut)}
+.spin{width:44px;height:44px;border:5px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#menuBtn{display:none}
+@media(max-width:900px){
+ main{grid-template-columns:1fr}
+ aside{position:fixed;inset:0 0 0 auto;width:290px;z-index:40;transform:translateX(100%);transition:transform .25s;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+ aside.open{transform:none}
+ #menuBtn{display:inline-flex}
+ .ws.two{grid-template-columns:1fr}
+ .xpbox{min-width:150px}
+}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:60}
+@media(max-width:900px){.ws{flex:none;min-height:0}.ws.two{grid-auto-rows:minmax(330px,auto)}.edwrap{min-height:230px}canvas#cv{min-height:300px}.right .pane{min-height:300px}}
+/* ===== Aurora theme — موحّد للمعمل والمنصة ===== */
+:root{--bg:#F3F6F5;--card:#fff;--ink:#122E28;--mut:#566A70;--line:#DCE5E2;
+--teal:#0F6B5C;--teal2:#2F9A84;--tealbg:#E5F2EE;--coral:#B7893A;--coralbg:#F6EBD3;--amber:#C99A48;--amberbg:#F6EBD3;
+--ok:#12B886;--bad:#F03E5A;--code:#0E352D;--codeink:#E4F0EC;
+--g:linear-gradient(135deg,#0A4F44 0%,#0F6B5C 100%);--g2:linear-gradient(135deg,#B7893A,#C99A48);--g3:linear-gradient(135deg,#C99A48,#B7893A);
+--sh:0 14px 34px -20px rgba(18,38,46,.45);--sh2:0 22px 44px -18px rgba(18,38,46,.38);--r:22px}
+body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans Arabic',system-ui,sans-serif;font-weight:500;font-size:18px;color:var(--ink);
+background:radial-gradient(900px 520px at 92% -8%,#D9EAE5 0,transparent 62%),radial-gradient(760px 520px at -8% 6%,#E6F0EC 0,transparent 58%),var(--bg);background-attachment:fixed}
+h1,h2,h3,.disp,.logo,.btn,.chip,.badge,.tag,.modal h2{font-family:'IBM Plex Sans Arabic','IBM Plex Sans Arabic',sans-serif}
+h1{font-weight:800;font-size:32px;line-height:1.35}h2{font-weight:800}h3{font-weight:700}
+::selection{background:#0F6B5C;color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+/* header */
+.top,header{background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid rgba(15,107,92,.14);box-shadow:0 8px 24px -18px rgba(18,38,46,.5)}
+.logo{color:var(--ink);font-weight:800;letter-spacing:-.2px;text-decoration:none}
+.logo i{background:var(--g);box-shadow:0 8px 18px -6px rgba(15,107,92,.7);border-radius:14px;color:#fff}
+.chip{background:var(--tealbg);color:var(--teal);font-weight:700;border:1px solid rgba(15,107,92,.14)}
+/* buttons */
+.btn{background:var(--g);border-radius:14px;font-weight:700;box-shadow:0 10px 22px -10px rgba(15,107,92,.7);transition:transform .18s cubic-bezier(.2,1.2,.4,1),box-shadow .2s,filter .15s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 14px 26px -10px rgba(15,107,92,.75)}
+.btn:active{transform:scale(.97)}
+.btn.coral{background:var(--g2);box-shadow:0 10px 22px -10px rgba(183,137,58,.7)}
+.btn.amber{background:var(--g3);color:#3a1d00;box-shadow:0 10px 22px -10px rgba(255,150,40,.7)}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid rgba(15,107,92,.45);box-shadow:none}
+.btn.ghost:hover{background:var(--tealbg)}
+/* cards */
+.card,.pane,.brief{border:1px solid rgba(15,107,92,.1);border-radius:var(--r);box-shadow:var(--sh);background:rgba(255,255,255,.92)}
+.card{animation:rise .5s both}
+.tile{border:1px solid rgba(15,107,92,.1);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;animation:rise .55s both;transition:transform .25s cubic-bezier(.2,1.2,.4,1),box-shadow .25s,border-color .25s}
+.tile::after{pointer-events:none;z-index:0;content:"";position:absolute;inset:auto -30px -40px auto;width:120px;height:120px;border-radius:50%;background:var(--g);opacity:.08;transition:transform .4s,opacity .3s}
+.tile:hover{transform:translateY(-7px);box-shadow:var(--sh2);border-color:rgba(15,107,92,.4)}
+.tile:hover::after{transform:scale(1.9);opacity:.13}
+.tile .ic{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;font-size:30px;background:var(--tealbg);margin-bottom:8px}
+.grid>.tile:nth-child(4n+1) .ic{background:#E5F2EE}.grid>.tile:nth-child(4n+2) .ic{background:#E1F0EC}.grid>.tile:nth-child(4n+3) .ic{background:#F6EBD3}.grid>.tile:nth-child(4n+4) .ic{background:#FFF4DB}
+.grid>*:nth-child(2){animation-delay:.05s}.grid>*:nth-child(3){animation-delay:.1s}.grid>*:nth-child(4){animation-delay:.15s}.grid>*:nth-child(5){animation-delay:.2s}.grid>*:nth-child(6){animation-delay:.25s}.grid>*:nth-child(n+7){animation-delay:.3s}
+.tile h3{color:var(--ink)}
+.hero{background:var(--g);color:#fff;border:0!important;position:relative;overflow:hidden;border-radius:30px!important;padding:26px 30px!important;box-shadow:0 26px 50px -24px rgba(15,107,92,.8)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero::before{width:230px;height:230px;inset:-90px auto auto -60px}.hero::after{width:150px;height:150px;inset:auto 40px -70px auto;animation:floaty 5s ease-in-out infinite}
+.hero h1,.hero p{position:relative;z-index:1;color:#fff}
+/* badges / bars / tags */
+.badge,.tag{border-radius:20px;padding:2px 12px;font-weight:700}
+.badge.ok{background:#D9F7EC;color:#087353}.badge.bad{background:#F6EBD3;color:#B4223D}
+.bar{height:12px;background:#E3ECE9;border-radius:12px}.bar b{background:linear-gradient(90deg,#1C8A73,#0F6B5C);border-radius:12px;position:relative;transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.bar b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);background-size:200% 100%;animation:shine 2.4s linear infinite}
+.tag.boss{background:var(--g2);color:#fff}
+input[type=text],input[type=password],input[type=number],select,textarea{border:1.5px solid var(--line);border-radius:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(15,107,92,.14)}
+.msg{background:var(--tealbg);border-radius:16px;color:#0A4F44}
+table.tb th{background:#EEF5F3;color:var(--teal)}
+table.tb td,table.tb th{border-bottom:1px solid #E3ECE9}
+/* choices (worksheets / exams) */
+label:not(.pill):has(input[type=radio]),label:not(.pill):has(input[type=checkbox]){border:1.5px solid var(--line)!important;border-radius:16px!important;background:#fff;transition:all .18s;padding:10px 14px!important}
+label:not(.pill):has(input[type=radio]):hover{border-color:var(--teal2)!important;background:var(--tealbg);transform:translateX(-4px)}
+label:not(.pill):has(input:checked){border-color:var(--teal)!important;background:var(--tealbg);box-shadow:0 0 0 4px rgba(15,107,92,.12)}
+input[type=radio],input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px}
+/* modal */
+.ov{background:rgba(14,42,53,.55);backdrop-filter:blur(6px)}
+.modal{border-radius:30px;box-shadow:0 40px 90px -30px rgba(40,20,160,.6);border:1px solid rgba(15,107,92,.14)}
+.modal h2{color:var(--teal);font-weight:800}
+.stars{color:var(--amber);filter:drop-shadow(0 4px 8px rgba(255,170,40,.5))}
+.xp{background:var(--g3);color:#3a1d00;border-radius:22px}
+.toast{background:var(--ink);border-radius:16px;box-shadow:var(--sh2)}
+.spin{border-color:#D7F6F0;border-top-color:var(--teal)}
+/* ===== lab ===== */
+aside{background:rgba(255,255,255,.7);backdrop-filter:blur(14px);border-left:1px solid rgba(15,107,92,.12)}
+.world{background:#fff;border:1px solid rgba(15,107,92,.1);border-radius:20px;padding:10px;box-shadow:0 8px 20px -16px rgba(18,38,46,.4)}
+.world h3{font-weight:800;font-size:15px}
+.cl{background:#F6FDFC;border:1.5px solid transparent;border-radius:14px;transition:all .2s;position:relative}
+.cl:hover:not([disabled]){border-color:rgba(15,107,92,.4);background:#fff;transform:translateX(-3px)}
+.cl.on{background:linear-gradient(90deg,#E5F2EE,#fff);border-color:var(--teal);box-shadow:0 8px 18px -12px rgba(15,107,92,.7)}
+.cl .n{background:#DCE5E2;color:var(--ink);font-family:'IBM Plex Sans Arabic'}
+.cl.on .n{background:var(--g);color:#fff}
+.cl.done .n{background:linear-gradient(135deg,#12B886,#38D9A9);color:#fff}
+.cl .boss{background:var(--g2)}
+section.work>*{animation:rise .45s both}
+.brief{background:linear-gradient(135deg,#fff 0%,#EEF5F3 100%);border-inline-start:5px solid var(--teal)}
+.brief h2{font-size:22px}
+.task code,.story code,.hint code{background:#E5F2EE;color:#0A4F44;border-radius:8px}
+.hint{background:var(--amberbg);border:1px dashed #FFC95C;border-radius:14px}
+.pane{overflow:hidden}
+.ph{background:linear-gradient(90deg,#EEF5F3,#fff);border-bottom:1px solid #E3ECE9;font-family:'IBM Plex Sans Arabic';font-weight:700;color:#0A4F44}
+.edwrap{background:var(--code)}.gut{background:#0E3A31;color:#6FBDAD}
+.console{background:var(--code);color:var(--codeink)}.console .info{color:#7FE3F5}.console .err{color:#D9B570}
+.chips button{border-radius:10px;border:1px solid #D5F5EF;background:#fff;color:#0A4F44;transition:all .15s}
+.chips button:hover{background:var(--tealbg);border-color:var(--teal2);transform:translateY(-1px)}
+.errfriendly{background:var(--coralbg);border-top:1px solid var(--coral);color:#8d1f3a}
+canvas#cv{background:#fff;background-image:linear-gradient(#E3ECE9 1px,transparent 1px),linear-gradient(90deg,#E3ECE9 1px,transparent 1px);background-size:28px 28px}
+table.sh th,table.sh td.rh{background:#ECFAF7;border-color:#D3F5EE;color:#0A4F44}
+table.sh td{border-color:#DCF6F1}
+table.sh td.given{background:#E5F2EE}
+table.sh td:focus-within{outline:3px solid var(--teal)}
+.fbar b{background:var(--tealbg);color:var(--teal)}
+.bd{border:1.5px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 18px -14px rgba(18,38,46,.5)}
+.lb tr.me{background:var(--tealbg)}
+.xpbox .l{font-family:'IBM Plex Sans Arabic';font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.brief .top{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:0;position:static}
+
+.logo small{display:block;font-family:'IBM Plex Sans Arabic';font-weight:500;font-size:11.5px;color:var(--mut);letter-spacing:0;margin-top:-3px}
+.foot{text-align:center;color:var(--mut);font-size:13.5px;padding:18px 12px 26px}.foot b{color:var(--teal)}
+@media print{.top,.foot,.noprint{display:none!important}body{background:#fff!important}}
+.tfrow{display:flex;gap:10px;margin-top:8px}.tfrow label{flex:1;justify-content:center;text-align:center;display:flex!important;align-items:center;gap:8px;font-weight:700;cursor:pointer}.lt{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--tealbg);color:var(--teal);font-family:'IBM Plex Sans Arabic';font-size:13px;margin-inline-end:6px}
+
+.tile>*{position:relative;z-index:1}.hero::before,.hero::after{pointer-events:none}
+
+/* ===== نمط المستويات الملوّنة (ورقة العمل) ===== */
+:root{--gr:#27A15B;--grbg:#F2FBF6;--or:#EE8A2B;--orbg:#FFF8F0;--pu:#2A5D84;--pubg:#F3F6F5;--navy:#0A4F44}
+.banner{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;border-radius:28px;padding:24px 30px;background:linear-gradient(120deg,#DCE9E5 0%,#F8FBFA 55%,#D3E4DF 100%);border:1px solid #CAF3EB;overflow:hidden;box-shadow:var(--sh);margin-bottom:6px;animation:rise .5s both}
+.banner::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(15,107,92,.08);inset:-110px auto auto -70px;pointer-events:none}
+.bn-main{position:relative;z-index:1}
+.bn-tag{display:inline-block;background:#fff;color:var(--navy);font-family:'IBM Plex Sans Arabic';font-weight:800;border:1.5px solid #BBEFE5;border-radius:14px 14px 14px 4px;padding:2px 22px;font-size:16px}
+.bn-title{display:block;margin-top:6px;background:linear-gradient(135deg,#0A4F44,#2AA088);color:#fff;border-radius:22px;padding:8px 28px;font-size:30px;font-weight:900;width:fit-content;max-width:100%;box-shadow:0 12px 26px -14px rgba(27,47,107,.8);border:3px solid #fff;outline:2px solid #0A4F44}
+.bn-goal{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700;color:#0A4F44;flex-wrap:wrap}.bn-goal .gl{background:#0F6B5C;color:#fff;border-radius:999px;padding:2px 16px;font-family:'IBM Plex Sans Arabic'}
+.bn-art{font-size:84px;filter:drop-shadow(0 12px 14px rgba(27,47,107,.28));animation:floaty 5s ease-in-out infinite;position:relative;z-index:1}
+.topacts{display:flex;align-items:center;gap:12px;margin:14px 0 4px}.topacts .bar{flex:1}
+.lvl{--c:#27A15B;--cbg:#F2FBF6;position:relative;border:2.5px solid var(--c);border-radius:28px;background:var(--cbg);padding:38px 24px 14px;margin:40px 0 22px;box-shadow:0 18px 36px -26px var(--c);animation:rise .6s both}
+.lvl.o{--c:#EE8A2B;--cbg:#FFF8F0}.lvl.p{--c:#2A5D84;--cbg:#F3F6F5}
+.lvl-t{position:absolute;top:-23px;right:30px;background:var(--c);color:#fff;font-family:'IBM Plex Sans Arabic';font-weight:800;font-size:19px;padding:6px 30px;border-radius:16px 16px 16px 4px;box-shadow:0 10px 18px -10px var(--c);border:3px solid #fff}
+.qh{font-family:'IBM Plex Sans Arabic';font-weight:800;color:var(--ink);font-size:18px;margin:0 0 4px}
+.qrow{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:14px 4px;border-bottom:1.5px dashed color-mix(in srgb,var(--c) 30%,#fff);transition:background .2s}
+.qrow:last-child{border-bottom:0}
+.qn{width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:'IBM Plex Sans Arabic';font-weight:800;font-size:17px;box-shadow:0 8px 14px -8px var(--c);flex:none}
+.qs{font-weight:700;font-size:17px;line-height:1.7;color:var(--ink)}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
+.pill{display:flex;align-items:center;gap:9px;border:2px solid #C9D6D2;background:#fff;border-radius:999px;padding:7px 20px 7px 18px;cursor:pointer;font-weight:700;transition:all .18s;user-select:none}
+.pill input{position:absolute;opacity:0;pointer-events:none}
+.pill .ck{width:22px;height:22px;border:2px solid #8AC4B8;border-radius:50%;flex:none;transition:all .18s}
+.pill:hover{border-color:var(--c);transform:translateY(-2px);box-shadow:0 10px 16px -12px var(--c)}
+.pill:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.pill:has(input:checked) .ck{background:var(--c);border-color:var(--c);box-shadow:inset 0 0 0 4px #fff}
+.pill.right{border-color:#27A15B!important;background:#E3F7EA!important}
+.qrow.no .pill:has(input:checked){border-color:#E0455B;background:#FFE8EC}
+.qrow.ok{background:linear-gradient(90deg,transparent,rgba(39,161,91,.06))}.qrow.no{background:linear-gradient(90deg,transparent,rgba(224,69,91,.06))}
+.fbk{margin-top:8px;border-radius:14px;padding:8px 14px;font-size:14.5px;font-weight:600}.fbk.y{background:#E3F7EA;color:#14653a}.fbk.n{background:#FFE8EC;color:#9c1f33}
+textarea.lines{width:100%;border:0;background:repeating-linear-gradient(transparent 0 33px,#9ACCC2 33px 34px);line-height:34px;padding:0 6px;resize:vertical;border-radius:0;min-height:102px}
+textarea.lines:focus{box-shadow:none}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 56px;margin-top:10px}.mcol{display:grid;gap:10px;align-content:start}
+.mh{font-family:'IBM Plex Sans Arabic';font-weight:800;background:var(--c);color:#fff;border-radius:12px 12px 4px 4px;padding:3px 14px;text-align:center}
+.mst,.man{display:flex;align-items:center;gap:8px;text-align:right;border:2px solid #C9D6D2;border-radius:16px;background:#fff;padding:8px 14px;font-weight:700;cursor:pointer;transition:all .18s;position:relative;flex-wrap:wrap}
+.mst b{background:var(--c);color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:'IBM Plex Sans Arabic';font-size:13px;flex:none}
+.mst em{font-style:normal;font-size:13px;color:#4A8579;width:100%}
+.mst.cur{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.man{background:#FFFBEA}.man:hover,.mst:hover{border-color:var(--c);transform:translateY(-1px)}.man.used{border-color:#7DB3A8}
+.mst.ok{border-color:#27A15B!important}.mst.no{border-color:#E0455B!important}
+.btn.big{font-size:19px;padding:13px 42px;border-radius:999px}
+@media(max-width:640px){.banner{grid-template-columns:1fr;padding:18px}.bn-art{display:none}.bn-title{font-size:22px}.lvl{padding:34px 12px 8px}.qrow{gap:10px}.mgrid{gap:6px 14px;grid-template-columns:1fr}.qs{font-size:16px}.wrap{padding-inline:10px}}
+
+/* ===== أزرار موحّدة + أيقونات ===== */
+.btn{font-family:inherit;font-size:17px;font-weight:700;padding:12px 22px;border-radius:12px;background:var(--teal);box-shadow:0 8px 18px -10px rgba(10,79,68,.8),inset 0 -2px 0 rgba(0,0,0,.15);display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.btn:hover{background:#0A4F44;filter:none}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid #B9D3CC;box-shadow:none}.btn.ghost:hover{background:var(--tealbg);border-color:var(--teal)}
+.btn.coral,.btn.amber{background:#B7893A;color:#fff;box-shadow:0 8px 18px -10px rgba(122,90,27,.8),inset 0 -2px 0 rgba(0,0,0,.15)}.btn.coral:hover,.btn.amber:hover{background:#9A7230}
+.btn.sm{padding:8px 16px;font-size:15px}
+.hero{background:linear-gradient(135deg,#0A4F44 0%,#0F6B5C 75%,#138A74 100%);border-radius:24px!important;box-shadow:0 22px 44px -26px rgba(10,79,68,.9)}
+.hero::before,.hero::after{background:rgba(255,255,255,.06)}.hero::after{animation:none}
+.tile .ic{border-radius:16px;font-size:0;color:var(--teal)}
+.tile .ic svg{width:32px;height:32px}.tile .ic i.u{width:32px;height:32px}
+.grid>.tile:nth-child(4n+1) .ic{background:#E5F2EE;color:#0F6B5C}.grid>.tile:nth-child(4n+2) .ic{background:#E3EEF5;color:#2A5D84}.grid>.tile:nth-child(4n+3) .ic{background:#F6EBD3;color:#8A6420}.grid>.tile:nth-child(4n+4) .ic{background:#E9EDEF;color:#3E5258}
+.tile:hover{transform:translateY(-5px)}
+i.u{display:inline-flex;width:1.2em;height:1.2em;vertical-align:-.22em;font-style:normal}i.u svg{width:100%;height:100%}
+.nav-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:12px;background:#0F6B5C;color:#fff;font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;box-shadow:0 8px 18px -10px rgba(10,79,68,.8),inset 0 -2px 0 rgba(0,0,0,.15);transition:all .16s}
+.nav-btn:hover{background:#0A4F44;transform:translateY(-2px)}
+.nav-btn.sec{background:#fff;color:#0F6B5C;border:1.5px solid #B9D3CC;box-shadow:none}.nav-btn.sec:hover{background:#E5F2EE;border-color:#0F6B5C}
+/* ===== تخطيط المعمل المرتّب ===== */
+#app{grid-template-rows:auto 1fr}
+main{display:flex!important;flex-direction:column;min-height:0;grid-template-columns:none!important}
+aside#side{position:static!important;transform:none!important;width:auto!important;box-shadow:none;overflow:visible;padding:10px 18px 12px;border:0;border-bottom:1px solid rgba(15,107,92,.12);background:rgba(255,255,255,.6);backdrop-filter:blur(12px)}
+#menuBtn{display:none!important}
+.wtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.wtabs::-webkit-scrollbar{display:none}
+.wt{flex:none;display:flex;align-items:center;gap:8px;border:1.5px solid transparent;background:#fff;border-radius:16px;padding:7px 14px;color:var(--ink);font-family:'IBM Plex Sans Arabic';font-weight:700;font-size:14px;box-shadow:0 6px 16px -12px rgba(18,38,46,.5);transition:all .2s}
+.wt .wi{font-size:19px}.wt small{color:var(--mut);font-weight:600;font-family:'IBM Plex Sans Arabic'}
+.wt:hover{transform:translateY(-2px);border-color:rgba(15,107,92,.35)}
+.wt.on{background:var(--g);color:#fff;box-shadow:0 12px 22px -12px rgba(15,107,92,.8)}.wt.on small{color:#EBFAF7}
+.wt.full:not(.on){background:#E3F8F0;color:#087353}
+.steps{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:4px 2px 2px;scrollbar-width:thin}
+.steps .sl{flex:none;font-family:'IBM Plex Sans Arabic';font-weight:800;color:var(--teal);font-size:14px;padding-inline-end:6px}
+.st{flex:none;display:flex;align-items:center;gap:8px;border:1.5px solid #DCE5E2;background:#fff;border-radius:999px;padding:5px 14px 5px 6px;font-weight:600;font-size:14px;color:var(--ink);transition:all .18s;white-space:nowrap}
+.st b{width:26px;height:26px;border-radius:50%;background:#E3ECE9;display:grid;place-items:center;font-family:'IBM Plex Sans Arabic';font-size:13px}
+.st i{font-style:normal;color:var(--amber);font-size:12px;letter-spacing:1px}
+.st:hover:not([disabled]){border-color:var(--teal2);transform:translateY(-1px)}
+.st.on{border-color:var(--teal);background:var(--tealbg);box-shadow:0 0 0 3px rgba(15,107,92,.12)}.st.on b{background:var(--g);color:#fff}
+.st.done b{background:linear-gradient(135deg,#12B886,#38D9A9);color:#fff}
+.st.boss b{background:var(--g2);color:#fff}
+.st[disabled]{opacity:.45;cursor:not-allowed}
+.st.free{padding:7px 16px;font-family:'IBM Plex Sans Arabic';font-weight:700}
+section.work{padding:14px 18px 18px;gap:12px;max-width:1500px;width:100%;margin:0 auto}
+.brief{display:grid;grid-template-columns:1fr auto;gap:4px 18px;align-items:center;padding:14px 20px}
+.brief .top{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brief .story{grid-column:1}.brief .task{grid-column:1;font-size:16.5px}
+.brief .acts{grid-column:2;grid-row:2/4;flex-direction:column;align-items:stretch;min-width:190px}
+.brief .hint{grid-column:1/-1}
+@media(max-width:760px){.brief{grid-template-columns:1fr}.brief .acts{grid-column:1;grid-row:auto;flex-direction:row}}
+.ws{min-height:430px;height:calc(100dvh - 330px);max-height:760px}
+.ws.two{grid-template-columns:1.15fr 1fr}
+.inbox{border-top:1px solid #E3ECE9;background:#F6FDFC;padding:8px 12px}
+.inbox[hidden]{display:none}.inbox label{font-weight:700;font-size:13px;color:#0A4F44;display:block;margin-bottom:4px}
+.inbox code{background:#E5F2EE;padding:0 5px;border-radius:6px}
+.inbox textarea{font:14px 'Fira Code',monospace;min-height:54px;resize:vertical}
+.ph .sp{flex:1}
+.pane>.edwrap{min-height:0;flex:1}
+textarea.ed{min-height:0}
+.console{min-height:0}
+@media(max-width:900px){.ws{height:auto;max-height:none}.ws.two{grid-template-columns:1fr}.pane>.edwrap{min-height:260px}.console{min-height:200px}aside#side{padding:8px 10px}section.work{padding:10px}}
+header .logo small{display:block;font-family:'IBM Plex Sans Arabic';font-weight:500;font-size:11.5px;color:var(--mut);letter-spacing:0;margin-top:-2px}
+#app{grid-template-columns:minmax(0,1fr)}
+html,body{overflow-x:hidden}
+main,aside#side,section.work,header,.ws,.pane,.brief{min-width:0;max-width:100%}
+@media(max-width:700px){
+ header{padding:8px 10px;gap:8px}header .logo{font-size:15px;gap:7px}header .logo i{width:32px;height:32px;font-size:17px}header .logo small{display:none}
+ #syncb{display:none}.xpbox{min-width:0;flex:1}.chip{font-size:12.5px;padding:4px 10px}
+ .wt{padding:6px 10px;font-size:13px}.wt small{display:none}
+ .brief h2{font-size:18px}.brief .acts .btn{flex:1;justify-content:center}
+ .st span{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+ .chips{max-height:84px;overflow:auto}
+}
+@media(max-width:700px){.xpbox .l{font-size:11.5px;white-space:nowrap;gap:6px}#lvl{display:none}.xpbox{flex:1 1 70px}.sp{display:none}}
+
+/* ===== نمط المهام الملوّنة في المعمل ===== */
+.brief{--c:#0F6B5C;border:2.5px solid var(--c)!important;background:linear-gradient(135deg,#fff 0%,color-mix(in srgb,var(--c) 7%,#fff) 100%)!important;border-radius:26px!important;box-shadow:0 18px 34px -26px var(--c)!important;border-inline-start-width:2.5px!important}
+.brief .qn{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:'IBM Plex Sans Arabic';font-weight:800;font-size:18px;box-shadow:0 8px 14px -8px var(--c);flex:none}
+.brief .task{background:color-mix(in srgb,var(--c) 9%,#fff);border-radius:14px;padding:8px 14px;border:1.5px dashed color-mix(in srgb,var(--c) 45%,#fff)}
+.ph{background:linear-gradient(90deg,color-mix(in srgb,var(--cc,#0F6B5C) 14%,#fff),#fff)!important}
+.pane{border:2px solid #CFF3EC!important;border-radius:24px!important}
+.btn.sm{border-radius:999px}
+.wt.on{background:linear-gradient(135deg,#0A4F44,#0F6B5C)}
+header{background:linear-gradient(120deg,#DCE9E5,#F8FBFA 60%,#D3E4DF)!important}
+</style></head><body>
+<div id="app">
+<header>
+ <button class="btn sm ghost" id="menuBtn">☰ التحديات</button>
+ <div class="logo"><i>🧪</i><div>معمل المهارات الرقمية · الثاني المتوسط<small>إعداد المعلم: فيصل بن تويم الزهراني</small></div></div>
+ <span class="chip" id="syncb"></span>
+ <div class="sp"></div>
+ <div class="xpbox" id="lvlbox" style="cursor:pointer"><div class="l"><span id="lvl"></span><span id="xpv"></span></div><div class="bar"><b id="xpb"></b></div></div>
+ <button class="chip" id="who" style="cursor:pointer"></button>
+</header>
+<main><aside id="side"></aside><section class="work" id="work"></section></main>
+</div>
+<div class="ov" id="ov"></div><div class="toast" id="toast"></div><canvas id="conf"></canvas>
+<script src="config.js" onerror="void 0"></script>
+<script>const CFG=window.MAHARAT_CONFIG||{};
+const TEACHER='فيصل بن تويم الزهراني',SCHOOL='متوسطة ابن الخطيب';
+
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getStudent(){try{const u=new URLSearchParams(location.search);
+ if(u.get('preview')){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع المعاينة — لا تُسجَّل الدرجات'}}
+ if(u.get('sid')){const s={id:u.get('sid'),name:u.get('sname')||'طالب',class_id:u.get('cid')||'',class_name:u.get('cname')||''};localStorage.setItem('maharat_student',JSON.stringify(s));return s}
+ const s=JSON.parse(localStorage.getItem('maharat_student')||'null');return s&&s.id?s:null}catch(e){return null}}
+const DB={
+ on:()=>!!(CFG.url&&CFG.key),
+ h(x){return Object.assign({apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},x||{})},
+ async get(t,q){const r=await fetch(`${CFG.url}/rest/v1/${t}?${q||''}`,{headers:this.h()});if(!r.ok)throw new Error(await r.text());return r.json()},
+ async rpc(fn,args){const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:this.h(),body:JSON.stringify(args||{})});if(!r.ok)throw new Error(await r.text());return r.json()},
+ async upsert(t,row,conflict){const r=await fetch(`${CFG.url}/rest/v1/${t}?on_conflict=${conflict}`,{method:'POST',headers:this.h({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(row)});if(!r.ok)throw new Error(await r.text())},
+ async insert(t,row){const r=await fetch(`${CFG.url}/rest/v1/${t}`,{method:'POST',headers:this.h({Prefer:'return=minimal'}),body:JSON.stringify(row)});if(!r.ok)throw new Error(await r.text())},
+ async del(t,q){const r=await fetch(`${CFG.url}/rest/v1/${t}?${q}`,{method:'DELETE',headers:this.h()});if(!r.ok)throw new Error(await r.text())}};
+async function saveResult(S,kind,ref,title,score,max,detail){
+ if(!S||!DB.on()||S.id==='guest')return false;
+ const row={student_id:String(S.id),student_name:S.name,class_id:String(S.class_id||''),class_name:S.class_name||'',kind,ref_id:ref,title,score,max,detail:detail||{},updated_at:new Date().toISOString()};
+ try{await DB.upsert('mh_results',row,'student_id,kind,ref_id');return true}catch(e){console.warn(e);
+  try{const q=JSON.parse(localStorage.getItem('mh_queue')||'[]');q.push(row);localStorage.setItem('mh_queue',JSON.stringify(q))}catch(_){}return false}}
+async function flushQueue(){if(!DB.on())return;try{const q=JSON.parse(localStorage.getItem('mh_queue')||'[]');if(!q.length)return;const rest=[];for(const r of q){try{await DB.upsert('mh_results',r,'student_id,kind,ref_id')}catch(e){rest.push(r)}}localStorage.setItem('mh_queue',JSON.stringify(rest))}catch(e){}}
+function hashSeed(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const LESSON_META=[
+ ['الجزء الأول',[['الوحدة 1: نظام التشغيل',['u1l1','u1l2','u1l3','u1proj']],['الوحدة 2: معالج النصوص',['u2l1','u2l2','u2l3','u2proj']],['الوحدة 3: جداول البيانات',['u3l1','u3l2','u3proj']],['الوحدة 4: البرمجة بلغة بايثون',['u4l1','u4l2','u4l3','u4l4','u4l5','u4proj']],['اختبر نفسك',['test1']]]],
+ ['الجزء الثاني',[['الوحدة 1: الإنترنت والبريد',['p2u1l1','p2u1l2','p2u1l3','p2u1l4','p2u1proj']],['الوحدة 2: الدوال المنطقية والمخططات',['p2u2l1','p2u2l2','p2u2proj']],['الوحدة 3: العروض التقديمية',['p2u3l1','p2u3l2','p2u3l3','p2u3proj']],['الوحدة 4: الروبوت الافتراضي',['p2u4l1','p2u4l2','p2u4l3','p2u4proj']],['اختبر نفسك',['test2']]]]];
+const BASE_CSS=`:root{--bg:#FBF6EC;--card:#fff;--ink:#1F3732;--mut:#6B7280;--line:#E7DFCF;--teal:#0F766E;--tealbg:#E6F4F1;--coral:#E5604D;--coralbg:#FDECE8;--amber:#F2A93B;--amberbg:#FEF3DC;--ok:#16A34A;--bad:#DC2626}
+*{box-sizing:border-box}body{margin:0;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px}
+h1,h2,h3{font-family:'IBM Plex Sans Arabic','IBM Plex Sans Arabic',sans-serif;margin:0}button,input,select,textarea{font:inherit}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:2px solid var(--line);padding:10px 18px;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Sans Arabic';font-weight:700;font-size:19px;color:var(--teal);text-decoration:none}.logo i{font-style:normal;background:var(--teal);color:#fff;border-radius:12px;width:38px;height:38px;display:grid;place-items:center}
+.sp{flex:1}.chip{background:var(--tealbg);color:var(--teal);border-radius:20px;padding:5px 14px;font-weight:600;font-size:14px;border:0;text-decoration:none}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px 22px;margin-bottom:14px}
+.btn{border:0;border-radius:12px;padding:10px 20px;font-weight:700;background:var(--teal);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;transition:filter .15s,transform .1s}.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}
+.btn.coral{background:var(--coral)}.btn.amber{background:var(--amber);color:#3a2a00}.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}.btn.sm{padding:5px 13px;font-size:14px}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px;text-decoration:none;color:inherit;display:block;transition:transform .15s,border-color .15s}.tile:hover{transform:translateY(-3px);border-color:var(--teal)}
+.tile .ic{font-size:36px}.tile h3{font-size:18px;margin:4px 0}.tile p{margin:0;color:var(--mut);font-size:14px}
+.badge{display:inline-block;border-radius:12px;padding:1px 10px;font-size:12px;font-weight:700;background:var(--amberbg);color:#8a5a00}.badge.ok{background:#dcfce7;color:#166534}.badge.bad{background:var(--coralbg);color:#9a2b1c}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--coral));border-radius:9px}
+input[type=text],input[type=password],input[type=number],select,textarea{border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;width:100%}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal)}
+.ov{position:fixed;inset:0;background:rgba(20,30,40,.55);display:none;place-items:center;z-index:50;padding:16px}.ov.show{display:grid}
+.modal{background:#fff;border-radius:24px;padding:24px 28px;max-width:520px;width:100%;text-align:center;max-height:90vh;overflow:auto;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:scale(.8);opacity:0}}
+table.tb{width:100%;border-collapse:collapse;font-size:14px}table.tb th,table.tb td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right}table.tb th{background:var(--bg);position:sticky;top:0}
+.msg{background:var(--amberbg);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
+@media(max-width:600px){.wrap{padding:12px 10px 50px}.card{padding:14px}}`;
+function topbar(S,extra){return `<div class="top"><a class="logo" href="hub.html"><i>🎓</i><div>مهارات رقمية<small>المعلم: ${TEACHER}</small></div></a><span class="sp"></span>${extra||''}<span class="chip">👤 ${esc(S?S.name:'ضيف')}${S&&S.class_name?' · '+esc(S.class_name):''}</span><a class="chip" href="hub.html">🏠 الرئيسية</a></div>`}
+function requireStudent(){const S=getStudent();if(!S){location.href='login.html';return null}
+ /* الصف يتبع الفصل: صفحات الصف الثاني تنتهي بـ 2 (hub2/worksheets2/exam2/print2/lab2) */
+ if(S.id!=='guest'&&S.g&&!/[?&]preview=1/.test(location.search)){const p=location.pathname.split('/').pop()||'';const m=p.match(/^(hub|worksheets|exam|lab|print)(2?)\.html$/);if(m&&(m[2]==='2')!==(S.g==='2')&&m[1]!=='print'){location.replace(m[1]+(S.g==='2'?'2':'')+'.html'+location.hash);return null}}
+ return S}
+
+(function(){function f(){if(document.querySelector('header')||document.getElementById('foot')||!document.body)return;const e=document.createElement('footer');e.id='foot';e.className='foot';e.innerHTML='<b>منصة المهارات الرقمية</b> · إعداد وإشراف المعلم: <b>'+TEACHER+'</b>';document.body.appendChild(e)}
+ new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',f)})();
+
+/* فتح الدروس/الأوراق: يرجع Set للمفتوح، أو null = الكل مسموح (معاينة/بدون قاعدة) */
+async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)return null;
+ try{const r=await DB.get('mh_exam_access','select=exam_id,open&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
+
+const WORLDS=[
+{id:'g2w1',icon:'🔀',name:'عالم الشروط',lab:'py'},
+{id:'g2w2',icon:'🔁',name:'عالم الحلقات',lab:'py'},
+{id:'g2w3',icon:'🧱',name:'عالم الحلقات المتداخلة',lab:'py'},
+{id:'g2w4',icon:'🧩',name:'عالم الدوال',lab:'py'},
+{id:'g2w5',icon:'📊',name:'عالم الجداول المتقدمة',lab:'sheet'}];
+const CH=[
+// ===== W1 conditions =====
+{id:'g2-01',w:'g2w1',title:'موجب أم لا؟',story:'البرنامج الذكي يحكم على الأعداد.',task:'اقرأ عدداً صحيحاً <code>n</code>. اطبع <code>موجب</code> إذا كان أكبر من الصفر، وإلا اطبع <code>غير موجب</code>.',
+ starter:`n = int(input())\n# اكتب الشرط هنا\n`,hints:['استخدم if ثم else بعد النقطتين والمسافة البادئة.','<code>if n > 0:</code> ثم <code>print("موجب")</code> ثم <code>else:</code>'],solution:`n = int(input())\nif n > 0:\n    print("موجب")\nelse:\n    print("غير موجب")`,
+ py:{tests:[{in:['5'],out:'موجب'},{in:['-3'],out:'غير موجب',hidden:1},{in:['0'],out:'غير موجب',hidden:1}],must:[{re:/\bif\b/,msg:'استخدم الجملة if'}]}},
+{id:'g2-02',w:'g2w1',title:'زوجي أم فردي',story:'العدد الزوجي ينقسم على 2 بلا باقٍ.',task:'اقرأ عدداً صحيحاً. اطبع <code>زوجي</code> إذا كان زوجياً وإلا <code>فردي</code> (استخدم <code>%</code>).',
+ starter:`n = int(input())\n`,hints:['باقي القسمة على 2 يساوي 0 للعدد الزوجي.','<code>if n % 2 == 0:</code>'],solution:`n = int(input())\nif n % 2 == 0:\n    print("زوجي")\nelse:\n    print("فردي")`,
+ py:{tests:[{in:['8'],out:'زوجي'},{in:['7'],out:'فردي',hidden:1},{in:['0'],out:'زوجي',hidden:1}],must:[{re:/%/,msg:'استخدم عامل باقي القسمة %'}]}},
+{id:'g2-03',w:'g2w1',title:'التقدير',story:'المعلم يريد برنامجاً يحول الدرجة إلى تقدير.',task:'اقرأ الدرجة. اطبع <code>ممتاز</code> إذا ≥ 90، <code>جيد</code> إذا ≥ 75، <code>مقبول</code> إذا ≥ 50، وإلا <code>راسب</code> (استخدم <code>elif</code>).',
+ starter:`d = int(input())\n`,hints:['رتّب الشروط من الأكبر إلى الأصغر.','<code>if d >= 90:</code> ثم <code>elif d >= 75:</code> ثم <code>elif d >= 50:</code> ثم <code>else:</code>'],solution:`d = int(input())\nif d >= 90:\n    print("ممتاز")\nelif d >= 75:\n    print("جيد")\nelif d >= 50:\n    print("مقبول")\nelse:\n    print("راسب")`,
+ py:{tests:[{in:['95'],out:'ممتاز'},{in:['80'],out:'جيد'},{in:['50'],out:'مقبول',hidden:1},{in:['20'],out:'راسب',hidden:1},{in:['90'],out:'ممتاز',hidden:1}],must:[{re:/elif/,msg:'استخدم elif'}]}},
+{id:'g2-04',w:'g2w1',title:'العامل المنطقي and',story:'دخول المسابقة مقصور على عمر معين.',task:'اقرأ العمر. إذا كان بين <code>13</code> و <code>15</code> (شاملاً) اطبع <code>مقبول</code> وإلا <code>مرفوض</code> (استخدم <code>and</code>).',
+ starter:`age = int(input())\n`,hints:['اجمع شرطين بالعامل and.','<code>if age >= 13 and age <= 15:</code>'],solution:`age = int(input())\nif age >= 13 and age <= 15:\n    print("مقبول")\nelse:\n    print("مرفوض")`,
+ py:{tests:[{in:['14'],out:'مقبول'},{in:['12'],out:'مرفوض',hidden:1},{in:['16'],out:'مرفوض',hidden:1},{in:['13'],out:'مقبول',hidden:1},{in:['15'],out:'مقبول',hidden:1}],must:[{re:/\band\b/,msg:'استخدم and'}]}},
+{id:'g2-05',w:'g2w1',boss:1,title:'🏆 التحدي الكبير: بوابة الملعب',story:'الدخول يعتمد على العمر والبطاقة (شرط داخل شرط).',task:'اقرأ العمر ثم كلمة البطاقة (<code>نعم</code> أو <code>لا</code>). إذا كان العمر <code>18</code> فأكثر: اطبع <code>دخول</code> إن كانت البطاقة <code>نعم</code> وإلا <code>أحضر البطاقة</code>. وإذا كان أصغر اطبع <code>ممنوع</code>.',
+ starter:`age = int(input())\ncard = input()\n`,hints:['ضع if داخل if (شرط متداخل).','<code>if age >= 18:</code> ثم بداخله <code>if card == "نعم":</code>'],solution:`age = int(input())\ncard = input()\nif age >= 18:\n    if card == "نعم":\n        print("دخول")\n    else:\n        print("أحضر البطاقة")\nelse:\n    print("ممنوع")`,
+ py:{tests:[{in:['20','نعم'],out:'دخول'},{in:['30','لا'],out:'أحضر البطاقة',hidden:1},{in:['10','نعم'],out:'ممنوع',hidden:1},{in:['18','نعم'],out:'دخول',hidden:1}]}},
+// ===== W2 loops =====
+{id:'g2-06',w:'g2w2',title:'عد من 1 إلى 5',story:'الحلقة for تكرر الأمر دون نسخه.',task:'اطبع الأعداد من <code>1</code> إلى <code>5</code> كل رقم في سطر باستخدام <code>for</code> و <code>range</code>.',
+ starter:``,hints:['range(1, 6) تنتج 1 إلى 5.','<code>for i in range(1, 6):</code> ثم <code>print(i)</code> بمسافة بادئة'],solution:`for i in range(1, 6):\n    print(i)`,
+ py:{tests:[{out:'1\n2\n3\n4\n5'}],must:[{re:/\bfor\b/,msg:'استخدم for'},{re:/range/,msg:'استخدم range'}]}},
+{id:'g2-07',w:'g2w2',title:'مجموع الأعداد',story:'اجمع الأعداد من 1 إلى 10 في متغير.',task:'احسب مجموع الأعداد من <code>1</code> إلى <code>10</code> باستخدام حلقة ومتغير <code>total</code> ثم اطبع الناتج.',
+ starter:`total = 0\n`,hints:['في كل دورة أضف i إلى total.','<code>total = total + i</code> داخل الحلقة، وطباعة total بعدها'],solution:`total = 0\nfor i in range(1, 11):\n    total = total + i\nprint(total)`,
+ py:{tests:[{out:'55'}],must:[{re:/\bfor\b/,msg:'استخدم for'}]}},
+{id:'g2-08',w:'g2w2',title:'جدول الضرب',story:'جدول ضرب أي عدد بحلقة واحدة.',task:'اقرأ عدداً <code>n</code> واطبع ناتج ضربه في الأعداد من <code>1</code> إلى <code>5</code>، كل ناتج في سطر.',
+ starter:`n = int(input())\n`,hints:['كرر i من 1 إلى 5 وطبع n * i.','<code>for i in range(1, 6): print(n * i)</code>'],solution:`n = int(input())\nfor i in range(1, 6):\n    print(n * i)`,
+ py:{tests:[{in:['3'],out:'3\n6\n9\n12\n15'},{in:['7'],out:'7\n14\n21\n28\n35',hidden:1}],must:[{re:/\bfor\b/,msg:'استخدم for'}]}},
+{id:'g2-09',w:'g2w2',title:'العد التنازلي بـ while',story:'while تكرر ما دام الشرط صحيحاً.',task:'اقرأ عدداً <code>n</code> ثم اطبع العد التنازلي من <code>n</code> إلى <code>1</code> (كل رقم في سطر)، ثم اطبع <code>انطلق</code>. استخدم <code>while</code>.',
+ starter:`n = int(input())\n`,hints:['أنقص n بمقدار 1 في كل دورة حتى لا تتكرر الحلقة للأبد.','<code>while n >= 1:</code> ثم <code>print(n)</code> ثم <code>n = n - 1</code>'],solution:`n = int(input())\nwhile n >= 1:\n    print(n)\n    n = n - 1\nprint("انطلق")`,
+ py:{tests:[{in:['3'],out:'3\n2\n1\nانطلق'},{in:['5'],out:'5\n4\n3\n2\n1\nانطلق',hidden:1}],must:[{re:/\bwhile\b/,msg:'استخدم while'}]}},
+{id:'g2-10',w:'g2w2',boss:1,title:'🏆 التحدي الكبير: مجموع حتى الصفر',story:'اقرأ أعداداً إلى أن يدخل المستخدم الصفر.',task:'اقرأ أعداداً بالتتابع واجمعها، وتوقف عند إدخال <code>0</code> ثم اطبع المجموع.',
+ starter:`total = 0\n`,hints:['حلقة while True مع الخروج بـ break عند الصفر.','<code>x = int(input())</code> ثم <code>if x == 0: break</code>'],solution:`total = 0\nwhile True:\n    x = int(input())\n    if x == 0:\n        break\n    total = total + x\nprint(total)`,
+ py:{tests:[{in:['5','10','0'],out:'15'},{in:['1','2','3','4','0'],out:'10',hidden:1},{in:['0'],out:'0',hidden:1}],must:[{re:/\bwhile\b/,msg:'استخدم while'}]}},
+// ===== W3 nested loops =====
+{id:'g2-11',w:'g2w3',title:'مربع النجوم',story:'حلقة داخل حلقة تصنع الأشكال.',task:'اطبع مربعاً من النجوم <code>*</code> أبعاده 3×3 (ثلاثة أسطر، كل سطر ثلاث نجوم متلاصقة) باستخدام حلقتين متداخلتين.',
+ starter:``,hints:['الحلقة الخارجية للأسطر، والداخلية للنجوم، واستخدم end="" لمنع سطر جديد.','<code>print("*", end="")</code> داخل الداخلية و <code>print()</code> بعدها'],solution:`for i in range(3):\n    for j in range(3):\n        print("*", end="")\n    print()`,
+ py:{tests:[{out:'***\n***\n***'}],must:[{re:/for[\s\S]*for/,msg:'استخدم حلقتين متداخلتين'}]}},
+{id:'g2-12',w:'g2w3',title:'مثلث النجوم',story:'عدد النجوم يزيد في كل سطر.',task:'اقرأ عدداً <code>n</code> واطبع مثلثاً من النجوم: السطر الأول نجمة، والثاني نجمتان، … حتى <code>n</code>.',
+ starter:`n = int(input())\n`,hints:['عدد النجوم في السطر i يساوي i.','<code>print("*" * i)</code> أو حلقة داخلية'],solution:`n = int(input())\nfor i in range(1, n + 1):\n    print("*" * i)`,
+ py:{tests:[{in:['3'],out:'*\n**\n***'},{in:['4'],out:'*\n**\n***\n****',hidden:1}],must:[{re:/\bfor\b/,msg:'استخدم for'}]}},
+{id:'g2-13',w:'g2w3',title:'جدول الضرب الصغير',story:'جدول ضرب 3×3.',task:'اطبع جدول الضرب للأعداد من 1 إلى 3: ثلاثة أسطر، وفي كل سطر ثلاثة نواتج تفصل بينها مسافة (مثل <code>1 2 3</code>).',
+ starter:``,hints:['الخارجية للأسطر والداخلية للأعمدة: i * j.','<code>print(i * j, end=" ")</code> ثم <code>print()</code> بعد الداخلية'],solution:`for i in range(1, 4):\n    for j in range(1, 4):\n        print(i * j, end=" ")\n    print()`,
+ py:{tests:[{out:'1 2 3\n2 4 6\n3 6 9'}],must:[{re:/for[\s\S]*for/,msg:'استخدم حلقتين متداخلتين'}]}},
+{id:'g2-14',w:'g2w3',boss:1,title:'🏆 التحدي الكبير: مثلث الأعداد',story:'مثلث لا تتكرر فيه النجوم بل الأعداد.',task:'اقرأ <code>n</code> واطبع مثلثاً: في السطر <code>i</code> تُطبع الأعداد من 1 إلى i تفصل بينها مسافة.',
+ starter:`n = int(input())\n`,hints:['الداخلية تطبع j من 1 إلى i.','<code>for j in range(1, i + 1): print(j, end=" ")</code> ثم <code>print()</code>'],solution:`n = int(input())\nfor i in range(1, n + 1):\n    for j in range(1, i + 1):\n        print(j, end=" ")\n    print()`,
+ py:{tests:[{in:['3'],out:'1\n1 2\n1 2 3'},{in:['4'],out:'1\n1 2\n1 2 3\n1 2 3 4',hidden:1}],must:[{re:/for[\s\S]*for/,msg:'استخدم حلقتين متداخلتين'}]}},
+// ===== W4 functions =====
+{id:'g2-15',w:'g2w4',title:'أول دالة',story:'الدالة مجموعة أوامر لها اسم تستدعيها متى شئت.',task:'عرّف دالة اسمها <code>greet</code> تطبع <code>مرحباً</code> ثم استدعها مرتين.',
+ starter:`# عرّف الدالة بكلمة def\n`,hints:['def اسم_الدالة(): ثم الأوامر بمسافة بادئة.','<code>def greet():</code> ثم <code>print("مرحباً")</code> ثم <code>greet()</code> مرتين'],solution:`def greet():\n    print("مرحباً")\ngreet()\ngreet()`,
+ py:{tests:[{out:'مرحباً\nمرحباً'}],must:[{re:/def\s+greet\s*\(/,msg:'عرّف الدالة greet بـ def'}]}},
+{id:'g2-16',w:'g2w4',title:'دالة تعيد قيمة',story:'return تُرجع الناتج لمن استدعى الدالة.',task:'عرّف دالة <code>square(x)</code> تُعيد مربع العدد، ثم اطبع <code>square(7)</code>.',
+ starter:``,hints:['استخدم return لإرجاع x * x.','<code>def square(x): return x * x</code>'],solution:`def square(x):\n    return x * x\nprint(square(7))`,
+ py:{tests:[{out:'49'}],must:[{re:/def\s+square/,msg:'عرّف الدالة square'},{re:/return/,msg:'استخدم return'}]}},
+{id:'g2-17',w:'g2w4',title:'مساحة المستطيل',story:'دالة بوسيطين.',task:'عرّف دالة <code>area(w, h)</code> تعيد المساحة. اقرأ العرض ثم الارتفاع (عددين صحيحين) واطبع المساحة باستخدام الدالة.',
+ starter:`w = int(input())\nh = int(input())\n`,hints:['الدالة تأخذ وسيطين وتعيد حاصل ضربهما.','<code>def area(w, h): return w * h</code> ثم <code>print(area(w, h))</code>'],solution:`def area(w, h):\n    return w * h\nw = int(input())\nh = int(input())\nprint(area(w, h))`,
+ py:{tests:[{in:['4','5'],out:'20'},{in:['3','9'],out:'27',hidden:1}],must:[{re:/def\s+area/,msg:'عرّف الدالة area'}]}},
+{id:'g2-18',w:'g2w4',title:'دالة منطقية',story:'دالة تعيد True أو False.',task:'عرّف دالة <code>is_even(n)</code> تعيد <code>True</code> إذا كان العدد زوجياً. اقرأ عدداً واطبع <code>زوجي</code> أو <code>فردي</code> باستخدامها.',
+ starter:`n = int(input())\n`,hints:['الدالة تعيد n % 2 == 0.','<code>if is_even(n):</code> ثم <code>print("زوجي")</code>'],solution:`def is_even(n):\n    return n % 2 == 0\nn = int(input())\nif is_even(n):\n    print("زوجي")\nelse:\n    print("فردي")`,
+ py:{tests:[{in:['10'],out:'زوجي'},{in:['7'],out:'فردي',hidden:1}],must:[{re:/def\s+is_even/,msg:'عرّف الدالة is_even'}]}},
+{id:'g2-19',w:'g2w4',boss:1,title:'🏆 التحدي الكبير: متوسط ثلاث درجات',story:'احسب المتوسط بدالة وقرّبه.',task:'عرّف دالة <code>avg(a, b, c)</code> تعيد المتوسط. اقرأ ثلاث درجات واطبع المتوسط مقرّباً لخانة عشرية واحدة بالدالة <code>round(x, 1)</code>.',
+ starter:`a = int(input())\nb = int(input())\nc = int(input())\n`,hints:['المتوسط = (a + b + c) / 3.','<code>print(round(avg(a, b, c), 1))</code>'],solution:`def avg(a, b, c):\n    return (a + b + c) / 3\na = int(input())\nb = int(input())\nc = int(input())\nprint(round(avg(a, b, c), 1))`,
+ py:{tests:[{in:['70','80','90'],re:/^80(\.0)?$/m,show:'80.0'},{in:['60','70','85'],re:/^71\.7$/m,hidden:1,show:'71.7'}],must:[{re:/def\s+avg/,msg:'عرّف الدالة avg'},{re:/round/,msg:'استخدم round'}]}},
+// ===== W5 sheets =====
+{id:'g2-20',w:'g2w5',lab:'sheet',title:'تقريب المتوسط',story:'نريد المتوسط بخانة عشرية واحدة.',task:'في <b>B1</b> احسب متوسط <code>A1:A4</code> مقرّباً لخانة عشرية واحدة باستخدام <code>ROUND</code> و <code>AVERAGE</code>.',
+ sheet:{data:{A1:70,A2:85,A3:90,A4:61},tests:[{expect:{B1:76.5}},{set:{A1:10,A2:11,A3:12,A4:14},expect:{B1:11.8},hidden:1}],must:[{cell:'B1',re:/ROUND/i,msg:'استخدم ROUND'},{cell:'B1',re:/AVERAGE/i,msg:'استخدم AVERAGE'}]},
+ hints:['ROUND(قيمة, عدد_الخانات).','<code>=ROUND(AVERAGE(A1:A4),1)</code>'],solution:'=ROUND(AVERAGE(A1:A4),1) في B1'},
+{id:'g2-21',w:'g2w5',lab:'sheet',title:'المدى MAX − MIN',story:'الفرق بين أكبر وأصغر قيمة.',task:'في <b>B1</b> احسب الفرق بين أكبر وأصغر قيمة في <code>A1:A5</code> باستخدام <code>MAX</code> و <code>MIN</code>.',
+ sheet:{data:{A1:12,A2:40,A3:7,A4:25,A5:18},tests:[{expect:{B1:33}},{set:{A1:5,A2:5,A3:5,A4:5,A5:9},expect:{B1:4},hidden:1}],must:[{cell:'B1',re:/MAX/i,msg:'استخدم MAX'},{cell:'B1',re:/MIN/i,msg:'استخدم MIN'}]},
+ hints:['اطرح MIN من MAX.','<code>=MAX(A1:A5)-MIN(A1:A5)</code>'],solution:'=MAX(A1:A5)-MIN(A1:A5) في B1'},
+{id:'g2-22',w:'g2w5',lab:'sheet',title:'IF مع AND',story:'قبول الطالب يحتاج شرطين معاً.',task:'في <b>B1:B4</b> اكتب <code>مقبول</code> إذا كانت الدرجة في A بين <code>50</code> و <code>100</code> (شاملاً) وإلا <code>مرفوض</code> باستخدام <code>IF</code> و <code>AND</code>.',
+ sheet:{data:{A1:80,A2:30,A3:50,A4:101},tests:[{expect:{B1:'مقبول',B2:'مرفوض',B3:'مقبول',B4:'مرفوض'}},{set:{A1:49,A2:100,A3:75,A4:0},expect:{B1:'مرفوض',B2:'مقبول',B3:'مقبول',B4:'مرفوض'},hidden:1}],must:[{cell:'B1',re:/AND/i,msg:'استخدم AND'},{cell:'B4',re:/AND/i,msg:'اكتب الصيغة في B1 حتى B4'}]},
+ hints:['AND(شرط1, شرط2) داخل IF.','<code>=IF(AND(A1>=50,A1<=100),"مقبول","مرفوض")</code>'],solution:'=IF(AND(A1>=50,A1<=100),"مقبول","مرفوض") في B1 وما يليها'},
+{id:'g2-23',w:'g2w5',lab:'sheet',title:'IF متداخلة',story:'تقدير بثلاثة مستويات.',task:'في <b>B1:B4</b> اكتب <code>أ</code> إذا كانت الدرجة ≥ <code>90</code>، و<code>ب</code> إذا ≥ <code>75</code>، وإلا <code>ج</code> (IF داخل IF).',
+ sheet:{data:{A1:95,A2:80,A3:60,A4:75},tests:[{expect:{B1:'أ',B2:'ب',B3:'ج',B4:'ب'}},{set:{A1:89,A2:90,A3:74,A4:10},expect:{B1:'ب',B2:'أ',B3:'ج',B4:'ج'},hidden:1}],must:[{cell:'B1',re:/IF[\s\S]*IF/i,msg:'استخدم IF داخل IF'}]},
+ hints:['IF(A1>=90,"أ",IF(A1>=75,"ب","ج")).','<code>=IF(A1>=90,"أ",IF(A1>=75,"ب","ج"))</code>'],solution:'=IF(A1>=90,"أ",IF(A1>=75,"ب","ج")) في B1 وما يليها'},
+{id:'g2-24',w:'g2w5',lab:'sheet',boss:1,title:'🏆 التحدي الكبير: فاتورة بخصم',story:'فاتورة صغيرة: السعر × الكمية ثم المجموع، وخصم 10% إذا زاد المجموع على 100.',task:'في <b>D2:D4</b> احسب (السعر × الكمية). في <b>D5</b> المجموع بـ <code>SUM</code>. في <b>D6</b> الصافي: إذا كان المجموع أكبر من <code>100</code> فاحسب <code>D5*0.9</code> وإلا <code>D5</code> (استخدم IF).',
+ sheet:{data:{A1:'الصنف',B1:'السعر',C1:'الكمية',D1:'الإجمالي',A2:'قلم',B2:5,C2:2,A3:'دفتر',B3:10,C3:3,A4:'حقيبة',B4:50,C4:1},
+  tests:[{expect:{D2:10,D3:30,D4:50,D5:90,D6:90}},{set:{B2:20,C2:5,B3:10,C3:3,B4:50,C4:1},expect:{D2:100,D3:30,D4:50,D5:180,D6:162},hidden:1}],must:[{cell:'D6',re:/IF/i,msg:'استخدم IF في D6'},{cell:'D5',re:/SUM/i,msg:'استخدم SUM في D5'},{cell:'D2',re:/^=/,msg:'D2 يجب أن تكون صيغة'}]},
+ hints:['D2: =B2*C2 ثم انسخها للصفوف التالية.','<code>=SUM(D2:D4)</code> في D5 و <code>=IF(D5>100,D5*0.9,D5)</code> في D6'],solution:'D2: =B2*C2 (وما يليها) ، D5: =SUM(D2:D4) ، D6: =IF(D5>100,D5*0.9,D5)'}
+];
+CH.forEach(c=>{c.lab=c.lab||'py';c.xp=c.boss?25:10});
+const FREE={py:{id:'free-py',lab:'py',title:'ساحة بايثون الحرة',starter:`print("جرّب أي كود هنا!")\n`},turtle:{id:'free-tl',lab:'turtle',title:'ساحة السلحفاة الحرة',starter:`import turtle\nt = turtle.Turtle()\nt.speed(6)\nfor i in range(36):\n    t.circle(50)\n    t.right(10)\n`},sheet:{id:'free-sh',lab:'sheet',title:'ساحة الجداول الحرة',sheet:{data:{A1:10,A2:20,A3:30}}}};
+const EXAMS_PRAC=[
+ {id:'g2prac_a',t:'الاختبار العملي ١ — بايثون (الشروط والحلقات)',min:30,tasks:['g2xa1','g2xa2','g2xa3','g2xa4','g2xa5']},
+ {id:'g2prac_b',t:'الاختبار العملي ٢ — الدوال وجداول البيانات',min:30,tasks:['g2xb1','g2xb2','g2xb3','g2xb4','g2xb5']}];
+const CH_EX=[
+{id:'g2xa1',lab:'py',title:'المهمة 1: حلقة for',task:'اطبع الأعداد الزوجية <code>2 4 6 8 10</code> كل عدد في سطر باستخدام <code>for</code>.',starter:'',py:{tests:[{out:'2\n4\n6\n8\n10'}],must:[{re:/\bfor\b/,msg:'استخدم for'}]}},
+{id:'g2xa2',lab:'py',title:'المهمة 2: ثلاث حالات',task:'اقرأ عدداً صحيحاً. اطبع <code>موجب</code> أو <code>سالب</code> أو <code>صفر</code> (استخدم <code>elif</code>).',starter:'n = int(input())\n',py:{tests:[{in:['4'],out:'موجب'},{in:['-2'],out:'سالب',hidden:1},{in:['0'],out:'صفر',hidden:1}],must:[{re:/elif/,msg:'استخدم elif'}]}},
+{id:'g2xa3',lab:'py',title:'المهمة 3: دالة المكعب',task:'عرّف دالة <code>cube(x)</code> تعيد مكعب العدد. اقرأ عدداً واطبع مكعبه بالدالة.',starter:'',py:{tests:[{in:['3'],out:'27'},{in:['5'],out:'125',hidden:1}],must:[{re:/def\s+cube/,msg:'عرّف الدالة cube'},{re:/return/,msg:'استخدم return'}]}},
+{id:'g2xa4',lab:'py',title:'المهمة 4: حلقات متداخلة',task:'اطبع مستطيلاً من الرمز <code>#</code> عدد أسطره 2 وفي كل سطر 4 رموز.',starter:'',py:{tests:[{out:'####\n####'}],must:[{re:/for[\s\S]*for/,msg:'استخدم حلقتين متداخلتين'}]}},
+{id:'g2xa5',lab:'py',boss:1,title:'المهمة 5: مجموع الأعداد الزوجية',task:'اقرأ عدداً <code>n</code> واطبع مجموع الأعداد الزوجية من 1 إلى n.',starter:'n = int(input())\n',py:{tests:[{in:['10'],out:'30'},{in:['7'],out:'12',hidden:1},{in:['1'],out:'0',hidden:1}],must:[{re:/\bfor\b|\bwhile\b/,msg:'استخدم حلقة'},{re:/%/,msg:'استخدم %'}]}},
+{id:'g2xb1',lab:'sheet',title:'المهمة 1: SUM و AVERAGE',task:'في <b>B1</b> مجموع <code>A1:A4</code> وفي <b>B2</b> متوسطها.',sheet:{data:{A1:10,A2:20,A3:30,A4:40},tests:[{expect:{B1:100,B2:25}},{set:{A1:1,A2:2,A3:3,A4:6},expect:{B1:12,B2:3},hidden:1}],must:[{cell:'B1',re:/SUM/i,msg:''},{cell:'B2',re:/AVERAGE/i,msg:''}]}},
+{id:'g2xb2',lab:'sheet',title:'المهمة 2: IF',task:'في <b>B1:B4</b> اكتب <code>ناجح</code> إذا كانت الدرجة 60 أو أكثر وإلا <code>راسب</code>.',sheet:{data:{A1:75,A2:59,A3:60,A4:10},tests:[{expect:{B1:'ناجح',B2:'راسب',B3:'ناجح',B4:'راسب'}},{set:{A1:5,A2:100,A3:61,A4:59},expect:{B1:'راسب',B2:'ناجح',B3:'ناجح',B4:'راسب'},hidden:1}],must:[{cell:'B1',re:/IF/i,msg:''},{cell:'B4',re:/IF/i,msg:''}]}},
+{id:'g2xb3',lab:'sheet',title:'المهمة 3: IF مع OR',task:'في <b>B1:B3</b> اكتب <code>خارج</code> إذا كانت القيمة أقل من <code>10</code> أو أكبر من <code>20</code>، وإلا <code>داخل</code> (استخدم OR).',sheet:{data:{A1:5,A2:15,A3:25},tests:[{expect:{B1:'خارج',B2:'داخل',B3:'خارج'}},{set:{A1:10,A2:20,A3:9},expect:{B1:'داخل',B2:'داخل',B3:'خارج'},hidden:1}],must:[{cell:'B1',re:/OR/i,msg:''},{cell:'B3',re:/OR/i,msg:''}]}},
+{id:'g2xb4',lab:'py',title:'المهمة 4: while والقراءة',task:'اقرأ أعداداً واجمعها حتى يدخل المستخدم عدداً سالباً (لا يُجمع) ثم اطبع المجموع.',starter:'',py:{tests:[{in:['4','6','-1'],out:'10'},{in:['3','-5'],out:'3',hidden:1},{in:['-1'],out:'0',hidden:1}],must:[{re:/\bwhile\b/,msg:'استخدم while'}]}},
+{id:'g2xb5',lab:'py',boss:1,title:'المهمة 5: عدد أولي',task:'عرّف دالة <code>is_prime(n)</code> تعيد <code>True</code> للعدد الأولي. اقرأ عدداً واطبع <code>أولي</code> أو <code>غير أولي</code>.',starter:'',py:{tests:[{in:['7'],out:'أولي'},{in:['9'],out:'غير أولي',hidden:1},{in:['2'],out:'أولي',hidden:1},{in:['1'],out:'غير أولي',hidden:1}],must:[{re:/def\s+is_prime/,msg:'عرّف الدالة is_prime'}]}}
+];
+
+/* ================= Python engine (Pyodide) ================= */
+const PY_BOOT=String.raw`
+import sys, io, builtins, json, math, time, types, traceback
+_OPS=[]
+class _T:
+    def __init__(s):
+        s.x=0.0;s.y=0.0;s.h=0.0;s.pen=True;s.pc='black';s.fc='black';s.w=1;s.vis=True;s.fill=None;s.sp=3
+    def _col(s,*a):
+        if len(a)==1:
+            c=a[0]
+            if isinstance(c,(tuple,list)): a=tuple(c)
+            else: return str(c)
+        if len(a)==3:
+            r,g,b=a
+            if all(isinstance(v,float) and v<=1 for v in (r,g,b)): r,g,b=[int(v*255) for v in (r,g,b)]
+            return 'rgb(%d,%d,%d)'%(int(r),int(g),int(b))
+        return 'black'
+    def _emit(s,o):
+        o['x']=s.x;o['y']=s.y;o['h']=s.h;o['v']=s.vis;o['sp']=s.sp
+        _OPS.append(o)
+    def _move(s,nx,ny):
+        if s.pen: s._emit({'t':'line','x1':s.x,'y1':s.y,'x2':nx,'y2':ny,'c':s.pc,'w':s.w})
+        s.x,s.y=nx,ny
+        if s.fill is not None: s.fill.append((nx,ny))
+        if not s.pen: s._emit({'t':'move'})
+    def forward(s,d):
+        r=math.radians(s.h); s._move(s.x+d*math.cos(r),s.y+d*math.sin(r))
+    def backward(s,d): s.forward(-d)
+    def right(s,a): s.h=(s.h-a)%360; s._emit({'t':'turn'})
+    def left(s,a): s.h=(s.h+a)%360; s._emit({'t':'turn'})
+    def goto(s,x,y=None):
+        if y is None: x,y=x
+        s._move(float(x),float(y))
+    def setx(s,x): s._move(float(x),s.y)
+    def sety(s,y): s._move(s.x,float(y))
+    def setheading(s,a): s.h=a%360; s._emit({'t':'turn'})
+    def home(s): s._move(0.0,0.0); s.h=0.0
+    def penup(s): s.pen=False
+    def pendown(s): s.pen=True
+    def isdown(s): return s.pen
+    def pensize(s,w=None):
+        if w is None: return s.w
+        s.w=w
+    def pencolor(s,*a):
+        if not a: return s.pc
+        s.pc=s._col(*a)
+    def fillcolor(s,*a):
+        if not a: return s.fc
+        s.fc=s._col(*a)
+    def color(s,*a):
+        if not a: return (s.pc,s.fc)
+        if len(a)==2: s.pc=s._col(a[0]); s.fc=s._col(a[1])
+        else: s.pc=s.fc=s._col(*a)
+    def begin_fill(s): s.fill=[(s.x,s.y)]
+    def end_fill(s):
+        if s.fill is not None and len(s.fill)>2:
+            s._emit({'t':'fill','pts':s.fill,'c':s.fc})
+        s.fill=None
+    def circle(s,r,extent=None,steps=None):
+        if extent is None: extent=360
+        if r==0: return
+        sg=1 if r>0 else -1
+        R=abs(r)
+        cx=s.x+R*math.cos(math.radians(s.h+90*sg)); cy=s.y+R*math.sin(math.radians(s.h+90*sg))
+        a0=s.h-90*sg
+        ex=extent*sg
+        o={'t':'arc','cx':cx,'cy':cy,'r':R,'a0':a0,'ex':ex,'c':s.pc,'w':s.w,'pen':s.pen,'full':abs(extent)>=360}
+        if s.fill is not None:
+            n=max(12,int(abs(extent)/6))
+            for i in range(1,n+1):
+                a=math.radians(a0+ex*i/n); s.fill.append((cx+R*math.cos(a),cy+R*math.sin(a)))
+        a1=math.radians(a0+ex)
+        s.x=cx+R*math.cos(a1); s.y=cy+R*math.sin(a1); s.h=(s.h+extent*sg)%360
+        s._emit(o)
+    def dot(s,size=None,*c):
+        size=size or max(s.w+4,2*s.w)
+        s._emit({'t':'dot','r':size/2,'c':(s._col(*c) if c else s.pc)})
+    def write(s,txt,move=False,align='left',font=('Arial',8,'normal')):
+        s._emit({'t':'text','s':str(txt),'c':s.pc,'font':list(font),'align':align})
+    def speed(s,v=None):
+        if v is None: return s.sp
+        m={'fastest':0,'fast':10,'normal':6,'slow':3,'slowest':1}
+        s.sp=m.get(v,3) if isinstance(v,str) else v
+    def hideturtle(s): s.vis=False
+    def showturtle(s): s.vis=True
+    def isvisible(s): return s.vis
+    def clear(s): s._emit({'t':'clear'})
+    def reset(s): s.x=s.y=s.h=0.0; s.pen=True; s.pc=s.fc='black'; s._emit({'t':'clear'})
+    def shape(s,n=None): pass
+    def stamp(s): s._emit({'t':'stamp'})
+    def position(s): return (s.x,s.y)
+    pos=position
+    def xcor(s): return s.x
+    def ycor(s): return s.y
+    def heading(s): return s.h
+    def distance(s,x,y=None):
+        if y is None: x,y=x
+        return math.hypot(x-s.x,y-s.y)
+    def towards(s,x,y):
+        return math.degrees(math.atan2(y-s.y,x-s.x))%360
+    fd=forward; bk=backward; back=backward; rt=right; lt=left; setpos=goto; setposition=goto; seth=setheading
+    pu=penup; up=penup; pd=pendown; down=pendown; width=pensize; ht=hideturtle; st=showturtle
+class _Scr:
+    def bgcolor(s,*a): _OPS.append({'t':'bg','c':_T()._col(*a),'x':0,'y':0,'h':0,'v':True,'sp':3})
+    def title(s,*a): pass
+    def setup(s,*a,**k): pass
+    def tracer(s,*a): pass
+    def update(s): pass
+    def delay(s,*a): pass
+    def colormode(s,*a): pass
+    def done(s): pass
+    mainloop=exitonclick=bye=done
+_def=_T(); _scr=_Scr()
+_m=types.ModuleType('turtle')
+_m.Turtle=_T; _m.RawTurtle=_T; _m.Pen=_T
+_m.Screen=lambda: _scr
+for _n in dir(_T):
+    if not _n.startswith('_'):
+        setattr(_m,_n,(lambda n: (lambda *a,**k: getattr(_def,n)(*a,**k)))(_n))
+for _n in ('bgcolor','title','setup','tracer','update','delay','colormode','done','mainloop','exitonclick','bye'):
+    setattr(_m,_n,getattr(_scr,_n))
+sys.modules['turtle']=_m
+
+def _lab_run(code, inputs, use_prompt):
+    global _def
+    _OPS.clear(); _def.__init__()
+    out=io.StringIO(); q=list(inputs or []); ns={'__name__':'__main__'}
+    bi=dict(vars(builtins))
+    def _input(p=''):
+        out.write(str(p))
+        if q: v=q.pop(0)
+        elif use_prompt:
+            import js
+            v=js.prompt(str(p))
+            if v is None: raise EOFError('أُلغي الإدخال')
+        else: raise EOFError('البرنامج طلب إدخالاً أكثر من المتوقع')
+        out.write(str(v)+'\n'); return str(v)
+    bi['input']=_input
+    ns['__builtins__']=bi
+    t0=time.time(); cnt=[0]
+    def tr(frame,ev,arg):
+        if frame.f_code.co_filename!='<lab>': return None
+        def lt(frame,ev,arg):
+            cnt[0]+=1
+            if cnt[0]%2000==0 and time.time()-t0>4: raise TimeoutError('انتهى الوقت: ربما هناك حلقة لا تنتهي')
+            return lt
+        return lt
+    err=None; old=sys.stdout; sys.stdout=out
+    try:
+        c=compile(code,'<lab>','exec')
+        sys.settrace(tr)
+        exec(c,ns)
+    except BaseException as e:
+        ln=None
+        if isinstance(e,SyntaxError): ln=e.lineno
+        else:
+            for f in traceback.extract_tb(e.__traceback__):
+                if f.filename=='<lab>': ln=f.lineno
+        err={'type':type(e).__name__,'msg':str(e),'line':ln}
+    finally:
+        sys.settrace(None); sys.stdout=old
+    vs={}
+    for k,v in ns.items():
+        if k.startswith('__'): continue
+        if isinstance(v,(bool,int,float,str)): vs[k]=[type(v).__name__,v if not isinstance(v,float) or v==v else None]
+    return json.dumps({'out':out.getvalue(),'err':err,'vars':vs,'ops':_OPS},ensure_ascii=False)
+`;
+/* تنظيف ما تُدخله لوحات المفاتيح العربية/الجوالات: علامات تنصيص منحنية، أرقام عربية، رموز اتجاه خفية */
+function normCode(src){
+ let t=String(src).replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').replace(/[\u00A0\u2007\u202F]/g,' ')
+  .replace(/[\u201C\u201D\u201E\u201F\u00AB\u00BB\u300C\u300D]/g,'"').replace(/[\u2018\u2019\u201A\u201B]/g,"'");
+ const re=/("""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|#[^\n]*)/g;
+ const ar='٠١٢٣٤٥٦٧٨٩',fa='۰۱۲۳۴۵۶۷۸۹';
+ return t.split(re).map((seg,i)=>i%2?seg:seg.replace(/[٠-٩۰-۹]/g,d=>{let k=ar.indexOf(d);if(k<0)k=fa.indexOf(d);return k}).replace(/،/g,',').replace(/؛/g,';').replace(/＝/g,'=').replace(/（/g,'(').replace(/）/g,')')).join('')}
+const Py={ready:null,py:null,
+ load(onmsg){
+  if(this.ready)return this.ready;
+  this.ready=new Promise((res,rej)=>{
+   const base=(new URLSearchParams(location.search).get('py')==='local')?'./node_modules/pyodide/':'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+   const s=document.createElement('script');s.src=base+'pyodide.js';
+   s.onload=async()=>{try{onmsg&&onmsg('جارٍ تجهيز بايثون…');this.py=await loadPyodide({indexURL:base});this.py.runPython(PY_BOOT);res()}catch(e){this.ready=null;rej(e)}};
+   s.onerror=()=>{this.ready=null;rej(new Error('تعذّر تحميل محرك بايثون. تأكد من اتصال الإنترنت.'))};
+   document.head.appendChild(s)});
+  return this.ready},
+ run(code,inputs,usePrompt){
+  const f=this.py.globals.get('_lab_run');
+  code=normCode(code);
+  const r=f(code,inputs||[],!!usePrompt);f.destroy&&f.destroy();return JSON.parse(r)}
+};
+const ERR_AR={
+ SyntaxError:'خطأ في كتابة الكود (قواعد اللغة). راجع الأقواس وعلامات التنصيص والنقطتين، وتأكد أن أسماء المتغيرات بدون مسافات.',
+ NameError:'اسم غير معروف: ربما كتبت اسم متغير لم تنشئه بعد، أو أخطأت في حروفه، أو نسيت وضع النص بين علامتي تنصيص.',
+ TypeError:'عملية على أنواع بيانات غير متوافقة: مثلاً جمع نص مع رقم. حوّل بالدالة int() أو str().',
+ ValueError:'القيمة غير مناسبة للتحويل: مثلاً int("abc"). تأكد أن المدخل رقم صحيح.',
+ ZeroDivisionError:'لا يمكن القسمة على صفر!',
+ IndentationError:'مشكلة في المسافات في بداية السطر. لا تضع مسافة قبل السطر إلا داخل كتلة (بعد النقطتين).',
+ EOFError:'البرنامج يطلب إدخالاً (input). اكتب القيم في خانة «المدخلات» أسفل المحرر، كل قيمة في سطر، ثم شغّل من جديد.',
+ TimeoutError:'البرنامج استغرق وقتاً طويلاً (ربما حلقة لا تنتهي).',
+ ModuleNotFoundError:'هذه المكتبة غير متوفرة في المعمل.',
+ AttributeError:'هذا الأمر غير موجود لهذا الكائن. تأكد من كتابة اسمه بشكل صحيح.',
+ IndexError:'رقم خارج النطاق.',KeyError:'المفتاح غير موجود.'};
+
+/* ================= Turtle replay + checks ================= */
+const TG={
+ draw(cv,ops,upto){
+  const dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();
+  if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const W=r.width,H=r.height;
+  c.clearRect(0,0,W,H);let bgc='#fff';
+  for(let i=0;i<=upto&&i<ops.length;i++)if(ops[i].t==='bg')bgc=ops[i].c;
+  c.fillStyle=bgc;c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(0,0,0,.06)';c.lineWidth=1;c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,H);c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();
+  const X=x=>W/2+x,Y=y=>H/2-y;c.lineCap='round';c.lineJoin='round';
+  let last=null;
+  for(let i=0;i<=upto&&i<ops.length;i++){const o=ops[i];last=o;
+   if(o.t==='clear'){c.fillStyle=bgc;c.fillRect(0,0,W,H);continue}
+   if(o.t==='line'){c.strokeStyle=o.c;c.lineWidth=o.w;c.beginPath();c.moveTo(X(o.x1),Y(o.y1));c.lineTo(X(o.x2),Y(o.y2));c.stroke()}
+   else if(o.t==='fill'){c.fillStyle=o.c;c.beginPath();o.pts.forEach((p,k)=>k?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.closePath();c.fill()}
+   else if(o.t==='arc'&&o.pen){c.strokeStyle=o.c;c.lineWidth=o.w;c.beginPath();const a0=o.a0*Math.PI/180,a1=(o.a0+o.ex)*Math.PI/180;c.arc(X(o.cx),Y(o.cy),o.r,-a0,-a1,o.ex>0);c.stroke()}
+   else if(o.t==='dot'){c.fillStyle=o.c;c.beginPath();c.arc(X(o.x),Y(o.y),o.r,0,7);c.fill()}
+   else if(o.t==='text'){c.fillStyle=o.c;c.font=(o.font[2]==='bold'?'bold ':'')+Math.round((o.font[1]||8)*1.35)+'px '+(o.font[0]||'Arial')+',sans-serif';c.textAlign=o.align==='center'?'center':o.align==='right'?'right':'left';c.fillText(o.s,X(o.x),Y(o.y))}
+  }
+  if(last&&last.v){
+   c.save();c.translate(X(last.x),Y(last.y));c.rotate(-last.h*Math.PI/180);c.fillStyle='#6FDDC7';c.beginPath();c.moveTo(14,0);c.lineTo(-9,8);c.lineTo(-5,0);c.lineTo(-9,-8);c.closePath();c.fill();c.restore()}
+ },
+ anim:null,
+ play(cv,ops,done){
+  cancelAnimationFrame(this.anim);const n=ops.length;let i=-1;
+  if(!n){this.draw(cv,[],0);done&&done();return}
+  const sp=ops[0].sp,per=sp===0?n:Math.max(1,Math.round((sp||3)*1.2));
+  const step=()=>{i=Math.min(n-1,i+per);this.draw(cv,ops,i);if(i<n-1)this.anim=requestAnimationFrame(step);else done&&done()};
+  step()},
+ chain(ops){
+  const L=ops.filter(o=>o.t==='line'&&Math.hypot(o.x2-o.x1,o.y2-o.y1)>0.5);
+  let best=[],cur=[];
+  L.forEach(s=>{if(cur.length&&Math.hypot(s.x1-cur[cur.length-1].x2,s.y1-cur[cur.length-1].y2)<1.5)cur.push(s);else{cur=[s]}if(cur.length>best.length)best=cur.slice()});
+  return best},
+ ang(a,b){let t=Math.atan2(b.y2-b.y1,b.x2-b.x1)-Math.atan2(a.y2-a.y1,a.x2-a.x1);t=t*180/Math.PI;while(t>180)t-=360;while(t<-180)t+=360;return t},
+ len(s){return Math.hypot(s.x2-s.x1,s.y2-s.y1)},
+ closed(w){const a=w[0],b=w[w.length-1];return Math.hypot(a.x1-b.x2,a.y1-b.y2)<2},
+ check(kind,ops){
+  const lines=ops.filter(o=>o.t==='line'),arcs=ops.filter(o=>o.t==='arc'&&o.pen),dots=ops.filter(o=>o.t==='dot'),fills=ops.filter(o=>o.t==='fill'),texts=ops.filter(o=>o.t==='text');
+  const ch=this.chain(ops),near=(a,b,t)=>Math.abs(a-b)<=t;
+  const fullc=arcs.filter(a=>a.full);
+  const poly=(n,turn,tol)=>{
+   if(ch.length<n)return 'ارسم الشكل بخطوط متصلة (دون رفع القلم).';
+   let why=null;
+   for(let i=0;i+n<=ch.length;i++){const w=ch.slice(i,i+n);if(!this.closed(w))continue;
+    const ls=w.map(s=>this.len(s));const m=ls.reduce((a,b)=>a+b)/n;
+    if(ls.some(l=>Math.abs(l-m)/m>0.04)){why='الأضلاع غير متساوية الطول.';continue}
+    let bad=null;for(let k=0;k<n;k++){const a=Math.abs(this.ang(w[k],w[(k+1)%n]));if(Math.abs(a-turn)>tol){bad=`زاوية الدوران يجب أن تكون ${turn}° (وجدت ${Math.round(a)}°).`;break}}
+    if(bad){why=bad;continue}
+    return true}
+   return why||`الشكل غير مغلق: يجب أن يعود الخط إلى نقطة البداية (${n} أضلاع).`};
+  switch(kind){
+   case 'line':return lines.some(l=>this.len(l)>=50)||'ارسم خطاً طوله 50 خطوة أو أكثر (forward).';
+   case 'square':return poly(4,90,3);
+   case 'triangle':return poly(3,120,3);
+   case 'star':return poly(5,144,3);
+   case 'rect':{
+    if(ch.length<4)return 'ارسم أربعة أضلاع متصلة.';
+    let why='الشكل غير مغلق.';
+    for(let i=0;i+4<=ch.length;i++){const w=ch.slice(i,i+4);if(!this.closed(w))continue;
+     if([0,1,2,3].some(k=>Math.abs(Math.abs(this.ang(w[k],w[(k+1)%4]))-90)>3)){why='الزوايا يجب أن تكون قائمة (90°).';continue}
+     const l=w.map(s=>this.len(s));if(!near(l[0],l[2],l[0]*.04)||!near(l[1],l[3],l[1]*.04)){why='كل ضلعين متقابلين يجب أن يتساويا.';continue}
+     if(near(l[0],l[1],l[0]*.04)){why='هذا مربع! اجعل الطول يختلف عن العرض.';continue}
+     return true}
+    return why}
+   case 'circle':return fullc.some(a=>a.r>=30)||dots.some(d=>d.r>=30)||'ارسم دائرة كاملة نصف قطرها 30 أو أكثر (circle).';
+   case 'fill':{const f=fills.find(f=>!/^(black|#000000?|rgb\(0,0,0\))$/i.test(f.c));
+    return f?true:(fills.length?'لون التعبئة هو الأسود. غيّره بالأمر fillcolor.':'استخدم begin_fill ثم ارسم ثم end_fill.')}
+   case 'text':return (texts.length&&lines.length>=4)?true:(texts.length?'ارسم المربع أيضاً (4 أضلاع).':'اكتب نصاً بالأمر write.');
+   case 'face':{const circ=fullc.length+dots.length;const rest=lines.length+arcs.filter(a=>!a.full).length;
+    if(circ<3)return `تحتاج 3 دوائر أو نقاط على الأقل (وجه + عينان). وجدت ${circ}.`;
+    return rest>=1||circ>=4?true:'أضف فماً (خطاً أو قوساً).'}
+   case 'house':{if(lines.length<7)return `البيت يحتاج 7 أضلاع على الأقل (وجدت ${lines.length}).`;return fills.length?true:'لوّن جزءاً واحداً على الأقل بالتعبئة (begin_fill).'}
+  }return 'تحدٍّ غير معروف'}
+};
+
+/* ================= Spreadsheet engine ================= */
+const COLS=['A','B','C','D','E','F','G','H'],ROWS=12;
+function colN(s){return s.charCodeAt(0)-64}
+const E0=Date.UTC(1899,11,30);
+function serial(d){return (d.getTime()-d.getTimezoneOffset()*60000-E0)/864e5}
+function fromSerial(s){return new Date(E0+Math.floor(s)*864e5)}
+function fmtD(s){const d=fromSerial(s);return d.getUTCFullYear()+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+String(d.getUTCDate()).padStart(2,'0')}
+function fmtDT(s){const f=s-Math.floor(s),m=Math.round(f*1440);return fmtD(s)+' '+String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+class XE extends Error{constructor(c){super(c);this.code=c}}
+class Sheet{
+ constructor(raw){this.raw=Object.assign({},raw||{});this.cache={};this.busy=new Set()}
+ set(ref,v){this.raw[ref]=v;this.cache={}}
+ get(ref){ref=ref.toUpperCase();if(ref in this.cache)return this.cache[ref];
+  if(this.busy.has(ref))return {e:'#REF!'};
+  this.busy.add(ref);let v;
+  try{const r=this.raw[ref];
+   if(r===undefined||r===null||r==='')v='';
+   else if(typeof r==='number')v=r;
+   else{const s=String(r);
+    if(s[0]==='='){try{v=new Parser(s.slice(1),this).run()}catch(e){v={e:e.code||'#NAME?'}}}
+    else if(s.trim()!==''&&!isNaN(Number(s)))v=Number(s);else v=s}
+  }finally{this.busy.delete(ref)}
+  this.cache[ref]=v;return v}
+ rng(a,b){const c1=colN(a[0]),r1=+a.slice(1),c2=colN(b[0]),r2=+b.slice(1);const out=[];
+  for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)out.push(this.get(String.fromCharCode(64+c)+r));return out}
+ show(ref){const v=this.get(ref);
+  if(v&&v.e)return v.e;if(v&&v.d!==undefined){return v.k==='dt'?fmtDT(v.d):fmtD(v.d)}
+  if(typeof v==='boolean')return v?'TRUE':'FALSE';
+  if(typeof v==='number')return String(Math.round(v*1e9)/1e9);return v===''?'':String(v)}}
+class Parser{
+ constructor(src,sh){this.s=src;this.i=0;this.sh=sh}
+ run(){const v=this.cmp();this.ws();if(this.i<this.s.length)throw new XE('#NAME?');if(v&&v.rng)throw new XE('#VALUE!');return v}
+ ws(){while(/\s/.test(this.s[this.i]||''))this.i++}
+ pk(){this.ws();return this.s[this.i]}
+ num(v){if(v&&v.e)throw new XE(v.e);if(v&&v.d!==undefined)return v.d;if(v===''||v===undefined)return 0;if(typeof v==='boolean')return v?1:0;if(typeof v==='number')return v;const n=Number(v);if(isNaN(n))throw new XE('#VALUE!');return n}
+ txt(v){if(v&&v.e)throw new XE(v.e);if(v&&v.d!==undefined)return v.k==='dt'?fmtDT(v.d):fmtD(v.d);if(typeof v==='boolean')return v?'TRUE':'FALSE';if(typeof v==='number')return String(Math.round(v*1e9)/1e9);return String(v)}
+ cmp(){let a=this.cat();for(;;){this.ws();const m=/^(<=|>=|<>|=|<|>)/.exec(this.s.slice(this.i));if(!m)return a;this.i+=m[1].length;const b=this.cat();
+   let x=a,y=b;if(x&&x.d!==undefined)x=x.d;if(y&&y.d!==undefined)y=y.d;
+   if(x&&x.e)throw new XE(x.e);if(y&&y.e)throw new XE(y.e);
+   if(typeof x==='string'&&typeof y==='string'){x=x.toLowerCase();y=y.toLowerCase()}
+   else if(typeof x!==typeof y){if(x==='')x=typeof y==='number'?0:'';if(y==='')y=typeof x==='number'?0:'';if(typeof x!==typeof y){a=m[1]==='<>';continue}}
+   a=({'=':x===y,'<>':x!==y,'<':x<y,'>':x>y,'<=':x<=y,'>=':x>=y})[m[1]]}}
+ cat(){let a=this.add();while(this.pk()==='&'){this.i++;a=this.txt(a)+this.txt(this.add())}return a}
+ add(){let a=this.mul();for(;;){const c=this.pk();if(c==='+'){this.i++;a=this.num(a)+this.num(this.mul())}else if(c==='-'){this.i++;a=this.num(a)-this.num(this.mul())}else return a}}
+ mul(){let a=this.pow();for(;;){const c=this.pk();if(c==='*'){this.i++;a=this.num(a)*this.num(this.pow())}else if(c==='/'){this.i++;const d=this.num(this.pow());if(d===0)throw new XE('#DIV/0!');a=this.num(a)/d}else return a}}
+ pow(){let a=this.un();while(this.pk()==='^'){this.i++;a=Math.pow(this.num(a),this.num(this.un()))}return a}
+ un(){const c=this.pk();if(c==='-'){this.i++;return -this.num(this.un())}if(c==='+'){this.i++;return this.un()}return this.pc()}
+ pc(){let a=this.atom();while(this.pk()==='%'){this.i++;a=this.num(a)/100}return a}
+ atom(){const c=this.pk();
+  if(c==='('){this.i++;const v=this.cmp();if(this.pk()!==')')throw new XE('#NAME?');this.i++;return v}
+  if(c==='"'){let j=this.i+1,o='';while(j<this.s.length){if(this.s[j]==='"'){if(this.s[j+1]==='"'){o+='"';j+=2;continue}break}o+=this.s[j++]}if(j>=this.s.length)throw new XE('#NAME?');this.i=j+1;return o}
+  let m=/^\d+(\.\d+)?/.exec(this.s.slice(this.i));if(m){this.i+=m[0].length;return Number(m[0])}
+  m=/^([A-Za-z]+)(\d+)(:([A-Za-z]+)(\d+))?/.exec(this.s.slice(this.i));
+  if(m&&(this.s[this.i+m[0].length]!=='(')){this.i+=m[0].length;const a=(m[1]+m[2]).toUpperCase();
+   if(!COLS.includes(m[1].toUpperCase())||+m[2]>ROWS||+m[2]<1)throw new XE('#REF!');
+   if(m[3]){const b=(m[4]+m[5]).toUpperCase();return {rng:this.sh.rng(a,b)}}return this.sh.get(a)}
+  m=/^([A-Za-z][A-Za-z0-9_.]*)\s*\(/.exec(this.s.slice(this.i));
+  if(m){this.i+=m[0].length;const name=m[1].toUpperCase(),args=[];
+   if(this.pk()!==')'){for(;;){args.push(this.cmp());const d=this.pk();if(d===','||d===';'){this.i++;continue}break}}
+   if(this.pk()!==')')throw new XE('#NAME?');this.i++;return this.fn(name,args)}
+  m=/^(TRUE|FALSE)\b/i.exec(this.s.slice(this.i));if(m){this.i+=m[0].length;return m[1].toUpperCase()==='TRUE'}
+  throw new XE('#NAME?')}
+ flat(args){const o=[];args.forEach(a=>{if(a&&a.rng)a.rng.forEach(x=>o.push({v:x,r:1}));else o.push({v:a,r:0})});return o}
+ nums(args){const o=[];this.flat(args).forEach(({v,r})=>{if(v&&v.e)throw new XE(v.e);if(v&&v.d!==undefined)o.push(v.d);else if(typeof v==='number')o.push(v);else if(!r&&typeof v==='boolean')o.push(v?1:0);else if(!r&&v!==''&&!isNaN(Number(v)))o.push(Number(v))});return o}
+ truthy(v){if(v&&v.e)throw new XE(v.e);return v===true||(typeof v==='number'&&v!==0)}
+ fn(n,a){const one=()=>{if(a.length!==1)throw new XE('#VALUE!');return a[0]};
+  switch(n){
+   case 'SUM':return this.nums(a).reduce((x,y)=>x+y,0);
+   case 'AVERAGE':{const v=this.nums(a);if(!v.length)throw new XE('#DIV/0!');return v.reduce((x,y)=>x+y,0)/v.length}
+   case 'MAX':{const v=this.nums(a);return v.length?Math.max(...v):0}
+   case 'MIN':{const v=this.nums(a);return v.length?Math.min(...v):0}
+   case 'COUNT':return this.nums(a).length;
+   case 'COUNTA':return this.flat(a).filter(x=>x.v!=='').length;
+   case 'ROUND':{const d=a[1]===undefined?0:this.num(a[1]),f=Math.pow(10,d);return Math.round((this.num(a[0])+Number.EPSILON)*f)/f}
+   case 'IF':{if(a.length<2)throw new XE('#VALUE!');return this.truthy(a[0])?a[1]:(a.length>2?a[2]:false)}
+   case 'AND':return this.flat(a).every(x=>this.truthy(x.v));
+   case 'OR':return this.flat(a).some(x=>this.truthy(x.v));
+   case 'NOT':return !this.truthy(one());
+   case 'LEN':return this.txt(one()).length;
+   case 'CONCAT':case 'CONCATENATE':return this.flat(a).map(x=>this.txt(x.v)).join('');
+   case 'UPPER':return this.txt(one()).toUpperCase();
+   case 'LOWER':return this.txt(one()).toLowerCase();
+   case 'TODAY':return {d:Math.floor(serial(new Date())),k:'d'};
+   case 'NOW':return {d:serial(new Date()),k:'dt'};
+  }throw new XE('#NAME?')}
+}
+function sheetCheck(spec,userRaw){
+ for(const m of (spec.must||[])){const r=String(userRaw[m.cell]??'');if(!m.re.test(r))return {ok:false,msg:m.msg}}
+ const fails=[];
+ for(const t of spec.tests){
+  const raw=Object.assign({},userRaw);if(t.set)Object.assign(raw,t.set);
+  const sh=new Sheet(raw);
+  if(t.special==='dates'){
+   const a=sh.get('B1'),b=sh.get('B2');const td=Math.floor(serial(new Date()));
+   if(!(a&&a.d===td&&a.k==='d'))fails.push({msg:'B1 يجب أن تعرض تاريخ اليوم'});
+   else if(!(b&&b.k==='dt'&&Math.floor(b.d)===td))fails.push({msg:'B2 يجب أن تعرض التاريخ والوقت'});continue}
+  for(const [ref,exp] of Object.entries(t.expect)){const v=sh.get(ref);const got=v&&v.d!==undefined?v.d:v;
+   const ok=typeof exp==='number'?(typeof got==='number'&&Math.abs(got-exp)<1e-6):String(got).trim()===String(exp).trim();
+   if(!ok){fails.push({msg:t.hidden?`فشل اختبار بقيم مختلفة عند الخلية ${ref} — تأكد أن صيغتك تعتمد على الخلايا لا على أرقام مكتوبة يدوياً.`:`الخلية ${ref}: المتوقع «${exp}» والموجود «${sh.show(ref)||'فارغة'}»`});break}}
+  if(fails.length)break}
+ return fails.length?{ok:false,msg:fails[0].msg}:{ok:true}}
+
+/* ================= Python challenge checker ================= */
+function normOut(s){return s.replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'')}
+function pyCheck(c,code){
+ const spec=c.py;
+ for(const m of (spec.must||[]))if(!m.re.test(code))return {ok:false,msg:m.msg};
+ let firstHidden=null;
+ for(let ti=0;ti<spec.tests.length;ti++){
+  const t=spec.tests[ti];
+  const r=Py.run(code,t.in||[],false);
+  if(r.err)return {ok:false,msg:`حدث خطأ أثناء الاختبار${t.hidden?' (بمدخلات مختلفة)':''}: ${r.err.type}`+(r.err.line?` في السطر ${r.err.line}`:''),err:r.err};
+  const out=normOut(r.out);let ok=true,exp='';
+  if(t.out!==undefined){exp=t.out;const tl=t.out.split('\n').length,ol=out.split('\n');
+   ok=(t.in&&t.in.length)?ol.slice(-tl).join('\n')===t.out:out===t.out}
+  else if(t.outEqVar){const v=r.vars[t.outEqVar];exp='طباعة قيمة المتغير '+t.outEqVar;ok=!!v&&normOut(String(v[1]))===out}
+  else if(t.has){exp='يجب أن يحتوي الناتج على: '+t.has.join(' و ');ok=t.has.every(h=>out.includes(h))}
+  else if(t.re){exp=t.show||String(t.re);ok=t.re.test(out)}
+  else if(t.res){exp=t.show||'';ok=t.res.every(x=>x.test(out))}
+  if(!ok){
+   if(!t.hidden)return {ok:false,msg:'الناتج لا يطابق المطلوب.',exp,got:out,inp:t.in};
+   firstHidden=firstHidden||{ok:false,msg:'فشل اختبار مخفي بمدخلات مختلفة. تأكد أن برنامجك يعمل لأي قيم (لا تكتب الناتج يدوياً).'}}
+  if(ti===0&&spec.vars){
+   for(const v of spec.vars){const x=r.vars[v.name];
+    if(!x)return {ok:false,msg:`لم تنشئ المتغير ${v.name}.`};
+    if(v.type&&x[0]!==v.type)return {ok:false,msg:`نوع المتغير ${v.name} يجب أن يكون ${({str:'نص',int:'عدد صحيح'})[v.type]||v.type}.`};
+    if(v.value!==undefined&&x[1]!==v.value)return {ok:false,msg:`قيمة ${v.name} يجب أن تكون ${v.value} (وجدت ${x[1]}).`}}}
+ }
+ return firstHidden||{ok:true}}
+
+/* ================= App ================= */
+const LEVELS=[[0,'مبتدئ','🌱'],[80,'مستكشف','🧭'],[200,'مبرمج صغير','💻'],[380,'محترف','🚀'],[560,'خبير','🏅'],[700,'أسطورة','👑']];
+const PRM=new URLSearchParams(location.search);
+function loadStudent(){
+ try{
+  if(PRM.get('sid')){const s={id:PRM.get('sid'),name:PRM.get('sname')||'طالب',class_id:PRM.get('cid')||'',class_name:PRM.get('cname')||''};localStorage.setItem('maharat_student',JSON.stringify(s));return s}
+  const s=JSON.parse(localStorage.getItem('maharat_student')||'null');if(s&&s.id&&s.id!=='guest')return s}catch(e){}
+ return null}
+const S={student:loadStudent(),prog:{},cur:null,free:null,hints:0,sol:false,attempts:0,ops:[],sheet:null,lastCell:null,sync:'idle'};
+const KEY='maharat_lab_v1_'+(S.student?S.student.id:'guest');
+const isGuest=!S.student;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S.prog))}catch(e){}}
+function loadLocal(){try{S.prog=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S.prog={}}}
+const totalXP=()=>Object.values(S.prog).reduce((a,p)=>a+(p.xp||0),0);
+function level(x){let l=0;LEVELS.forEach((v,i)=>{if(x>=v[0])l=i});const n=LEVELS[l+1];return {i:l,name:LEVELS[l][1],ic:LEVELS[l][2],from:LEVELS[l][0],to:n?n[0]:null}}
+const done=id=>!!(S.prog[id]&&S.prog[id].passed);
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+/* ---- Supabase (REST, no library) ---- */
+const SB={on:()=>!!(CFG.url&&CFG.key)&&!isGuest,
+ h(){return {apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'}},
+ async up(chId,p){if(!this.on())return;
+  const c=CH.find(x=>x.id===chId);
+  const row={student_id:String(S.student.id),student_name:S.student.name,class_id:String(S.student.class_id||''),class_name:S.student.class_name||'',challenge_id:chId,lab:c?c.lab:'',stars:p.stars||0,xp:p.xp||0,attempts:p.attempts||0,hints:p.hints||0,passed:!!p.passed,code:(p.code||'').slice(0,6000),passed_at:p.passed?(p.ts||new Date().toISOString()):null,updated_at:new Date().toISOString()};
+  try{const r=await fetch(CFG.url+'/rest/v1/lab_progress?on_conflict=student_id,challenge_id',{method:'POST',headers:{...this.h(),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});
+   if(!r.ok)throw new Error(r.status);p.dirty=false;S.sync='ok'}catch(e){p.dirty=true;S.sync='err'}saveLocal();syncBadge()},
+ async pull(){if(!this.on())return;
+  try{const r=await fetch(CFG.url+'/rest/v1/lab_progress?student_id=eq.'+encodeURIComponent(S.student.id)+'&select=challenge_id,stars,xp,attempts,hints,passed,code,passed_at',{headers:this.h()});
+   if(!r.ok)throw 0;const rows=await r.json();
+   rows.forEach(w=>{const l=S.prog[w.challenge_id]||{};
+    if(w.passed&&(!l.passed||(w.stars||0)>(l.stars||0))){S.prog[w.challenge_id]={...l,stars:w.stars,xp:w.xp,attempts:w.attempts,hints:w.hints,passed:true,code:l.code||w.code,ts:w.passed_at}}
+    else if(!l.passed&&!l.code&&w.code){S.prog[w.challenge_id]={...l,code:w.code,attempts:Math.max(l.attempts||0,w.attempts||0)}}});
+   saveLocal();S.sync='ok';
+   for(const [id,p] of Object.entries(S.prog))if(p.dirty)await this.up(id,p)}catch(e){S.sync='err'}syncBadge()},
+ async board(){if(!this.on()||!S.student.class_id)return null;
+  try{const r=await fetch(CFG.url+'/rest/v1/lab_progress?class_id=eq.'+encodeURIComponent(S.student.class_id)+'&passed=eq.true&select=student_id,student_name,xp,stars&limit=5000',{headers:this.h()});
+   if(!r.ok)return null;const rows=await r.json(),m={};
+   rows.forEach(w=>{const k=w.student_id;m[k]=m[k]||{id:k,name:w.student_name,xp:0,n:0};m[k].xp+=w.xp||0;m[k].n++});
+   return Object.values(m).sort((a,b)=>b.xp-a.xp).slice(0,10)}catch(e){return null}}};
+function syncBadge(){const b=$('#syncb');if(!b)return;
+ b.textContent=isGuest?'👤 وضع الضيف (لا تُسجَّل الدرجات)':!SB.on()?'💾 محفوظ على هذا الجهاز':S.sync==='err'?'⚠️ تعذّر الحفظ على الخادم (سنعيد المحاولة)':'☁️ محفوظ في السجل';
+ b.style.background=isGuest||S.sync==='err'?'var(--amberbg)':'var(--tealbg)'}
+
+/* ---- header / sidebar ---- */
+function renderHeader(){
+ const x=totalXP(),L=level(x),pct=L.to?Math.round((x-L.from)/(L.to-L.from)*100):100;
+ $('#lvl').textContent=`${L.ic} ${L.name}`;$('#xpv').innerHTML=`<span dir="ltr">${x}${L.to?' / '+L.to:''} XP</span>`;$('#xpb').style.width=pct+'%';
+ $('#who').textContent='👤 '+(S.student?S.student.name:'ضيف')+(S.student&&S.student.class_name?' · '+S.student.class_name:'')}
+let LAB_OPEN=null;const wOpen=w=>!LAB_OPEN||LAB_OPEN.has(w);
+function unlocked(c){if(!wOpen(c.w))return false;const w=CH.filter(x=>x.w===c.w);const i=w.indexOf(c);return i===0||done(w[i-1].id)}
+async function loadLabOpen(){if(isGuest||!S.student.class_id||!SB.on())return;try{const r=await fetch(CFG.url+'/rest/v1/mh_exam_access?select=exam_id&open=eq.true&class_id=eq.'+encodeURIComponent(S.student.class_id),{headers:SB.h()});const j=await r.json();LAB_OPEN=new Set(j.filter(x=>x.exam_id.startsWith('lab:')).map(x=>x.exam_id.slice(4)))}catch(e){}}
+function worldOf(){return S.free?'free':(S.cur?S.cur.w:(S.navW||null))}
+function renderSide(){
+ const aw=worldOf()||(CH.find(c=>unlocked(c)&&!done(c.id))||CH[0]).w;
+ let tabs='';
+ WORLDS.forEach(w=>{const cs=CH.filter(c=>c.w===w.id),d=cs.filter(c=>done(c.id)).length;
+  tabs+=`<button class="wt ${aw===w.id?'on':''} ${d===cs.length?'full':''}" data-w="${w.id}"><span class="wi">${wOpen(w.id)?w.icon:'🔒'}</span><span class="wn">${w.name.replace('عالم ','')}</span><small>${wOpen(w.id)?d+'/'+cs.length:'مقفل'}</small></button>`});
+ tabs+=`<button class="wt ${aw==='free'?'on':''}" data-w="free"><span class="wi">🧪</span><span class="wn">ساحات حرة</span></button>`;
+ let steps='';
+ if(aw==='free'){steps=`<span class="sl">جرّب بحرية دون تقييم:</span><button class="st free" data-free="py">🐍 بايثون</button><button class="st free" data-free="turtle">🐢 السلحفاة</button><button class="st free" data-free="sheet">📊 الجداول</button>`}
+ else{const w=WORLDS.find(x=>x.id===aw);steps=`<span class="sl">${w.icon} ${w.name}</span>`;
+  CH.filter(c=>c.w===aw).forEach((c,i)=>{const p=S.prog[c.id],ok=done(c.id),lock=!unlocked(c);
+   steps+=`<button class="st ${ok?'done':''} ${S.cur&&S.cur.id===c.id?'on':''} ${c.boss?'boss':''}" data-ch="${c.id}" ${lock?'disabled':''} title="${esc(c.title.replace('🏆 ',''))}"><b>${ok?'✓':lock?'🔒':i+1}</b><span>${esc(c.title.replace('🏆 ',''))}</span>${ok?`<i>${stars(p.stars)}</i>`:''}</button>`})}
+ $('#side').innerHTML=`<div class="wtabs">${tabs}</div><div class="steps">${steps}</div>`;
+ $('#side').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.navW=b.dataset.w;if(S.navW==='free'){S.cur=null;S.free=null}else if(!S.cur||S.cur.w!==S.navW){S.cur=null;S.free=null}renderSide()});
+ $('#side').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>openCh(b.dataset.ch));
+ $('#side').querySelectorAll('[data-free]').forEach(b=>b.onclick=()=>openFree(b.dataset.free))}
+
+/* ---- opening ---- */
+function openCh(id){const c=CH.find(x=>x.id===id);if(!c||!unlocked(c))return;S.cur=c;S.navW=c.w;S.free=null;S.hints=0;S.sol=false;S.attempts=(S.prog[id]&&S.prog[id].attempts)||0;renderSide();renderWork()}
+function openFree(lab){S.cur=null;S.free=FREE[lab];S.hints=0;S.sol=false;renderSide();renderWork()}
+const curC=()=>S.cur||S.free;
+
+function chipsFor(lab){
+ if(lab==='sheet')return ['=SUM(','=AVERAGE(','=COUNT(','=IF(','=CONCAT(','=LEN(','=TODAY()','=NOW()','=MAX(','=MIN(','"','>=','<=',',',':',')'];
+ if(lab==='turtle')return ['import turtle','t = turtle.Turtle()','t.forward(100)','t.right(90)','t.left(90)','t.circle(50)','t.penup()','t.pendown()','t.goto(0, 0)','t.fillcolor("red")','t.begin_fill()','t.end_fill()','t.dot(10)','t.write("")','for i in range(4):'];
+ return ['print()','input()','int()','float()','str()','type()','"','#','==','!=','>=','<=','//','**','%','+=','and','or','not']}
+
+function renderWork(){
+ const c=curC(),w=$('#work');if(!c)return;
+ const p=S.cur&&S.prog[c.id];const free=!!S.free;
+ let brief='';
+ if(free)brief=`<div class="brief"><div class="top"><h2>🧪 ${esc(c.title)}</h2><span class="tag">بدون تقييم</span></div><div class="story">جرّب ما تشاء! لا نقاط هنا، فقط تعلّم واكتشف.</div></div>`;
+ else{const wd=WORLDS.find(x=>x.id===c.w);
+  const WC={w1:'#0F6B5C',w2:'#B7893A',w3:'#2A5D84',w4:'#2E7D5B',w5:'#3E5258',w6:'#8A6420',g2w1:'#0F6B5C',g2w2:'#2A5D84',g2w3:'#B7893A',g2w4:'#2E7D5B',g2w5:'#3E5258'};const idx=CH.filter(x=>x.w===c.w).indexOf(c)+1;
+  brief=`<div class="brief" style="--c:${WC[c.w]||'#0F6B5C'}"><div class="top"><span class="qn">${idx}</span><h2>${esc(c.title)}</h2><span class="tag ${c.boss?'boss':''}">${wd.icon} ${wd.name}</span><span class="tag">+${c.xp} XP</span>${done(c.id)?`<span class="tag" style="background:#dcfce7;color:#166534">${stars(p.stars)} مكتمل</span>`:''}</div>
+  <div class="story">${c.story}</div><div class="task">🎯 ${c.task}</div>
+  <div class="acts"><button class="btn amber sm" id="hintB">💡 تلميح (${2-Math.min(S.hints,2)} متبقٍ)</button><button class="btn ghost sm" id="solB" style="display:none">👀 عرض الحل (نجمة واحدة فقط)</button><button class="btn ghost sm" id="resetB">↺ إعادة الكود الأصلي</button></div>
+  <div class="hint" id="hintBox"></div></div>`}
+ const chips=chipsFor(c.lab).map(t=>`<button data-ins="${esc(t)}" onmousedown="event.preventDefault()">${esc(t)}</button>`).join('');
+ const code=(p&&p.code!=null)?p.code:(c.starter||'');
+ let ws='';
+ if(c.lab==='py'||c.lab==='turtle'){
+  const ed=`<div class="pane"><div class="ph">✏️ المحرر <span class="sp"></span><button class="btn sm" id="runB">▶ تشغيل</button>${free?'':'<button class="btn coral sm" id="checkB">✅ تحقّق من الحل</button>'}</div><div class="chips">${chips}</div><div class="edwrap"><div class="gut" id="gut">1</div><textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" dir="ltr"></textarea></div><div class="inbox" id="inbox" hidden><label for="inp">⌨️ مدخلات البرنامج لأمر <code>input()</code> — اكتب كل قيمة في سطر</label><textarea id="inp" rows="2" dir="ltr" placeholder="مثال:&#10;سارة&#10;13" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div></div>`;
+  const cons=`<div class="pane"><div class="ph">🖥️ المخرجات <span class="sp"></span><button class="btn ghost sm" id="clrB">مسح</button></div><div class="console" id="con"><span class="info">اضغط «تشغيل» لترى النتيجة…</span></div><div class="errfriendly" id="errf"></div></div>`;
+  if(c.lab==='py')ws=`<div class="ws two">${ed}${cons}</div>`;
+  else ws=`<div class="ws two">${ed}<div class="right"><div class="pane"><div class="ph">🎨 لوحة الرسم</div><canvas id="cv"></canvas></div><div class="pane" style="flex:.45"><div class="ph">🖥️ المخرجات</div><div class="console" id="con"><span class="info">اضغط «تشغيل»…</span></div><div class="errfriendly" id="errf"></div></div></div></div>`}
+ else ws=`<div class="ws"><div class="pane"><div class="ph">📊 ورقة العمل <span class="sp"></span>${free?'':'<button class="btn coral sm" id="checkB">✅ تحقّق من الحل</button>'}</div><div class="fbar"><b id="fref">—</b><input id="fin" placeholder="الصيغة…" dir="ltr"></div><div class="chips">${chips}</div><div class="sheetwrap" id="shw"></div></div></div>`;
+ w.innerHTML=brief+ws;
+ if(c.lab==='sheet')initSheet(c,p);else initEditor(code);
+ const hb=$('#hintB');if(hb)hb.onclick=showHint;const sb=$('#solB');if(sb)sb.onclick=showSolution;
+ const rb=$('#resetB');if(rb)rb.onclick=()=>{if(c.lab==='sheet'){initSheet(c,null,true)}else{$('#ed').value=c.starter||'';edInput()}};
+ const rn=$('#runB');if(rn)rn.onclick=run;const ck=$('#checkB');if(ck)ck.onclick=doCheck;const cl=$('#clrB');if(cl)cl.onclick=()=>{$('#con').innerHTML='';$('#errf').classList.remove('show')};
+ w.querySelectorAll('[data-ins]').forEach(b=>b.onclick=()=>insert(b.dataset.ins));
+ if(S.hints>=2&&sb)sb.style.display=''}
+
+/* ---- editor ---- */
+function edInput(){const ed=$('#ed');if(!ed)return;const ib=$('#inbox');if(ib)ib.hidden=!/input\s*\(/.test(ed.value);const n=ed.value.split('\n').length;$('#gut').textContent=Array.from({length:n},(_,i)=>i+1).join('\n');persistCode()}
+function initEditor(code){const ed=$('#ed');ed.value=code;edInput();
+ ed.addEventListener('input',edInput);ed.addEventListener('scroll',()=>{$('#gut').scrollTop=ed.scrollTop});
+ ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();ins4(ed)}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run()}})}
+function ins4(ed){const s=ed.selectionStart;ed.setRangeText('    ',s,ed.selectionEnd,'end');edInput()}
+function insert(t){
+ if(curC().lab==='sheet'){const inp=S.lastCell;if(!inp)return toast('اختر خلية أولاً');let v=inp.value;if(t.startsWith('=')&&!v.startsWith('='))v='';inp.value=v+t;inp.focus();inp.dispatchEvent(new Event('input'));return}
+ const ed=$('#ed');const s=ed.selectionStart,e=ed.selectionEnd;let ins=t,cur=null;
+ if(/\($/.test(t)||/\(\)$/.test(t)&&!/^t\./.test(t)){ins=t.endsWith('()')?t:t;}
+ const pos=/\(\)$/.test(t)&&!/^(t\.|import)/.test(t)?t.length-1:/\("\)$|\(""\)$/.test(t)?t.length-2:null;
+ ed.setRangeText(ins,s,e,'end');if(pos!==null){ed.selectionStart=ed.selectionEnd=s+pos}ed.focus();edInput()}
+function persistCode(){const c=S.cur;if(!c)return;const ed=$('#ed');if(!ed)return;(S.prog[c.id]=S.prog[c.id]||{}).code=ed.value;saveLocal()}
+
+/* ---- run ---- */
+function showErr(r){const f=$('#errf');if(!f)return;if(!r.err){f.classList.remove('show');return}
+ const e=r.err;f.innerHTML=`<b>${esc(e.type)}</b>${e.line?` — السطر ${e.line}`:''}<br>${esc(ERR_AR[e.type]||'حدث خطأ في البرنامج.')}<br><small style="color:#6b4a40;direction:ltr;display:block;text-align:left">${esc(e.msg)}</small>`;f.classList.add('show')}
+async function ensurePy(){const con=$('#con');if(Py.py)return true;
+ con.innerHTML='<div class="splash" style="min-height:90px"><div><div class="spin"></div>جارٍ تحميل محرك بايثون (مرة واحدة فقط)…</div></div>';
+ try{await Py.load(m=>{con.textContent=m});return true}catch(e){con.innerHTML=`<span class="err">${esc(e.message)}</span>`;return false}}
+async function run(){
+ const c=curC();if(!await ensurePy())return;
+ const ed=$('#ed'),nrm=normCode(ed.value);if(nrm!==ed.value){ed.value=nrm;edInput();toast('✨ صحّحنا علامات التنصيص/الأرقام العربية تلقائياً')}
+ const ib=$('#inp');const ins=ib&&ib.value.trim()?ib.value.split('\n'):[];
+ const r=Py.run(nrm,ins,false);const con=$('#con');
+ con.textContent=r.out;if(r.err){con.innerHTML=esc(r.out)+`<span class="err">\n${esc(r.err.type)}: ${esc(r.err.msg)}</span>`}
+ else if(!r.out)con.innerHTML='<span class="info">(انتهى البرنامج دون أي مخرجات)</span>';
+ showErr(r);
+ if(c.lab==='turtle'){S.ops=r.ops;TG.play($('#cv'),r.ops)}
+ return r}
+
+/* ---- hints ---- */
+function showHint(){const c=S.cur;if(!c)return;const h=c.hints,i=Math.min(S.hints,h.length-1);
+ const box=$('#hintBox');box.innerHTML=`<b>تلميح ${i+1}:</b> ${h[i]}`;box.classList.add('show');
+ if(S.hints<2)S.hints++;
+ $('#hintB').textContent=`💡 تلميح (${2-Math.min(S.hints,2)} متبقٍ)`;
+ const p=S.prog[c.id]=S.prog[c.id]||{};p.hints=Math.max(p.hints||0,S.hints);saveLocal();
+ if(S.hints>=2)$('#solB').style.display=''}
+function showSolution(){const c=S.cur;S.sol=true;
+ const body=c.lab==='sheet'?`<div class="faillist" style="direction:rtl">${esc(c.solution)}</div>`:`<div class="faillist"><pre>${esc(c.solution)}</pre></div>`;
+ modal(`<h2>👀 الحل</h2><p>حاول فهمه ثم اكتبه بنفسك. (النجوم لهذا التحدي: نجمة واحدة)</p>${body}<button class="btn" id="mOk">فهمت</button>`)}
+
+/* ---- check ---- */
+async function evalCh(c){
+ if(c.lab==='sheet')return sheetCheck(c.sheet,S.sheetRaw);
+ if(!await ensurePy())return null;const code=$('#ed').value;
+ if(c.lab==='py')return pyCheck(c,code);
+ const r=await run();if(r.err)return {ok:false,msg:'حدث خطأ في البرنامج: '+r.err.type};const k=TG.check(c.tl.check,r.ops);return k===true?{ok:true}:{ok:false,msg:k}}
+async function doCheck(){
+ const c=S.cur;const res=await evalCh(c);if(!res)return;
+ const p=S.prog[c.id]=S.prog[c.id]||{};S.attempts++;p.attempts=S.attempts;
+ if(c.lab==='sheet')p.code=JSON.stringify(S.sheetRaw);
+ if(res.ok){
+  let st=3;if(S.hints>0)st--;if(S.attempts>3)st--;if(S.sol)st=1;st=Math.max(1,st);
+  const xp=c.xp+5*(st-1);const prevXp=p.xp||0,prevL=level(totalXP());
+  if(!p.passed||st>(p.stars||0)){p.stars=st;p.xp=Math.max(prevXp,xp)}
+  p.passed=true;p.hints=Math.max(p.hints||0,S.hints);p.ts=new Date().toISOString();saveLocal();
+  const gain=(p.xp||0)-prevXp;SB.up(c.id,p);
+  renderHeader();renderSide();confetti();
+  const nl=level(totalXP());
+  const nxt=nextOf(c);
+  modal(`<div style="font-size:60px">🎉</div><h2>${c.boss?'أسطوري! أنهيت التحدي الكبير':'أحسنت! حلٌّ صحيح'}</h2><div class="stars">${[1,2,3].map(i=>`<span class="${i<=p.stars?'':'off'}">★</span>`).join('')}</div>${gain>0?`<div class="xp" dir="ltr">+${gain} XP</div>`:'<div class="xp">محلول سابقاً</div>'}
+  ${nl.i>prevL.i?`<p style="font-weight:700;color:var(--coral)">🎊 ارتقيت إلى مستوى: ${nl.ic} ${nl.name}</p>`:''}${worldDoneMsg(c)}
+  <p style="margin:10px 0 14px">${S.hints?'':'لم تستخدم أي تلميح — رائع!'}</p>
+  <div class="acts" style="justify-content:center">${nxt?`<button class="btn" id="mNext">التحدي التالي ◀</button>`:''}<button class="btn ghost" id="mOk">البقاء هنا</button></div>`,()=>{const n=$('#mNext');if(n)n.onclick=()=>{closeModal();openCh(nxt.id)}})
+ }else{
+  p.hints=Math.max(p.hints||0,S.hints);saveLocal();if(!p.passed)SB.up(c.id,p);
+  let extra='';if(res.exp!==undefined&&res.got!==undefined)extra=`<div class="faillist"><b>المطلوب:</b><pre>${esc(res.exp)}</pre><b>ناتج برنامجك:</b><pre>${esc(res.got||'(لا شيء)')}</pre>${res.inp&&res.inp.length?`<small>عند إدخال: ${esc(res.inp.join(' ، '))}</small>`:''}</div>`;
+  modal(`<div style="font-size:50px">🤔</div><h2 style="color:var(--coral)">قريب! حاول مجدداً</h2><div class="faillist" style="direction:rtl">${esc(res.msg)}</div>${extra}<p style="font-size:14px;color:var(--mut)">لا تقلق، المحاولات غير محدودة. جرّب التلميح 💡 إن احتجت.</p><button class="btn" id="mOk">حسناً</button>`)}}
+function nextOf(c){const l=CH.filter(x=>x.w===c.w),i=l.indexOf(c);if(l[i+1])return l[i+1];const wi=WORLDS.findIndex(w=>w.id===c.w);const nw=WORLDS[wi+1];return nw?CH.find(x=>x.w===nw.id):null}
+function worldDoneMsg(c){const cs=CH.filter(x=>x.w===c.w);if(cs.every(x=>done(x.id))){const w=WORLDS.find(x=>x.id===c.w);return `<p style="font-weight:700;color:var(--teal)">🏅 أنهيت ${w.name} بالكامل!</p>`}return ''}
+
+/* ---- spreadsheet UI ---- */
+function initSheet(c,p,reset){
+ const data=c.sheet.data;let raw=Object.assign({},data);
+ if(!reset&&p&&p.code){try{raw=Object.assign({},data,JSON.parse(p.code))}catch(e){}}
+ S.sheetRaw=raw;S.sheet=new Sheet(raw);S.lastCell=null;
+ let h='<table class="sh"><tr><th></th>'+COLS.map(x=>`<th>${x}</th>`).join('')+'</tr>';
+ for(let r=1;r<=ROWS;r++){h+=`<tr><td class="rh">${r}</td>`+COLS.map(x=>{const ref=x+r;return `<td data-ref="${ref}" class="${(ref in data)&&String(data[ref])[0]!=='='?'given':''}"><input data-ref="${ref}" autocomplete="off" spellcheck="false"></td>`}).join('')+'</tr>'}
+ $('#shw').innerHTML=h+'</table>';
+ const ins=[...document.querySelectorAll('#shw input')];
+ const refresh=()=>{ins.forEach(i=>{if(document.activeElement!==i){const r=i.dataset.ref;i.value=S.sheet.show(r);i.parentElement.classList.toggle('err',/^#/.test(i.value))}})};
+ ins.forEach(i=>{const ref=i.dataset.ref;
+  i.onfocus=()=>{S.lastCell=i;i.value=S.sheetRaw[ref]??'';$('#fref').textContent=ref;$('#fin').value=i.value};
+  i.oninput=()=>{const v=i.value;if(v==='')delete S.sheetRaw[ref];else S.sheetRaw[ref]=(v[0]!=='='&&v.trim()!==''&&!isNaN(Number(v)))?Number(v):v;S.sheet=new Sheet(S.sheetRaw);$('#fin').value=v;persistSheet();refresh()};
+  i.onblur=()=>{i.value=S.sheet.show(ref);i.parentElement.classList.toggle('err',/^#/.test(i.value))};
+  i.onkeydown=e=>{if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();const n=document.querySelector(`#shw input[data-ref="${ref[0]}${+ref.slice(1)+1}"]`);n&&n.focus()}else if(e.key==='ArrowUp'){e.preventDefault();const n=document.querySelector(`#shw input[data-ref="${ref[0]}${+ref.slice(1)-1}"]`);n&&n.focus()}}});
+ $('#fin').oninput=e=>{if(S.lastCell){S.lastCell.value=e.target.value;S.lastCell.dispatchEvent(new Event('input'))}};
+ refresh();S.refresh=refresh}
+function persistSheet(){const c=S.cur;if(!c)return;(S.prog[c.id]=S.prog[c.id]||{}).code=JSON.stringify(S.sheetRaw);saveLocal()}
+
+/* ---- modal / toast / confetti ---- */
+function modal(html,after){const o=$('#ov');o.innerHTML=`<div class="modal">${html}</div>`;o.classList.add('show');const ok=$('#mOk');if(ok)ok.onclick=closeModal;after&&after()}
+function closeModal(){$('#ov').classList.remove('show')}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function confetti(){const cv=$('#conf'),c=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#0F766E','#E5604D','#F2A93B','#14B8A6','#fff3c4'];
+ const P=Array.from({length:110},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:-Math.random()*14-3,s:Math.random()*8+4,c:cols[Math.random()*5|0],r:Math.random()*6}));
+ let f=0;(function t(){c.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);c.restore()});if(++f<110)requestAnimationFrame(t);else c.clearRect(0,0,cv.width,cv.height)})()}
+
+/* ---- profile ---- */
+function badges(){const d=CH.filter(c=>done(c.id)).length,s3=CH.filter(c=>done(c.id)&&S.prog[c.id].stars===3).length;
+ const B=[{i:'🥇',t:'الخطوة الأولى',on:d>=1},{i:'⭐',t:'صائد النجوم (10 ثلاثية)',on:s3>=10}];
+ WORLDS.forEach(w=>B.push({i:w.icon,t:'أنهيت '+w.name,on:CH.filter(c=>c.w===w.id).every(c=>done(c.id))}));
+ B.push({i:'👑',t:'أسطورة المعمل',on:d===CH.length});return B}
+async function profile(){
+ const x=totalXP(),L=level(x),d=CH.filter(c=>done(c.id)).length;
+ modal(`<h2>${L.ic} ${esc(S.student?S.student.name:'ضيف')}</h2><p>المستوى: <b>${L.name}</b> · ${x} XP · أنجزت ${d} من ${CH.length} تحدياً</p><div class="badges">${badges().map(b=>`<div class="bd ${b.on?'':'off'}"><i>${b.i}</i>${b.t}</div>`).join('')}</div><div id="lbx"></div>
+ <div class="acts" style="justify-content:center"><button class="btn ghost sm" id="chg">🔄 تبديل الطالب</button><button class="btn" id="mOk">إغلاق</button></div>`,()=>{$('#chg').onclick=()=>{try{localStorage.removeItem('maharat_student')}catch(e){}location.href=location.pathname}});
+ const b=await SB.board();if(b&&b.length){$('#lbx').innerHTML=`<h3 style="margin:8px 0">🏆 لوحة الصدارة — ${esc(S.student.class_name||'الشعبة')}</h3><table class="lb"><tr><th>#</th><th>الطالب</th><th>XP</th></tr>${b.map((r,i)=>`<tr class="${String(r.id)===String(S.student.id)?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${esc(r.name)}</td><td>${r.xp}</td></tr>`).join('')}</table>`}}
+
+/* ---- boot ---- */
+function boot(){
+ loadLocal();renderHeader();renderSide();syncBadge();
+ $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+ $('#who').onclick=profile;$('#lvlbox').onclick=profile;
+ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
+ loadLabOpen().then(()=>SB.pull()).then(()=>{renderHeader();renderSide()});
+ const h=location.hash.match(/c=([\w-]+)/);
+ const first=CH.find(c=>unlocked(c)&&!done(c.id))||CH[0];
+ if(h&&CH.find(c=>c.id===h[1])&&unlocked(CH.find(c=>c.id===h[1])))openCh(h[1]);
+ else{
+  $('#work').innerHTML=`<div class="splash"><div><div style="font-size:64px">🧪</div><h2 class="disp" style="color:var(--teal)">أهلاً بك في معمل المهارات الرقمية</h2><p>${isGuest?'أنت في وضع الضيف: التقدم يُحفظ على هذا الجهاز فقط ولا تُسجَّل الدرجات للمعلم. للدخول بحسابك افتح رابط شعبتك.':'ابدأ التحديات من القائمة، اجمع النجوم والنقاط، وسيصل تقدمك إلى معلمك تلقائياً.'}</p><button class="btn" id="go" style="margin-top:10px">ابدأ التحدي ▶</button></div></div>`;
+  $('#go').onclick=()=>openCh(first.id)}}
+document.addEventListener('DOMContentLoaded',()=>boot());
+</script><script src="ui.js"></script></body></html>
