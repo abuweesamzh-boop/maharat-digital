@@ -298,10 +298,18 @@ const EXAMS=[
  {id:'g2_final',t:'الاختبار النهائي الشامل (الجزءان)',part:'ج1+ج2',pool:P1L.concat(P2L),n:50,min:60},
 ];
 
-const LET=['أ','ب','ج','د','هـ'];
+const LET=['أ','ب','ج','د','هـ','و','ز'];
+const BADQ=/قد يصلح أكثر|سنعرض لك|اختر كل/;
 const BAD_TF=/(ما سبق|جميع|كل |لا شيء|ليس|غير )/;
-function tfOk(q){const s=q.q.trim();return !(q.sort||!/:$/.test(s)||/[؟?]/.test(s)||q.o.some(o=>BAD_TF.test(o))||q.o.some(o=>o.length>60))}
+const TFW=/^(صح|صحيحة|صواب|خطأ|خاطئة)/;
+function natTF(q){if(q.t!=='mcq'&&q.t!==undefined)return null;if(!q.o||q.o.length!==2||!q.o.every(o=>TFW.test(o.trim())))return null;
+ const st=q.q.split(' — ').pop().replace(/:\s*$/,'').trim();if(/[؟?]/.test(st)||st.length<12)return null;
+ const truth=/^(صح|صواب)/.test(q.o[q.a].trim());return {k:'tf',nat:1,q:st+'.',a:truth?0:1,why:q.why,lesson:q.lesson}}
+const isTFish=x=>x.o&&x.o.length===2&&x.o.every(o=>TFW.test(o.trim()));
+const PAT=[1,3,0,2],TPAT=[0,1,1,0];
+function tfOk(q){if(q.nat)return true;const s=q.q.trim();return !(q.sort||!/:$/.test(s)||/[؟?]/.test(s)||q.o.some(o=>BAD_TF.test(o))||q.o.some(o=>o.length>60))}
 function tfFrom(q,r,tv){
+ if(q.nat){const x={...q};if(tv!==undefined&&((x.a===0)!==tv)){/* لا نقلب العبارات الجاهزة */}return x}
  const s=q.q.trim();
  const base=s.replace(/:$/,'').trim(),wrong=q.o.filter((_,i)=>i!==q.a);
  const truth=tv===undefined?r()<.5:tv,opt=truth?q.o[q.a]:wrong[Math.floor(r()*wrong.length)];
@@ -309,7 +317,8 @@ function tfFrom(q,r,tv){
 /* بناء أسئلة اختبار: توزيع عادل على كل دروس الوحدة (تغطية شاملة) + تنويع الأنواع + توزيع متوازن لمواضع الإجابة */
 function buildExam(e,seed){
  const r=rng(hashSeed(seed)),L=e.pool.filter(id=>WS[id]);
- const av=L.map(id=>shuffle(WS[id].items.filter(i=>i.t==='mcq').map(q=>({...q,lesson:id})),r));
+ const av=L.map(id=>shuffle(WS[id].items.filter(i=>i.t==='mcq'&&!BADQ.test(i.q)).map(q=>natTF({...q,lesson:id})||({...q,lesson:id})),r).map(x=>x));
+ const lo=Object.fromEntries(L.map((id,i)=>[id,i]));
  const w=L.map(id=>/proj$|^test/.test(id)?.5:1),q=L.map(()=>0);
  const total=Math.min(e.n,av.reduce((a,b)=>a+b.length,0));
  const target=Math.min(e.tf!=null?e.tf:Math.round(total*.28),total);
@@ -320,10 +329,10 @@ function buildExam(e,seed){
  // 2) باقي الأسئلة: الأقل تمثيلاً نسبياً يأخذ التالي (تغطية شاملة)
  let left=total-tfPick.length;const mcqPick=[];
  while(left>0){let bi=-1,bs=1e9;L.forEach((_,i)=>{if(q[i]>=av[i].length)return;const s=(q[i]+.0001)/w[i]+r()*.01;if(s<bs){bs=s;bi=i}});if(bi<0)break;
-  const c=av[bi].find(x=>!used.has(x)&&!(x.sort===undefined&&false));if(!c){q[bi]=av[bi].length;continue}used.add(c);mcqPick.push(c);q[bi]++;left--}
- const tvs=shuffle(tfPick.map((_,i)=>i%2===0),r);const tf=shuffle(tfPick.map((p,i)=>tfFrom(p,r,tvs[i])),r);
- const mm=shuffle(mcqPick,r);
- const tg=shuffle(mm.map((_,i)=>i%4),r);
+  const c=av[bi].find(x=>!used.has(x)&&!x.nat&&!isTFish(x));if(!c){q[bi]=av[bi].length;continue}used.add(c);mcqPick.push(c);q[bi]++;left--}
+ const tfS=tfPick.slice().sort((a,b)=>lo[a.lesson]-lo[b.lesson]);const tf=tfS.map((p,i)=>tfFrom(p,r,TPAT[i%4]===0));
+ const mm=mcqPick.slice().sort((a,b)=>lo[a.lesson]-lo[b.lesson]);
+ const tg=mm.map((_,i)=>PAT[i%4]);
  const M=mm.map((p,i)=>{let order;if(p.sort)order=p.o.map((_,k)=>k);else{const rest=shuffle(p.o.map((_,k)=>k).filter(k=>k!==p.a),r);const t=Math.min(tg[i],p.o.length-1);order=rest.slice();order.splice(t,0,p.a)}return {k:'mcq',q:p.q,o:p.o,a:p.a,order,why:p.why,lesson:p.lesson}});
  return M.concat(tf)}
 function ansLabel(x){return x.k==='tf'?(x.a===0?'صح':'خطأ'):LET[x.order.indexOf(x.a)]}
@@ -331,7 +340,9 @@ function ansLabel(x){return x.k==='tf'?(x.a===0?'صح':'خطأ'):LET[x.order.ind
 /* ورقة عمل: مستويات (فهم/تطبيق/تفكير) بأنواع متنوعة */
 function buildWs(id,seed){
  const r=rng(hashSeed(seed)),d=WS[id];
- const all=shuffle(d.items.filter(i=>i.t==='mcq').map(q=>({...q,lesson:id})),r);
+ const raw=d.items.filter(i=>i.t==='mcq'&&!BADQ.test(i.q)).map(q=>({...q,lesson:id}));
+ const natL=shuffle(raw.map(natTF).filter(Boolean),r);
+ const all=shuffle(raw.filter(q=>!isTFish(q)),r);
  const matchable=q=>tfOk(q)&&q.o[q.a].length<=30&&q.q.length<=70;
  let seen=new Set(),mt=[];all.filter(matchable).forEach(q=>{const k=q.o[q.a];if(mt.length<4&&!seen.has(k)){seen.add(k);mt.push(q)}});
  if(mt.length<3)mt=[];
@@ -339,12 +350,12 @@ function buildWs(id,seed){
  /* تصنيف: عناصر تشترك في نفس الخيارين */
  let sort=null;{const g={};rest.filter(q=>q.sort&&q.o.length===2).forEach(q=>{const k=q.o.slice().sort().join('|');(g[k]=g[k]||[]).push(q)});
   const k=Object.keys(g).sort((a,b)=>g[b].length-g[a].length)[0];
-  if(k&&g[k].length>=3){const cats=k.split('|'),its=g[k].slice(0,6).map(q=>({q:q.q.replace(/:$/,'').trim(),c:cats.indexOf(q.o[q.a])}));
-   if(its.some(x=>x.c===0)&&its.some(x=>x.c===1)){sort={cats,items:its,prompt:'اسحب كل عنصر إلى التصنيف الصحيح.'};const us=new Set(g[k].slice(0,6));rest=rest.filter(q=>!us.has(q))}}}
- const tfq=shuffle(rest.filter(tfOk),r).slice(0,rest.length>14?4:Math.floor(rest.length/4));
- const tf=tfq.map(q=>tfFrom(q,r));
+  if(k&&g[k].length>=3){const cats=k.split('|'),pre=(g[k][0].q.split(' — ')[1]?g[k][0].q.split(' — ')[0]:''),its=g[k].slice(0,6).map(q=>({q:q.q.split(' — ').pop().replace(/:$/,'').trim(),c:cats.indexOf(q.o[q.a])}));
+   if(its.some(x=>x.c===0)&&its.some(x=>x.c===1)){sort={cats,items:its,prompt:(pre?pre+' ':'')+'اسحب كل عنصر إلى التصنيف الصحيح.'};const us=new Set(g[k].slice(0,6));rest=rest.filter(q=>!us.has(q))}}}
+ const tfq=shuffle(rest.filter(tfOk),r).slice(0,Math.max(0,(rest.length>14?4:Math.floor(rest.length/4))-Math.min(natL.length,4)));
+ const tf=natL.slice(0,4).concat(tfq.map(q=>tfFrom(q,r)));
  const base=rest.filter(q=>!tfq.includes(q)).slice(0,8);
- const tg=shuffle(base.map((_,i)=>i%4),r);
+ const tg=base.map((_,i)=>PAT[i%4]);
  const mcq=base.map((p,i)=>{let order;if(p.sort)order=p.o.map((_,k)=>k);else{const o2=shuffle(p.o.map((_,k)=>k).filter(k=>k!==p.a),r);order=o2.slice();order.splice(Math.min(tg[i],p.o.length-1),0,p.a)}return {k:'mcq',q:p.q,o:p.o,a:p.a,order,why:p.why}});
  const match=mt.length?{pairs:mt.map(q=>({q:q.q.replace(/:$/,'').trim(),t:q.o[q.a]})),answers:[]}:null;
  if(match)match.answers=shuffle(match.pairs.map((p,i)=>({t:p.t,i})),r);
@@ -405,7 +416,7 @@ const css=document.createElement('style');css.textContent=`
 .keyp .kg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 10px;font-weight:700;margin:8px 0}.kg span{border:1px solid #bbb;border-radius:6px;padding:1px 8px}
 .kd{font-size:12.5px;margin:3px 0}.kd b{color:#0a6}
 .sigl{margin-top:22px;display:flex;justify-content:space-between;font-weight:700}
-.opts.four{grid-template-columns:repeat(4,auto);gap:2px 10px}.paper.one{font-size:12.4px;line-height:1.42}.paper.one .q{margin:3px 0 4px}.paper.one .qt{font-size:12.6px}.paper.one .sec{margin:6px 0 4px;font-size:13px;padding:1px 14px}.paper.one .sline{margin:4px 0 6px}.paper.one .sbox{padding:1px 10px}.paper.one .hd{margin-bottom:4px;padding-bottom:6px;font-size:11.5px}.paper.one .hd .c h1{font-size:16px;padding:2px 14px}.paper.one .sigl{margin-top:6px;font-size:11.5px}.paper.one .opts{padding-inline-start:12px;margin-top:0}.paper.one .tfq{display:flex;justify-content:space-between;align-items:center;gap:10px}.paper.one .tfq .tf{margin:0;padding:0;flex:none}.paper.one .bx{width:14px;height:14px}.paper.one .keyp{}
+.opts.four{grid-template-columns:repeat(4,1fr);gap:2px 10px}.paper.one{font-size:12.4px;line-height:1.42}.paper.one .q{margin:3px 0 4px}.paper.one .qt{font-size:12.6px}.paper.one .sec{margin:6px 0 4px;font-size:13px;padding:1px 14px}.paper.one .sline{margin:4px 0 6px}.paper.one .sbox{padding:1px 10px}.paper.one .hd{margin-bottom:4px;padding-bottom:6px;font-size:11.5px}.paper.one .hd .c h1{font-size:16px;padding:2px 14px}.paper.one .sigl{margin-top:6px;font-size:11.5px}.paper.one .opts{padding-inline-start:12px;margin-top:0}.paper.one .tfq{display:flex;justify-content:space-between;align-items:center;gap:10px}.paper.one .tfq .tf{margin:0;padding:0;flex:none}.paper.one .bx{width:14px;height:14px}.paper.one .keyp{}
 .pfoot{display:none}
 @media print{@page{size:A4;margin:9mm 10mm 18mm}body{background:#fff!important;margin:0}.paper{box-shadow:none!important;margin:0!important;max-width:none!important;padding:0!important;border-radius:0!important;page-break-after:always}.paper:last-child{page-break-after:auto}.pfoot{display:block;position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;color:#444;border-top:1px solid #aaa;padding-top:3px;background:#fff}}`;
 css.textContent+=`
@@ -416,6 +427,8 @@ css.textContent+=`
 .hd2 .tt2{text-align:center}.hd2 .tt2 h1{display:inline-block;font-size:1.35em;margin:2px 0;background:#1B3A7A;color:#fff!important;border-radius:12px;padding:3px 22px;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hd2 .tt2 div{font-size:.88em;color:#44537A}
 .hd2 .meta{display:flex;gap:6px 22px;flex-wrap:wrap;justify-content:center;font-weight:700;margin:5px 0}.hd2 .meta span{background:#EEF2FB;border-radius:8px;padding:2px 12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hd2 .meta i{font-style:normal;color:#1B3A7A;font-weight:800;margin-inline-end:5px}
 .hd2 .meta i::after{content:':'}.hd2 .sline{margin:8px 0 0}
+.hd2 .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 8px}.hd2 .meta span{text-align:center}.hd2 .meta+.meta{grid-template-columns:1fr 1fr}.hd2 .meta+.meta:has(.w:only-child){grid-template-columns:1fr}
+.opts.three{grid-template-columns:repeat(3,1fr);gap:2px 10px}
 .ok{color:#14532D;font-weight:800;background:#E3F1EA;border-radius:6px;padding:0 6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.bx{text-align:center;line-height:14px;font-size:13px;font-style:normal;font-weight:900;color:#14532D}
 .why{font-size:.85em;color:#44537A;margin:2px 22px 0}.ans{background:#E3F1EA;border-radius:8px;padding:5px 12px;margin:3px 0 2px;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pfoot2{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2.5px solid #1B3A7A;margin-top:12px;padding-top:6px;font-weight:700;color:#1B3A7A}.pfoot2 span{color:#44537A}
@@ -440,7 +453,7 @@ function paper(title,sub,Q,opens,form,total,mins,isWs,mk){
  Q.forEach(q=>{if(q.k!==sec){sec=q.k;h+=`<div class="sec ${sec==='tf'?'o':'g'}">السؤال ${ORD[si++]}: ${sec==='tf'?'ضع علامة (✔) أمام العبارة الصحيحة وعلامة (✘) أمام العبارة الخاطئة':'اختر الإجابة الصحيحة فيما يلي'}${mk?' ('+Q.filter(x=>(x.k==='tf')===(sec==='tf')).length+' × '+mk+' = '+Q.filter(x=>(x.k==='tf')===(sec==='tf')).length*mk+' درجة)':''}</div>`}
   n++;
   if(q.k==='tf')h+=`<div class="q tfq"><div class="qt">${n}) ${esc(q.q)}${mk?' <small>('+mk+')</small>':''}</div><div class="tf"><span class="${SOLVED&&q.a===0?'ok':''}"><i class="bx">${SOLVED&&q.a===0?'✔':''}</i>صح</span><span class="${SOLVED&&q.a!==0?'ok':''}"><i class="bx">${SOLVED&&q.a!==0?'✔':''}</i>خطأ</span></div>${SOLVED&&q.why?'<div class="why">'+esc(q.why)+'</div>':''}</div>`;
-  else{const mx=Math.max(...q.o.map(o=>o.length));const cls=mk&&mx<=16?'four':(mx>34?'one':'');h+=`<div class="q"><div class="qt">${n}) ${esc(q.q)}${mk?' <small>('+mk+')</small>':''}</div><div class="opts ${cls}">${q.order.map((oi,k)=>`<span class="${SOLVED&&oi===q.a?'ok':''}"><b>${LET[k]})</b> ${esc(q.o[oi])}${SOLVED&&oi===q.a?' ✔':''}</span>`).join('')}</div>${SOLVED&&q.why?'<div class="why">'+esc(q.why)+'</div>':''}</div>`}});
+  else{const mx=Math.max(...q.o.map(o=>o.length));const nn=q.o.length;const cls=mx>34?'one':(nn===4&&mx<=16?'four':nn===3&&mx<=18?'three':nn===5?'one':'');h+=`<div class="q"><div class="qt">${n}) ${esc(q.q)}${mk?' <small>('+mk+')</small>':''}</div><div class="opts ${cls}">${q.order.map((oi,k)=>`<span class="${SOLVED&&oi===q.a?'ok':''}"><b>${LET[k]})</b> ${esc(q.o[oi])}${SOLVED&&oi===q.a?' ✔':''}</span>`).join('')}</div>${SOLVED&&q.why?'<div class="why">'+esc(q.why)+'</div>':''}</div>`}});
  if(opens.length){h+=`<div class="sec p">السؤال ${ORD[si++]}: أجب بإيجاز</div>`;opens.forEach((o,i)=>{h+=`<div class="q"><div class="qt">${++n}) ${esc(o.q)}</div>${SOLVED?'<div class="ans">'+esc(o.model)+'</div>':'<div class="ln"></div><div class="ln"></div>'}</div>`})}
  h+=`<div class="pfoot2"><b>معلم المادة: ${TEACHER}</b><span>مع تمنياتي لكم مزيد من التقدم والنجاح.</span></div></section>`;return h}
 function keyPage(title,Q,opens,form,isWs,mk){

@@ -371,6 +371,22 @@ main,aside#side,section.work,header,.ws,.pane,.brief{min-width:0;max-width:100%}
 .btn.sm{border-radius:999px}
 .wt.on{background:linear-gradient(135deg,#0F2557,#1B3A7A)}
 header{background:linear-gradient(120deg,#DCE6F7,#F7F9FE 60%,#CFDAF0)!important}
+
+/* ترتيب متوازن للقوائم والتحدي */
+.wtabs{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;overflow:visible!important}
+.wt{justify-content:center;flex-direction:row}
+.steps{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;overflow:visible!important}
+.steps .sl{grid-column:1/-1;padding:0 4px}
+.steps .st{justify-content:center;min-width:0}
+.brief .task{grid-column:1/-1!important;font-size:17px;line-height:1.9}
+.brief .lb{display:block;font-size:13px;color:var(--c);margin-bottom:2px}
+.brief .how{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#F3F6FD;border-radius:14px;padding:8px 14px;font-weight:700;font-size:14px;color:#44537A}
+.brief .how .lb{display:inline;margin:0}
+.brief .how span{display:inline-flex;align-items:center;gap:6px}
+.brief .how i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:12px}
+.brief .acts{grid-column:1/-1!important;grid-row:auto!important;flex-direction:row!important;flex-wrap:wrap}
+.pn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#B7893A;color:#fff;font-size:12px;font-weight:800;margin-inline-end:6px}
+.brief .task{display:block!important}.brief .task code{margin:0 3px}
 </style></head><body>
 <div id="app">
 <header>
@@ -728,12 +744,13 @@ function normCode(src){
 const Py={ready:null,py:null,
  load(onmsg){
   if(this.ready)return this.ready;
-  this.ready=new Promise((res,rej)=>{
-   const base=(new URLSearchParams(location.search).get('py')==='local')?'./node_modules/pyodide/':'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+  const bases=(new URLSearchParams(location.search).get('py')==='local')?['./node_modules/pyodide/']:['./pyodide/','https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'];
+  const one=base=>new Promise((res,rej)=>{
    const s=document.createElement('script');s.src=base+'pyodide.js';
-   s.onload=async()=>{try{onmsg&&onmsg('جارٍ تجهيز بايثون…');this.py=await loadPyodide({indexURL:base});this.py.runPython(PY_BOOT);res()}catch(e){this.ready=null;rej(e)}};
-   s.onerror=()=>{this.ready=null;rej(new Error('تعذّر تحميل محرك بايثون. تأكد من اتصال الإنترنت.'))};
-   document.head.appendChild(s)});
+   s.onload=async()=>{try{onmsg&&onmsg('جارٍ تجهيز بايثون…');this.py=await loadPyodide({indexURL:base});this.py.runPython(PY_BOOT);res()}catch(e){rej(e)}};
+   s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)});
+  this.ready=(async()=>{let last;for(const b of bases){try{await one(b);return}catch(e){last=e;try{delete window.loadPyodide}catch(x){}}}
+   this.ready=null;throw new Error('تعذّر تشغيل محرك بايثون على هذا الجهاز/الشبكة. أعد تحميل الصفحة، وإن استمر فأخبر معلمك.')})();
   return this.ready},
  run(code,inputs,usePrompt){
   const f=this.py.globals.get('_lab_run');
@@ -1046,15 +1063,15 @@ function renderWork(){
  else{const wd=WORLDS.find(x=>x.id===c.w);
   const WC={w1:'#1B3A7A',w2:'#B7893A',w3:'#2A5D84',w4:'#2E7D5B',w5:'#44537A',w6:'#8A6420',g2w1:'#1B3A7A',g2w2:'#2A5D84',g2w3:'#B7893A',g2w4:'#2E7D5B',g2w5:'#44537A'};const idx=CH.filter(x=>x.w===c.w).indexOf(c)+1;
   brief=`<div class="brief" style="--c:${WC[c.w]||'#1B3A7A'}"><div class="top"><span class="qn">${idx}</span><h2>${esc(c.title)}</h2><span class="tag ${c.boss?'boss':''}">${wd.icon} ${wd.name}</span><span class="tag">+${c.xp} XP</span>${done(c.id)?`<span class="tag" style="background:#dcfce7;color:#166534">${stars(p.stars)} مكتمل</span>`:''}</div>
-  <div class="story">${c.story}</div><div class="task">🎯 ${c.task}</div>
+  <div class="story">${c.story}</div><div class="task"><b class="lb">🎯 المطلوب منك</b>${c.task}</div><div class="how"><b class="lb">🛠️ الطريقة</b><span><i>1</i> اكتب الكود في المحرر</span><span><i>2</i> اضغط «تشغيل» وشاهد المخرجات</span><span><i>3</i> اضغط «تحقّق من الحل»</span></div>
   <div class="acts"><button class="btn amber sm" id="hintB">💡 تلميح (${2-Math.min(S.hints,2)} متبقٍ)</button><button class="btn ghost sm" id="solB" style="display:none">👀 عرض الحل (نجمة واحدة فقط)</button><button class="btn ghost sm" id="resetB">↺ إعادة الكود الأصلي</button></div>
   <div class="hint" id="hintBox"></div></div>`}
  const chips=chipsFor(c.lab).map(t=>`<button data-ins="${esc(t)}" onmousedown="event.preventDefault()">${esc(t)}</button>`).join('');
  const code=(p&&p.code!=null)?p.code:(c.starter||'');
  let ws='';
  if(c.lab==='py'||c.lab==='turtle'){
-  const ed=`<div class="pane"><div class="ph">✏️ المحرر <span class="sp"></span><button class="btn sm" id="runB">▶ تشغيل</button>${free?'':'<button class="btn coral sm" id="checkB">✅ تحقّق من الحل</button>'}</div><div class="chips">${chips}</div><div class="edwrap"><div class="gut" id="gut">1</div><textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" dir="ltr"></textarea></div><div class="inbox" id="inbox" hidden><label for="inp">⌨️ مدخلات البرنامج لأمر <code>input()</code> — اكتب كل قيمة في سطر</label><textarea id="inp" rows="2" dir="ltr" placeholder="مثال:&#10;سارة&#10;13" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div></div>`;
-  const cons=`<div class="pane"><div class="ph">🖥️ المخرجات <span class="sp"></span><button class="btn ghost sm" id="clrB">مسح</button></div><div class="console" id="con"><span class="info">اضغط «تشغيل» لترى النتيجة…</span></div><div class="errfriendly" id="errf"></div></div>`;
+  const ed=`<div class="pane"><div class="ph"><span class="pn">1</span>✏️ المحرر <span class="sp"></span><button class="btn sm" id="runB">▶ تشغيل</button>${free?'':'<button class="btn coral sm" id="checkB">✅ تحقّق من الحل</button>'}</div><div class="chips">${chips}</div><div class="edwrap"><div class="gut" id="gut">1</div><textarea class="ed" id="ed" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" dir="ltr"></textarea></div><div class="inbox" id="inbox" hidden><label for="inp">⌨️ مدخلات البرنامج لأمر <code>input()</code> — اكتب كل قيمة في سطر</label><textarea id="inp" rows="2" dir="ltr" placeholder="مثال:&#10;سارة&#10;13" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div></div>`;
+  const cons=`<div class="pane"><div class="ph"><span class="pn">2</span>🖥️ المخرجات <span class="sp"></span><button class="btn ghost sm" id="clrB">مسح</button></div><div class="console" id="con"><span class="info">اضغط «تشغيل» لترى النتيجة…</span></div><div class="errfriendly" id="errf"></div></div>`;
   if(c.lab==='py')ws=`<div class="ws two">${ed}${cons}</div>`;
   else ws=`<div class="ws two">${ed}<div class="right"><div class="pane"><div class="ph">🎨 لوحة الرسم</div><canvas id="cv"></canvas></div><div class="pane" style="flex:.45"><div class="ph">🖥️ المخرجات</div><div class="console" id="con"><span class="info">اضغط «تشغيل»…</span></div><div class="errfriendly" id="errf"></div></div></div></div>`}
  else ws=`<div class="ws"><div class="pane"><div class="ph">📊 ورقة العمل <span class="sp"></span>${free?'':'<button class="btn coral sm" id="checkB">✅ تحقّق من الحل</button>'}</div><div class="fbar"><b id="fref">—</b><input id="fin" placeholder="الصيغة…" dir="ltr"></div><div class="chips">${chips}</div><div class="sheetwrap" id="shw"></div></div></div>`;

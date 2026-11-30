@@ -298,10 +298,18 @@ const EXAMS=[
  {id:'g2_final',t:'الاختبار النهائي الشامل (الجزءان)',part:'ج1+ج2',pool:P1L.concat(P2L),n:50,min:60},
 ];
 
-const LET=['أ','ب','ج','د','هـ'];
+const LET=['أ','ب','ج','د','هـ','و','ز'];
+const BADQ=/قد يصلح أكثر|سنعرض لك|اختر كل/;
 const BAD_TF=/(ما سبق|جميع|كل |لا شيء|ليس|غير )/;
-function tfOk(q){const s=q.q.trim();return !(q.sort||!/:$/.test(s)||/[؟?]/.test(s)||q.o.some(o=>BAD_TF.test(o))||q.o.some(o=>o.length>60))}
+const TFW=/^(صح|صحيحة|صواب|خطأ|خاطئة)/;
+function natTF(q){if(q.t!=='mcq'&&q.t!==undefined)return null;if(!q.o||q.o.length!==2||!q.o.every(o=>TFW.test(o.trim())))return null;
+ const st=q.q.split(' — ').pop().replace(/:\s*$/,'').trim();if(/[؟?]/.test(st)||st.length<12)return null;
+ const truth=/^(صح|صواب)/.test(q.o[q.a].trim());return {k:'tf',nat:1,q:st+'.',a:truth?0:1,why:q.why,lesson:q.lesson}}
+const isTFish=x=>x.o&&x.o.length===2&&x.o.every(o=>TFW.test(o.trim()));
+const PAT=[1,3,0,2],TPAT=[0,1,1,0];
+function tfOk(q){if(q.nat)return true;const s=q.q.trim();return !(q.sort||!/:$/.test(s)||/[؟?]/.test(s)||q.o.some(o=>BAD_TF.test(o))||q.o.some(o=>o.length>60))}
 function tfFrom(q,r,tv){
+ if(q.nat){const x={...q};if(tv!==undefined&&((x.a===0)!==tv)){/* لا نقلب العبارات الجاهزة */}return x}
  const s=q.q.trim();
  const base=s.replace(/:$/,'').trim(),wrong=q.o.filter((_,i)=>i!==q.a);
  const truth=tv===undefined?r()<.5:tv,opt=truth?q.o[q.a]:wrong[Math.floor(r()*wrong.length)];
@@ -309,7 +317,8 @@ function tfFrom(q,r,tv){
 /* بناء أسئلة اختبار: توزيع عادل على كل دروس الوحدة (تغطية شاملة) + تنويع الأنواع + توزيع متوازن لمواضع الإجابة */
 function buildExam(e,seed){
  const r=rng(hashSeed(seed)),L=e.pool.filter(id=>WS[id]);
- const av=L.map(id=>shuffle(WS[id].items.filter(i=>i.t==='mcq').map(q=>({...q,lesson:id})),r));
+ const av=L.map(id=>shuffle(WS[id].items.filter(i=>i.t==='mcq'&&!BADQ.test(i.q)).map(q=>natTF({...q,lesson:id})||({...q,lesson:id})),r).map(x=>x));
+ const lo=Object.fromEntries(L.map((id,i)=>[id,i]));
  const w=L.map(id=>/proj$|^test/.test(id)?.5:1),q=L.map(()=>0);
  const total=Math.min(e.n,av.reduce((a,b)=>a+b.length,0));
  const target=Math.min(e.tf!=null?e.tf:Math.round(total*.28),total);
@@ -320,10 +329,10 @@ function buildExam(e,seed){
  // 2) باقي الأسئلة: الأقل تمثيلاً نسبياً يأخذ التالي (تغطية شاملة)
  let left=total-tfPick.length;const mcqPick=[];
  while(left>0){let bi=-1,bs=1e9;L.forEach((_,i)=>{if(q[i]>=av[i].length)return;const s=(q[i]+.0001)/w[i]+r()*.01;if(s<bs){bs=s;bi=i}});if(bi<0)break;
-  const c=av[bi].find(x=>!used.has(x)&&!(x.sort===undefined&&false));if(!c){q[bi]=av[bi].length;continue}used.add(c);mcqPick.push(c);q[bi]++;left--}
- const tvs=shuffle(tfPick.map((_,i)=>i%2===0),r);const tf=shuffle(tfPick.map((p,i)=>tfFrom(p,r,tvs[i])),r);
- const mm=shuffle(mcqPick,r);
- const tg=shuffle(mm.map((_,i)=>i%4),r);
+  const c=av[bi].find(x=>!used.has(x)&&!x.nat&&!isTFish(x));if(!c){q[bi]=av[bi].length;continue}used.add(c);mcqPick.push(c);q[bi]++;left--}
+ const tfS=tfPick.slice().sort((a,b)=>lo[a.lesson]-lo[b.lesson]);const tf=tfS.map((p,i)=>tfFrom(p,r,TPAT[i%4]===0));
+ const mm=mcqPick.slice().sort((a,b)=>lo[a.lesson]-lo[b.lesson]);
+ const tg=mm.map((_,i)=>PAT[i%4]);
  const M=mm.map((p,i)=>{let order;if(p.sort)order=p.o.map((_,k)=>k);else{const rest=shuffle(p.o.map((_,k)=>k).filter(k=>k!==p.a),r);const t=Math.min(tg[i],p.o.length-1);order=rest.slice();order.splice(t,0,p.a)}return {k:'mcq',q:p.q,o:p.o,a:p.a,order,why:p.why,lesson:p.lesson}});
  return M.concat(tf)}
 function ansLabel(x){return x.k==='tf'?(x.a===0?'صح':'خطأ'):LET[x.order.indexOf(x.a)]}
@@ -331,7 +340,9 @@ function ansLabel(x){return x.k==='tf'?(x.a===0?'صح':'خطأ'):LET[x.order.ind
 /* ورقة عمل: مستويات (فهم/تطبيق/تفكير) بأنواع متنوعة */
 function buildWs(id,seed){
  const r=rng(hashSeed(seed)),d=WS[id];
- const all=shuffle(d.items.filter(i=>i.t==='mcq').map(q=>({...q,lesson:id})),r);
+ const raw=d.items.filter(i=>i.t==='mcq'&&!BADQ.test(i.q)).map(q=>({...q,lesson:id}));
+ const natL=shuffle(raw.map(natTF).filter(Boolean),r);
+ const all=shuffle(raw.filter(q=>!isTFish(q)),r);
  const matchable=q=>tfOk(q)&&q.o[q.a].length<=30&&q.q.length<=70;
  let seen=new Set(),mt=[];all.filter(matchable).forEach(q=>{const k=q.o[q.a];if(mt.length<4&&!seen.has(k)){seen.add(k);mt.push(q)}});
  if(mt.length<3)mt=[];
@@ -339,12 +350,12 @@ function buildWs(id,seed){
  /* تصنيف: عناصر تشترك في نفس الخيارين */
  let sort=null;{const g={};rest.filter(q=>q.sort&&q.o.length===2).forEach(q=>{const k=q.o.slice().sort().join('|');(g[k]=g[k]||[]).push(q)});
   const k=Object.keys(g).sort((a,b)=>g[b].length-g[a].length)[0];
-  if(k&&g[k].length>=3){const cats=k.split('|'),its=g[k].slice(0,6).map(q=>({q:q.q.replace(/:$/,'').trim(),c:cats.indexOf(q.o[q.a])}));
-   if(its.some(x=>x.c===0)&&its.some(x=>x.c===1)){sort={cats,items:its,prompt:'اسحب كل عنصر إلى التصنيف الصحيح.'};const us=new Set(g[k].slice(0,6));rest=rest.filter(q=>!us.has(q))}}}
- const tfq=shuffle(rest.filter(tfOk),r).slice(0,rest.length>14?4:Math.floor(rest.length/4));
- const tf=tfq.map(q=>tfFrom(q,r));
+  if(k&&g[k].length>=3){const cats=k.split('|'),pre=(g[k][0].q.split(' — ')[1]?g[k][0].q.split(' — ')[0]:''),its=g[k].slice(0,6).map(q=>({q:q.q.split(' — ').pop().replace(/:$/,'').trim(),c:cats.indexOf(q.o[q.a])}));
+   if(its.some(x=>x.c===0)&&its.some(x=>x.c===1)){sort={cats,items:its,prompt:(pre?pre+' ':'')+'اسحب كل عنصر إلى التصنيف الصحيح.'};const us=new Set(g[k].slice(0,6));rest=rest.filter(q=>!us.has(q))}}}
+ const tfq=shuffle(rest.filter(tfOk),r).slice(0,Math.max(0,(rest.length>14?4:Math.floor(rest.length/4))-Math.min(natL.length,4)));
+ const tf=natL.slice(0,4).concat(tfq.map(q=>tfFrom(q,r)));
  const base=rest.filter(q=>!tfq.includes(q)).slice(0,8);
- const tg=shuffle(base.map((_,i)=>i%4),r);
+ const tg=base.map((_,i)=>PAT[i%4]);
  const mcq=base.map((p,i)=>{let order;if(p.sort)order=p.o.map((_,k)=>k);else{const o2=shuffle(p.o.map((_,k)=>k).filter(k=>k!==p.a),r);order=o2.slice();order.splice(Math.min(tg[i],p.o.length-1),0,p.a)}return {k:'mcq',q:p.q,o:p.o,a:p.a,order,why:p.why}});
  const match=mt.length?{pairs:mt.map(q=>({q:q.q.replace(/:$/,'').trim(),t:q.o[q.a]})),answers:[]}:null;
  if(match)match.answers=shuffle(match.pairs.map((p,i)=>({t:p.t,i})),r);
@@ -423,6 +434,23 @@ const css=`
 .gm-pop{position:fixed;inset:0;pointer-events:none;z-index:998;overflow:hidden}
 .gm-pop i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:gmFall 1.6s ease-in forwards}
 @keyframes gmFall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+
+.gm-intro{text-align:center;background:linear-gradient(160deg,#0F2557,#1B3A7A 60%,#2A5D84);color:#fff;border:0;position:relative;overflow:hidden}
+.gm-intro .big{font-size:84px;line-height:1;margin:6px 0 4px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3));animation:gmFloat 3s ease-in-out infinite}
+@keyframes gmFloat{50%{transform:translateY(-8px)}}
+.gm-intro h1{font-size:25px;margin:6px 0 4px;color:#fff}.gm-intro p{color:#DCE4F6;margin:0 0 16px;font-weight:600}
+.gm-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 18px;text-align:right}
+.gm-st{background:#fff;color:#0F2557;border-radius:18px;padding:14px;border-bottom:6px solid var(--c);box-shadow:0 10px 20px -12px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center}
+.gm-st .ic{font-size:30px;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,#fff);display:grid;place-items:center;flex:none}
+.gm-st b{display:block;font-size:15px}.gm-st small{color:#44537A;font-weight:700}
+.gm-card.stg{border-top:8px solid var(--c)}
+.gm-h .bd{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--c);font-size:24px;margin-inline-end:10px;vertical-align:middle;box-shadow:0 8px 14px -8px var(--c)}
+.gm-lives{float:left;font-size:20px;letter-spacing:2px}
+.gm-timer{height:8px;border-radius:6px;background:#EEF2FB;overflow:hidden;margin:0 0 12px}.gm-timer i{display:block;height:100%;background:linear-gradient(90deg,#B7893A,#D64550);width:100%;transform-origin:right;animation:gmTm 15s linear forwards}
+@keyframes gmTm{to{transform:scaleX(0)}}
+.gm-sw{touch-action:pan-y;cursor:grab;position:relative;border-radius:18px;background:linear-gradient(#F8FAFE,#EEF2FB);border:2px solid #DCE4F6;transition:background .15s}
+.gm-sw.r{background:#E4F7EC;border-color:#1E9E5A}.gm-sw.l{background:#FDE7E9;border-color:#D64550}
+.gm-swh{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:#44537A;margin:-6px 4px 10px}
 @media(max-width:520px){.gm-buckets{grid-template-columns:1fr}.gm-tfq{font-size:18px}}
 `;
 function confetti(){const d=document.createElement('div');d.className='gm-pop';const c=['#B7893A','#1B3A7A','#1E9E5A','#D64550','#FFD166'];
@@ -455,23 +483,27 @@ window.playWs=function(c){
  if(!document.getElementById('gmcss')){const s=document.createElement('style');s.id='gmcss';s.textContent=css;document.head.appendChild(s)}
  const {B,d,id,title,S,best,back,again}=c,w=document.getElementById('app');
  let sc=0,streak=0,bestStreak=0;const wrong=[];
- const stages=[];
+ const stages=[];const COL={match:'#1B3A7A',tf:'#1E9E5A',sort:'#B7893A',mcq:'#6A3FB5',open:'#C75B1A'};let bonus=0,lives=3;
  if(B.match)stages.push({k:'match',t:'وصّل بالسحب',ic:'🧩',n:B.match.pairs.length});
  if(B.tf.length)stages.push({k:'tf',t:'صح أم خطأ؟',ic:'⚡',n:B.tf.length});
  if(B.sort)stages.push({k:'sort',t:'صنّف بالسحب',ic:'🗂️',n:B.sort.items.length});
  if(B.mcq.length)stages.push({k:'mcq',t:'تحدّي الاختيار',ic:'🎯',n:B.mcq.length});
  if(B.opens.length)stages.push({k:'open',t:'وقت التفكير',ic:'💡',n:0});
  const total=stages.reduce((a,s)=>a+s.n,0);let si=0;
- const hud=()=>`<div class="gm-hud"><span class="gm-pill">${stages[si]?stages[si].ic+' '+stages[si].t:'🏁'}</span><div class="st">${stages.map((s,i)=>`<i class="${i<si?'dn':i===si?'on':''}"></i>`).join('')}</div><span class="gm-pill">⭐ ${sc*10}</span>${streak>=2?`<span class="gm-pill fire">🔥 ${streak}</span>`:''}</div>`;
+ const hud=()=>`<div class="gm-hud"><span class="gm-pill">${stages[si]?stages[si].ic+' '+stages[si].t:'🏁'}</span><div class="st">${stages.map((s,i)=>`<i class="${i<si?'dn':i===si?'on':''}"></i>`).join('')}</div><span class="gm-pill">⭐ ${sc*10+bonus}</span>${streak>=2?`<span class="gm-pill fire">🔥 ${streak}</span>`:''}</div>`;
  const hit=(ok,q)=>{if(ok){sc++;streak++;bestStreak=Math.max(bestStreak,streak);if(streak&&streak%4===0)confetti()}else{streak=0;wrong.push(q)}};
  function shell(inner){w.innerHTML=`<div class="gm"><div class="gm-bk"><button class="btn ghost sm" id="bk">▶ رجوع للقائمة</button></div><div id="hud">${hud()}</div><div id="stg">${inner}</div></div>`;document.getElementById('bk').onclick=back;window.scrollTo(0,0)}
  const upHud=()=>{document.getElementById('hud').innerHTML=hud()};
  const next=()=>{si++;si<stages.length?run():finish()};
+ function intro(){
+  const ic=ART[hashSeed(id)%ART.length];
+  w.innerHTML=`<div class="gm"><div class="gm-bk"><button class="btn ghost sm" id="bk">▶ رجوع للقائمة</button></div><div class="gm-card gm-intro"><div class="big no-ic">${ic}</div><h1>${esc(title)}</h1><p>ورقة عمل تفاعلية · ${stages.length} مراحل · ${total} سؤالاً · اجمع النقاط والسلاسل 🔥</p><div class="gm-map">${stages.map((s,i)=>`<div class="gm-st" style="--c:${COL[s.k]}"><span class="ic no-ic">${s.ic}</span><div><b>${i+1}. ${s.t}</b><small>${s.n?s.n+' أسئلة':'غير محسوبة'}</small></div></div>`).join('')}</div><button class="gm-btn t" id="go" style="padding:14px 40px">🚀 ابدأ المغامرة</button></div></div>`;
+  document.getElementById('bk').onclick=back;document.getElementById('go').onclick=run;window.scrollTo(0,0)}
  function run(){const s=stages[si];({match:gMatch,tf:gTf,sort:gSort,mcq:gMcq,open:gOpen})[s.k]()}
 
  function gMatch(){
   const m=B.match,miss={},done=new Set();
-  shell(`<div class="gm-card"><h2 class="gm-h">🧩 وصّل بالسحب</h2><p class="gm-s">اسحب كل إجابة إلى العبارة التي تناسبها (أو انقر الإجابة ثم العبارة).</p>
+  shell(`<div class="gm-card stg" style="--c:${COL.match}"><h2 class="gm-h"><span class="bd no-ic">🧩</span>وصّل بالسحب</h2><p class="gm-s">اسحب كل إجابة إلى العبارة التي تناسبها (أو انقر الإجابة ثم العبارة).</p>
    ${m.pairs.map((p,i)=>`<div class="gm-slot" data-i="${i}"><b>${i+1}</b><span class="q">${esc(p.q)}</span><span class="put"></span></div>`).join('')}
    <div class="gm-tray">${m.answers.map((a,j)=>`<span class="gm-chip" data-i="${a.i}">${esc(a.t)}</span>`).join('')}</div></div>`);
   const root=document.getElementById('stg');
@@ -485,18 +517,24 @@ window.playWs=function(c){
  function gTf(){
   let i=0;
   const show=()=>{const q=B.tf[i];
-   document.getElementById('stg').innerHTML=`<div class="gm-card"><h2 class="gm-h">⚡ صح أم خطأ؟ <small style="font-size:14px;color:#44537A">(${i+1} / ${B.tf.length})</small></h2><div class="gm-tfq">${esc(q.q)}</div>
-   <div class="gm-two"><button class="gm-btn t" data-v="0">✔ صح</button><button class="gm-btn f" data-v="1">✘ خطأ</button></div><div class="gm-fb" id="fb"></div><div class="gm-next" id="nx"></div></div>`;
+   document.getElementById('stg').innerHTML=`<div class="gm-card stg" style="--c:${COL.tf}"><h2 class="gm-h"><span class="bd no-ic">⚡</span>صح أم خطأ؟ <small style="font-size:14px;color:#44537A">(${i+1} / ${B.tf.length})</small></h2><div class="gm-swh"><span>◀ اسحب يساراً = خطأ</span><span>اسحب يميناً = صح ▶</span></div><div class="gm-sw" id="sw"><div class="gm-tfq">${esc(q.q)}</div></div>
+   <div class="gm-two" style="margin-top:14px"><button class="gm-btn t" data-v="0">✔ صح</button><button class="gm-btn f" data-v="1">✘ خطأ</button></div><div class="gm-fb" id="fb"></div><div class="gm-next" id="nx"></div></div>`;
    document.querySelectorAll('.gm-btn').forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===q.a;hit(ok,q.q);upHud();
     document.querySelectorAll('.gm-btn').forEach(x=>x.disabled=true);b.disabled=false;
     const fb=document.getElementById('fb');fb.className='gm-fb '+(ok?'y':'n');fb.innerHTML=(ok?'🎉 أحسنت!':'❌ الإجابة الصحيحة: <b>'+(q.a===0?'صح':'خطأ')+'</b>')+(q.why?'<small>'+esc(q.why)+'</small>':'');
     if(!ok)document.querySelector('.gm-card').classList.add('shake');
     const nx=document.getElementById('nx');nx.innerHTML=`<button class="gm-btn n" style="padding:12px 30px;font-size:16px">${i+1<B.tf.length?'التالي ◀':'متابعة ◀'}</button>`;
-    const go=()=>{i++;i<B.tf.length?show():next()};nx.firstChild.onclick=go;if(ok)setTimeout(()=>{if(document.body.contains(nx)&&nx.firstChild&&nx.firstChild.onclick===go&&!go.d){go.d=1;go()}},1100)})};
+    const go=()=>{i++;i<B.tf.length?show():next()};nx.firstChild.onclick=go;if(ok)setTimeout(()=>{if(document.body.contains(nx)&&nx.firstChild&&nx.firstChild.onclick===go&&!go.d){go.d=1;go()}},1100)});
+   const sw=document.getElementById('sw');let x0=null,dx=0;
+   sw.onpointerdown=e=>{x0=e.clientX;dx=0;sw.setPointerCapture(e.pointerId)};
+   sw.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;sw.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;sw.classList.toggle('r',dx>40);sw.classList.toggle('l',dx<-40)};
+   const end=()=>{if(x0===null)return;const d=dx;x0=null;sw.style.transform='';sw.classList.remove('r','l');
+    if(Math.abs(d)>80){const b=document.querySelector('.gm-btn[data-v="'+(d>0?0:1)+'"]');if(b&&!b.disabled)b.click()}};
+   sw.onpointerup=end;sw.onpointercancel=end};
   show()}
  function gSort(){
   const S2=B.sort,done=new Set(),miss={};
-  shell(`<div class="gm-card"><h2 class="gm-h">🗂️ صنّف بالسحب</h2><p class="gm-s">${esc(S2.prompt)}</p>
+  shell(`<div class="gm-card stg" style="--c:${COL.sort}"><h2 class="gm-h"><span class="bd no-ic">🗂️</span>صنّف بالسحب</h2><p class="gm-s">${esc(S2.prompt)}</p>
    <div class="gm-buckets">${S2.cats.map((t,k)=>`<div class="gm-bkt gm-slot2" data-c="${k}"><h4>${esc(t)}</h4></div>`).join('')}</div>
    <div class="gm-tray">${S2.items.map((it,j)=>`<span class="gm-chip" data-j="${j}">${esc(it.q)}</span>`).join('')}</div></div>`);
   dnd(document.getElementById('stg'),'.gm-chip','.gm-bkt',(chip,b)=>{
@@ -506,15 +544,15 @@ window.playWs=function(c){
  function gMcq(){
   let i=0;
   const show=()=>{const q=B.mcq[i];
-   document.getElementById('stg').innerHTML=`<div class="gm-card"><h2 class="gm-h">🎯 تحدّي الاختيار <small style="font-size:14px;color:#44537A">(${i+1} / ${B.mcq.length})</small></h2><div class="gm-tfq" style="font-size:19px;min-height:70px">${esc(q.q)}</div>
+   document.getElementById('stg').innerHTML=`<div class="gm-card stg" style="--c:${COL.mcq}"><h2 class="gm-h"><span class="bd no-ic">🎯</span>تحدّي الاختيار <span class="gm-lives">${'❤️'.repeat(lives)}${'🖤'.repeat(3-lives)}</span><small style="font-size:14px;color:#44537A">(${i+1} / ${B.mcq.length})</small></h2><div class="gm-timer"><i></i></div><div class="gm-tfq" style="font-size:19px;min-height:70px">${esc(q.q)}</div>
    ${q.order.map(oi=>`<button class="gm-opt" data-o="${oi}">${esc(q.o[oi])}</button>`).join('')}<div class="gm-fb" id="fb"></div><div class="gm-next" id="nx"></div></div>`;
-   document.querySelectorAll('.gm-opt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.o===q.a;hit(ok,q.q);upHud();
+   const t0=Date.now();document.querySelectorAll('.gm-opt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.o===q.a;hit(ok,q.q);if(ok&&Date.now()-t0<8000)bonus+=5;if(!ok&&lives>0)lives--;const lv=document.querySelector('.gm-lives');if(lv)lv.textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);const tm=document.querySelector('.gm-timer i');if(tm)tm.style.animationPlayState='paused';upHud();
     document.querySelectorAll('.gm-opt').forEach(x=>{x.disabled=true;if(+x.dataset.o===q.a)x.classList.add('ok')});if(!ok){b.classList.add('no');document.querySelector('.gm-card').classList.add('shake')}
     const fb=document.getElementById('fb');fb.className='gm-fb '+(ok?'y':'n');fb.innerHTML=(ok?'🎉 إجابة صحيحة!':'❌ الإجابة الصحيحة: <b>'+esc(q.o[q.a])+'</b>')+(q.why?'<small>'+esc(q.why)+'</small>':'');
     const nx=document.getElementById('nx');nx.innerHTML=`<button class="gm-btn n" style="padding:12px 30px;font-size:16px">${i+1<B.mcq.length?'التالي ◀':'متابعة ◀'}</button>`;nx.firstChild.onclick=()=>{i++;i<B.mcq.length?show():next()}})};
   show()}
  function gOpen(){
-  shell(`<div class="gm-card"><h2 class="gm-h">💡 وقت التفكير</h2><p class="gm-s">فكّر وأجب بأسلوبك ثم اكشف الإجابة النموذجية (غير محسوبة في الدرجة).</p>
+  shell(`<div class="gm-card stg" style="--c:${COL.open}"><h2 class="gm-h"><span class="bd no-ic">💡</span>وقت التفكير</h2><p class="gm-s">فكّر وأجب بأسلوبك ثم اكشف الإجابة النموذجية (غير محسوبة في الدرجة).</p>
    ${B.opens.map((q,i)=>`<div style="margin-bottom:16px"><div style="font-weight:800;margin-bottom:8px">${esc(q.q)}</div><textarea class="lines" rows="3" style="width:100%" placeholder="اكتب إجابتك هنا…"></textarea><button class="gm-btn n" data-r="${i}" style="padding:8px 18px;font-size:14px;margin-top:6px">اكشف الإجابة النموذجية</button><div class="gm-fb y" id="m${i}" style="display:none"><b>الإجابة النموذجية:</b> ${esc(q.model)}</div></div>`).join('')}
    <div class="gm-next"><button class="gm-btn t" id="fin">🏁 إنهاء وتسليم الورقة</button></div></div>`);
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{document.getElementById('m'+b.dataset.r).style.display='block';b.style.display='none'});
@@ -523,14 +561,14 @@ window.playWs=function(c){
   const p=total?Math.round(100*sc/total):0;if(p>=70)confetti();
   const prev=best[id];let saved=null;
   if(S.id!=='guest'&&DB.on()){if(!prev||sc/total>prev.score/prev.max){best[id]={score:sc,max:total};saved=await saveResult(S,'worksheet',id,'ورقة عمل: '+d.title,sc,total,{wrong:wrong.slice(0,12),streak:bestStreak,game:1,at:new Date().toISOString()})}else saved=true}
-  w.innerHTML=`<div class="gm"><div class="gm-card" style="text-align:center"><div style="font-size:64px">${p>=90?'🏆':p>=70?'🎉':p>=50?'👍':'💪'}</div><h2 class="gm-h">${sc} من ${total}</h2><div style="font-size:38px;font-weight:800;color:${p>=50?'#1E9E5A':'#D64550'}">${p}%</div>
+  w.innerHTML=`<div class="gm"><div class="gm-card" style="text-align:center"><div class="no-ic" style="font-size:64px">${p>=90?'🏆':p>=70?'🎉':p>=50?'👍':'💪'}</div><h2 class="gm-h">${sc} من ${total}</h2><div style="font-size:38px;font-weight:800;color:${p>=50?'#1E9E5A':'#D64550'}">${p}%</div>
    <p class="gm-s">⭐ ${sc*10} نقطة · 🔥 أفضل سلسلة ${bestStreak}</p><p style="font-weight:700">${p>=90?'ممتاز!':p>=70?'أحسنت!':p>=50?'جيد، راجع الأخطاء':'راجع الدرس وأعد المحاولة'}</p>
    ${S.id==='guest'||!DB.on()?'<div class="msg">وضع الضيف: لم تُسجَّل الدرجة.</div>':saved===false?'<div class="msg">تعذّر الحفظ الآن، سنعيد المحاولة تلقائياً.</div>':'<div class="msg">✔ حُفظت درجتك في السجل</div>'}
    ${wrong.length?`<div style="text-align:right;margin:12px 0"><b>للمراجعة:</b><ul>${wrong.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn amber" id="rt">🔁 محاولة جديدة</button><button class="btn ghost" id="hm">القائمة</button></div></div></div>`;
   document.getElementById('rt').onclick=again;document.getElementById('hm').onclick=back;window.scrollTo(0,0)}
  if(!stages.length){w.innerHTML='<div class="msg">لا توجد أسئلة.</div>';return}
- run();
+ intro();
 };
 })();
 </script><script>const S=requireStudent();

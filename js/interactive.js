@@ -24,6 +24,8 @@ async function renderInteractiveSection() {
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px;"><b>معاينة المنصة (للمعلم):</b>
         <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('hub','?preview=1','1')">الأول المتوسط</button>
         <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('hub','?preview=1','2')">الثاني المتوسط</button>
+        <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('worksheets','?preview=1','1')">أوراق العمل التفاعلية 1</button>
+        <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('worksheets','?preview=1','2')">أوراق العمل التفاعلية 2</button>
         <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('lab','?preview=1','1')">المعمل 1</button>
         <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('lab','?preview=1','2')">المعمل 2</button></div>
     </div>
