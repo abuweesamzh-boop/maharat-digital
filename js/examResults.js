@@ -10,12 +10,15 @@ function examResGo(classId, examId) {
 async function renderExamResultsSection() {
   document.getElementById("pageTitle").textContent = "الاختبارات الإلكترونية";
   const area = document.getElementById("contentArea");
-  const { data: classes } = await supabaseClient.from("classes").select("id, title").order("created_at", { ascending: true });
+  const { data: classes } = await supabaseClient.from("classes").select("*").order("created_at", { ascending: true });
   const list = classes || [];
   if (!exClassId || !list.find((c) => String(c.id) === String(exClassId))) exClassId = list[0] ? list[0].id : null;
-  if (!exExamId || (exExamId !== "all" && !LEARN_EXAMS.find((e) => e.id === exExamId))) exExamId = LEARN_EXAMS[0].id;
+  const exG = learnGradeOf(list.find((c) => String(c.id) === String(exClassId)));
+  window.__exG = exG;
+  const EXL = LEARN_EXAMS.filter((e) => learnG2(e.id) === (exG === "2"));
+  if (!exExamId || (exExamId !== "all" && !EXL.find((e) => e.id === exExamId))) exExamId = EXL[0].id;
   if (!list.length) { area.innerHTML = `<div class="section-card"><div class="empty-state">أضف فصلاً وطلاباً من «سجل المتابعة» أولاً</div></div>`; return; }
-  const examOpts = LEARN_EXAMS.map((e) => `<option value="${e.id}" ${e.id === exExamId ? "selected" : ""}>${escapeHtml(e.t)}</option>`).join("");
+  const examOpts = EXL.map((e) => `<option value="${e.id}" ${e.id === exExamId ? "selected" : ""}>${escapeHtml(e.t)}</option>`).join("");
   area.innerHTML = `
     <div class="section-card" style="margin-bottom:18px; border-inline-start:4px solid var(--gold);">
       <div class="section-head"><h3>${icon("edit")} الاختبارات الإلكترونية — ${escapeHtml(LEARN_TEACHER)}</h3></div>
@@ -28,7 +31,7 @@ async function renderExamResultsSection() {
     <div id="exSend"></div>
     <div class="section-card"><div class="section-head"><h3>${icon("chart")} النتائج</h3><div id="exActs" style="display:flex; gap:8px; flex-wrap:wrap;"></div></div><div id="exBody"><div class="empty-state">جاري التحميل...</div></div></div>`;
   hydrateIcons(area);
-  document.getElementById("exClass").addEventListener("change", (e) => { exClassId = e.target.value; exLoad(); });
+  document.getElementById("exClass").addEventListener("change", (e) => { exClassId = e.target.value; renderExamResultsSection(); });
   document.getElementById("exExam").addEventListener("change", (e) => { exExamId = e.target.value; exLoad(); });
   exLoad();
 }
@@ -54,10 +57,9 @@ function exRenderSend() {
   const { access, cid } = exCache;
   if (exExamId === "all") {
     holder.innerHTML = `<div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("link")} إرسال الاختبارات</h3></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><button class="btn-add" id="exCopyAll">${icon("link", 14)} نسخ رابط اختبارات الأول المتوسط</button><button class="btn-add" id="exCopyAll2">${icon("link", 14)} نسخ رابط اختبارات الثاني المتوسط</button></div></div>`;
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><button class="btn-add" id="exCopyAll">${icon("link", 14)} نسخ رابط الاختبارات للطلاب</button></div></div>`;
     hydrateIcons(holder);
-    document.getElementById("exCopyAll").onclick = () => learnCopy(learnStudentLink(cid, "exam"), "تم نسخ رابط اختبارات الصف الأول");
-    const b2 = document.getElementById("exCopyAll2"); if (b2) b2.onclick = () => learnCopy(learnStudentLink(cid, "exam", null, "2"), "تم نسخ رابط اختبارات الصف الثاني");
+    document.getElementById("exCopyAll").onclick = () => learnCopy(learnStudentLink(cid, "exam"), "تم نسخ رابط الاختبارات");
     return;
   }
   const e = learnExam(exExamId), open = !!access[exExamId];
@@ -76,8 +78,8 @@ function exRenderSend() {
     if (error) { alert("تعذر التغيير: " + error.message); return; }
     exLoad();
   };
-  document.getElementById("exCopy").onclick = () => learnCopy(learnStudentLink(cid, "exam", null, learnG2(exExamId) ? "2" : ""), "تم نسخ رابط الاختبار — أرسله للطلاب");
-  document.getElementById("exMsg").onclick = () => learnCopy(`السلام عليكم ورحمة الله وبركاته\nطلابي الأعزاء\n${e.t}\nالرابط: ${learnStudentLink(cid, "exam", null, learnG2(exExamId) ? "2" : "")}\nاختر اسمك ثم ابدأ الاختبار (محاولة واحدة، والوقت محدد).\nالمعلم: ${LEARN_TEACHER}`, "تم نسخ الرسالة");
+  document.getElementById("exCopy").onclick = () => learnCopy(learnStudentLink(cid, "exam"), "تم نسخ رابط الاختبار — أرسله للطلاب");
+  document.getElementById("exMsg").onclick = () => learnCopy(`السلام عليكم ورحمة الله وبركاته\nطلابي الأعزاء\n${e.t}\nالرابط: ${learnStudentLink(cid, "exam")}\nاختر اسمك ثم ابدأ الاختبار (محاولة واحدة، والوقت محدد).\nالمعلم: ${LEARN_TEACHER}`, "تم نسخ الرسالة");
   document.getElementById("exPrint").onclick = () => window.open(learnBase() + (learnG2(exExamId) ? "print2.html" : "print.html") + "?e=" + exExamId + "&f=2", "_blank");
 }
 
@@ -96,10 +98,10 @@ function exRenderBody() {
   hydrateIcons(acts);
   const cname = (document.getElementById("exClass").selectedOptions[0] || {}).text || "";
   if (exExamId === "all") {
-    const head = LEARN_EXAMS.map((e) => `<th title="${escapeHtml(e.t)}">${escapeHtml(e.t.replace(/^اختبار |^الاختبار /, "").replace(/ — .*/, "").slice(0, 22))}</th>`).join("");
-    const rows = students.map((s) => `<tr><td class="student-name-cell">${escapeHtml(s.full_name)}</td>${LEARN_EXAMS.map((e) => { const x = exRowFor(s, e.id); return `<td>${x.state === "done" ? `<b>${x.r.score}/${x.r.max}</b>` : x.state === "started" ? "بدأ" : "—"}</td>`; }).join("")}</tr>`).join("");
+    const head = exGradeExams().map((e) => `<th title="${escapeHtml(e.t)}">${escapeHtml(e.t.replace(/^اختبار |^الاختبار /, "").replace(/ — .*/, "").slice(0, 22))}</th>`).join("");
+    const rows = students.map((s) => `<tr><td class="student-name-cell">${escapeHtml(s.full_name)}</td>${exGradeExams().map((e) => { const x = exRowFor(s, e.id); return `<td>${x.state === "done" ? `<b>${x.r.score}/${x.r.max}</b>` : x.state === "started" ? "بدأ" : "—"}</td>`; }).join("")}</tr>`).join("");
     body.innerHTML = `<div class="grade-table-wrap"><table class="grade-table"><thead><tr><th>الطالب</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-    exWireActs(cname, "ملخص الاختبارات الإلكترونية", ["الطالب", ...LEARN_EXAMS.map((e) => e.t)], students.map((s) => [s.full_name, ...LEARN_EXAMS.map((e) => { const x = exRowFor(s, e.id); return x.state === "done" ? `${x.r.score}/${x.r.max}` : x.state === "started" ? "بدأ" : ""; })]));
+    exWireActs(cname, "ملخص الاختبارات الإلكترونية", ["الطالب", ...exGradeExams().map((e) => e.t)], students.map((s) => [s.full_name, ...exGradeExams().map((e) => { const x = exRowFor(s, e.id); return x.state === "done" ? `${x.r.score}/${x.r.max}` : x.state === "started" ? "بدأ" : ""; })]));
     return;
   }
   const e = learnExam(exExamId);
@@ -155,3 +157,5 @@ function exWireActs(cname, title, head, rows, note) {
     w.document.close(); setTimeout(() => w.print(), 400);
   };
 }
+
+function exGradeExams() { const g2 = (window.__exG === "2"); return LEARN_EXAMS.filter((e) => learnG2(e.id) === g2); }

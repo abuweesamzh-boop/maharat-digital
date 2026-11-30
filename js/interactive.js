@@ -6,9 +6,10 @@ function interOpen(page, q) { window.open(learnBase() + (page === "lessons" ? "l
 async function renderInteractiveSection() {
   document.getElementById("pageTitle").textContent = "الدروس التفاعلية";
   const area = document.getElementById("contentArea");
-  const { data: classes } = await supabaseClient.from("classes").select("id, title").order("created_at", { ascending: true });
+  const { data: classes } = await supabaseClient.from("classes").select("*").order("created_at", { ascending: true });
   const list = classes || [];
   if (!interClassId || !list.find((c) => String(c.id) === String(interClassId))) interClassId = list[0] ? list[0].id : null;
+  interGrade = learnGradeOf(list.find((c) => String(c.id) === String(interClassId)));
   area.innerHTML = `
     <div class="section-card" style="margin-bottom:18px;">
       <div class="section-head"><h3>${icon("rocket")} منصة الطالب التفاعلية</h3></div>
@@ -21,8 +22,7 @@ async function renderInteractiveSection() {
     </div>
     ${list.length === 0 ? `<div class="section-card"><div class="empty-state">أضف فصلاً وطلاباً من «سجل المتابعة» أولاً</div></div>` : `
     <div class="section-card" style="margin-bottom:18px;">
-      <div class="section-head"><h3>اختر الفصل والصف</h3>
-        <select id="interGrade" style="${LEARN_SELECT_STYLE} max-width:200px;"><option value="1" ${interGrade === "1" ? "selected" : ""}>الأول المتوسط</option><option value="2" ${interGrade === "2" ? "selected" : ""}>الثاني المتوسط</option></select>
+      <div class="section-head"><h3>اختر الفصل <span style="font-size:12px;background:var(--navy,#1B2F6B);color:#fff;border-radius:10px;padding:2px 10px;margin-inline-start:8px">${learnGradeName(interGrade)}</span></h3>
         <select id="interClass" style="${LEARN_SELECT_STYLE} max-width:280px;">${list.map((c) => `<option value="${c.id}" ${String(c.id) === String(interClassId) ? "selected" : ""}>${escapeHtml(c.title)}</option>`).join("")}</select></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <button class="btn-add" id="interCopy">${icon("link", 14)} نسخ رابط طلاب هذا الفصل</button>
@@ -45,9 +45,8 @@ async function renderInteractiveSection() {
     <div class="section-card"><div class="section-head"><h3>${icon("chart")} نتائج الطلاب</h3></div><div id="interResults"><div class="empty-state">جاري التحميل...</div></div></div>`}`;
   hydrateIcons(area);
   if (!list.length) return;
-  document.getElementById("interGrade").addEventListener("change", (e) => { interGrade = e.target.value; document.getElementById("interWs").innerHTML = learnWsOptions(interGrade); interLoadClass(); });
-  document.getElementById("interClass").addEventListener("change", (e) => { interClassId = e.target.value; interLoadClass(); });
-  document.getElementById("interCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, null, null, interGp()), "تم نسخ رابط الطلاب"));
+  document.getElementById("interClass").addEventListener("change", (e) => { interClassId = e.target.value; renderInteractiveSection(); });
+  document.getElementById("interCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, null), "تم نسخ رابط الطلاب"));
   const wsKey = () => document.getElementById("interWs").value;
   const clsName = () => { const o = document.getElementById("interClass"); return o ? o.options[o.selectedIndex].text : ""; };
   document.getElementById("interWsCopy").addEventListener("click", () => learnCopy(learnWsLink(interClassId, wsKey()), "تم نسخ رابط الورقة — أرسله للطلاب"));
@@ -56,15 +55,15 @@ async function renderInteractiveSection() {
     learnCopy(`السلام عليكم ورحمة الله وبركاته\nطلابي الأعزاء (${clsName()})\nحلّوا ورقة العمل التفاعلية: «${l ? l.title : ""}»\nالرابط: ${learnWsLink(interClassId, wsKey())}\nاختر اسمك ثم أجب وسلّم الورقة وستُسجَّل درجتك تلقائياً.\nالمعلم: ${LEARN_TEACHER}`, "تم نسخ الرسالة — الصقها وأرسلها");
   });
   document.getElementById("interWsPrint").addEventListener("click", () => window.open(learnBase() + (learnG2(wsKey()) ? "print2.html" : "print.html") + "?w=" + wsKey() + "&f=1&key=0", "_blank"));
-  document.getElementById("interLessonsCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, "lessons", null, interGp()), "تم نسخ رابط الدروس"));
-  document.getElementById("interLabCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, "lab", null, interGp()), "تم نسخ رابط المعمل"));
-  document.getElementById("interWsAllCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, "ws", null, interGp()), "تم نسخ رابط أوراق العمل"));
+  document.getElementById("interLessonsCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, "lessons"), "تم نسخ رابط الدروس"));
+  document.getElementById("interLabCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, "lab"), "تم نسخ رابط المعمل"));
+  document.getElementById("interWsAllCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, "ws"), "تم نسخ رابط أوراق العمل"));
   interLoadClass();
 }
 
 async function interLoadClass() {
   const cid = String(interClassId);
-  document.getElementById("interLinkTxt").textContent = learnStudentLink(cid, null, null, interGp());
+  document.getElementById("interLinkTxt").textContent = learnStudentLink(cid, null);
   interLoadResults(cid);
 }
 

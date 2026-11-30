@@ -4,6 +4,8 @@
  if(/[?&]preview=1/.test(location.search))return;
  var S;try{S=JSON.parse(localStorage.getItem('maharat_student')||'null')}catch(e){}
  if(!S||!S.id||S.id==='guest'||!S.class_id||!C.url)return;
+ var isG2=id?id.indexOf('g2')===0:/index2\.html/.test(location.pathname);
+ if(S.g&&(S.g==='2')!==isG2){location.replace(S.g==='2'?'index2.html':'index.html');return}
  fetch(C.url+'/rest/v1/mh_exam_access?select=exam_id&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id),{headers:{apikey:C.key,Authorization:'Bearer '+C.key}})
  .then(function(r){return r.json()}).then(function(rows){
   var open={};rows.forEach(function(x){if(x.exam_id.indexOf('ls:')===0)open[x.exam_id.slice(3)]=1});

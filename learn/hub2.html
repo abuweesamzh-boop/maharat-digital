@@ -218,7 +218,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}table.tb th,table.tb
 .msg{background:var(--amberbg);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
 @media(max-width:600px){.wrap{padding:12px 10px 50px}.card{padding:14px}}`;
 function topbar(S,extra){return `<div class="top"><a class="logo" href="hub2.html"><i>🎓</i><div>مهارات رقمية<small>المعلم: ${TEACHER}</small></div></a><span class="sp"></span>${extra||''}<span class="chip">👤 ${esc(S?S.name:'ضيف')}${S&&S.class_name?' · '+esc(S.class_name):''}</span><a class="chip" href="hub2.html">🏠 الرئيسية</a></div>`}
-function requireStudent(){const S=getStudent();if(!S){location.href='login.html';return null}return S}
+function requireStudent(){const S=getStudent();if(!S){location.href='login.html';return null}
+ /* الصف يتبع الفصل: صفحات الصف الثاني تنتهي بـ 2 (hub2/worksheets2/exam2/print2/lab2) */
+ if(S.id!=='guest'&&S.g&&!/[?&]preview=1/.test(location.search)){const p=location.pathname.split('/').pop()||'';const m=p.match(/^(hub|worksheets|exam|lab|print)(2?)\.html$/);if(m&&(m[2]==='2')!==(S.g==='2')&&m[1]!=='print'){location.replace(m[1]+(S.g==='2'?'2':'')+'.html'+location.hash);return null}}
+ return S}
 
 (function(){function f(){if(document.querySelector('header')||document.getElementById('foot')||!document.body)return;const e=document.createElement('footer');e.id='foot';e.className='foot';e.innerHTML='<b>منصة المهارات الرقمية</b> · إعداد وإشراف المعلم: <b>'+TEACHER+'</b>';document.body.appendChild(e)}
  new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',f)})();
@@ -230,8 +233,8 @@ async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)re
 </script><script>const S=requireStudent();
 const G2=/hub2/.test(location.pathname),GN=G2?'الثاني':'الأول';
 if(S){
-document.body.innerHTML=topbar(S,'<a class="chip" href="grades.html">🔁 تغيير الصف</a>')+`<div class="wrap"><div class="card hero"><h1>مرحباً ${esc(S.name)} 👋</h1><div class="badge" style="background:#fff;margin-top:6px">الصف ${GN} المتوسط</div><p style="margin:4px 0 0;opacity:.95">اختر ما تريد: تعلّم، تدرّب، ثم اختبر نفسك.</p></div>
-<div class="grid" style="margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><a class="tile" href="${CFG.lessonsUrl||'lessons/index2.html'}"><div class="ic">📚</div><h3>الدروس التفاعلية</h3><p>31 درساً من الكتاب بشرح وأنشطة</p></a>
+document.body.innerHTML=topbar(S)+`<div class="wrap"><div class="card hero"><h1>مرحباً ${esc(S.name)} 👋</h1><div class="badge" style="background:#fff;margin-top:6px">الصف ${GN} المتوسط</div><p style="margin:4px 0 0;opacity:.95">اختر ما تريد: تعلّم، تدرّب، ثم اختبر نفسك.</p></div>
+<div class="grid" style="margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))"><a class="tile" href="${G2?'lessons/index2.html':(CFG.lessonsUrl||'lessons/index2.html')}"><div class="ic">📚</div><h3>الدروس التفاعلية</h3><p>31 درساً من الكتاب بشرح وأنشطة</p></a>
 <a class="tile" href="lab2.html"><div class="ic">🧪</div><h3>المعمل الافتراضي</h3><p>بايثون والسلحفاة والجداول مع تحديات ونقاط</p></a>
 <a class="tile" href="worksheets2.html"><div class="ic">📝</div><h3>أوراق العمل</h3><p>ورقة تفاعلية لكل درس بتصحيح فوري</p></a>
 <a class="tile" href="exam2.html"><div class="ic">🎯</div><h3>الاختبارات</h3><p>اختبارات تحريرية إلكترونية تُسجَّل درجتها في السجل</p></a></div>

@@ -6,7 +6,7 @@ function learnCopy(text, msg) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => prompt("انسخ الرابط:", text));
   else prompt("انسخ الرابط:", text);
 }
-function learnStudentLink(classId, go, extra, grade) { const g2 = grade === "2" || grade === 2 || (!grade && learnG2(extra)); return learnBase() + "login.html?c=" + encodeURIComponent(classId) + (go ? "&go=" + go : "") + (extra ? "&ws=" + encodeURIComponent(extra) : "") + (g2 ? "&g=2" : ""); }
+function learnStudentLink(classId, go, extra) { return learnBase() + "login.html?c=" + encodeURIComponent(classId) + (go ? "&go=" + go : "") + (extra ? "&ws=" + encodeURIComponent(extra) : ""); }
 function learnWsLink(classId, lessonKey) { return learnStudentLink(classId, "ws", lessonKey); }
 
 /* حقل اختيار الدرس/الاختبار داخل نافذة إنشاء/تعديل الحصة */

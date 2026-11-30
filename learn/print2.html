@@ -218,7 +218,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}table.tb th,table.tb
 .msg{background:var(--amberbg);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
 @media(max-width:600px){.wrap{padding:12px 10px 50px}.card{padding:14px}}`;
 function topbar(S,extra){return `<div class="top"><a class="logo" href="hub2.html"><i>🎓</i><div>مهارات رقمية<small>المعلم: ${TEACHER}</small></div></a><span class="sp"></span>${extra||''}<span class="chip">👤 ${esc(S?S.name:'ضيف')}${S&&S.class_name?' · '+esc(S.class_name):''}</span><a class="chip" href="hub2.html">🏠 الرئيسية</a></div>`}
-function requireStudent(){const S=getStudent();if(!S){location.href='login.html';return null}return S}
+function requireStudent(){const S=getStudent();if(!S){location.href='login.html';return null}
+ /* الصف يتبع الفصل: صفحات الصف الثاني تنتهي بـ 2 (hub2/worksheets2/exam2/print2/lab2) */
+ if(S.id!=='guest'&&S.g&&!/[?&]preview=1/.test(location.search)){const p=location.pathname.split('/').pop()||'';const m=p.match(/^(hub|worksheets|exam|lab|print)(2?)\.html$/);if(m&&(m[2]==='2')!==(S.g==='2')&&m[1]!=='print'){location.replace(m[1]+(S.g==='2'?'2':'')+'.html'+location.hash);return null}}
+ return S}
 
 (function(){function f(){if(document.querySelector('header')||document.getElementById('foot')||!document.body)return;const e=document.createElement('footer');e.id='foot';e.className='foot';e.innerHTML='<b>منصة المهارات الرقمية</b> · إعداد وإشراف المعلم: <b>'+TEACHER+'</b>';document.body.appendChild(e)}
  new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',f)})();

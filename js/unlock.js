@@ -3,10 +3,11 @@ let ulClass = null, ulGrade = "1";
 async function renderUnlockSection() {
   document.getElementById("pageTitle").textContent = "فتح الدروس والأوراق";
   const area = document.getElementById("contentArea");
-  const { data: classes } = await supabaseClient.from("classes").select("id, title").order("created_at", { ascending: true });
+  const { data: classes } = await supabaseClient.from("classes").select("*").order("created_at", { ascending: true });
   const list = classes || [];
   if (!list.length) { area.innerHTML = `<div class="section-card"><div class="empty-state">أضف فصلاً أولاً</div></div>`; return; }
   if (!ulClass || !list.find((c) => String(c.id) === String(ulClass))) ulClass = list[0].id;
+  ulGrade = learnGradeOf(list.find((c) => String(c.id) === String(ulClass)));
   const cid = String(ulClass);
   const { data: acc, error } = await supabaseClient.from("mh_exam_access").select("exam_id, open").eq("class_id", cid);
   if (error) { area.innerHTML = `<div class="section-card"><div class="empty-state">شغّل learn_integration.sql أولاً</div></div>`; return; }
@@ -23,11 +24,10 @@ async function renderUnlockSection() {
   area.innerHTML = `<div class="section-card" style="margin-bottom:18px;border-inline-start:4px solid var(--gold)">
     <div class="section-head"><h3>🔓 فتح الدروس وأوراق العمل — ${escapeHtml(LEARN_TEACHER)}</h3></div>
     <p style="color:var(--text-muted);font-size:12.5px;line-height:1.9;margin-bottom:12px">الطالب يرى المفتوح فقط، والمقفل يظهر له 🔒 ولا يفتح. زر <b>«⭐ درس اليوم»</b> يفتح هذا الدرس وورقته وكل ما قبله في نفس الجزء، ويقفل ما بعده.</p>
-    <div class="field"><label>الصف</label><select id="ulG" style="${LEARN_SELECT_STYLE}"><option value="1" ${ulGrade === "1" ? "selected" : ""}>الأول المتوسط</option><option value="2" ${ulGrade === "2" ? "selected" : ""}>الثاني المتوسط</option></select></div><div class="field"><label>الفصل</label><select id="ulC" style="${LEARN_SELECT_STYLE}">${list.map((c) => `<option value="${c.id}" ${String(c.id) === cid ? "selected" : ""}>${escapeHtml(c.title)}</option>`).join("")}</select></div>
+    <div class="field"><label>الصف الدراسي للفصل</label><div style="padding:9px 12px;border-radius:12px;background:#eef3ff;font-weight:700">${learnGradeName(ulGrade)}</div></div><div class="field"><label>الفصل</label><select id="ulC" style="${LEARN_SELECT_STYLE}">${list.map((c) => `<option value="${c.id}" ${String(c.id) === cid ? "selected" : ""}>${escapeHtml(c.title)}</option>`).join("")}</select></div>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-ghost" id="ulAll">فتح الكل</button><button class="btn btn-ghost" id="ulNone">إغلاق الكل</button></div></div>
     <div class="section-card">${rows}</div><div class="section-card" style="margin-top:14px"><b>📝 الاختبارات الإلكترونية:</b> تُفتح وتُغلق من صفحة «الاختبارات الإلكترونية» (مقفلة حتى تفتحها أنت).</div>`;
   const put = async (items) => { await supabaseClient.from("mh_exam_access").upsert(items.map(([k, o]) => ({ exam_id: k, class_id: cid, open: o })), { onConflict: "exam_id,class_id" }); renderUnlockSection(); };
-  document.getElementById("ulG").onchange = (e) => { ulGrade = e.target.value; renderUnlockSection(); };
   document.getElementById("ulC").onchange = (e) => { ulClass = e.target.value; renderUnlockSection(); };
   document.getElementById("ulAll").onclick = () => put([...LL.flatMap((l) => [["ls:" + l.id, true], ["ws:" + l.id, true]]), ...WL.map(([k]) => ["lab:" + k, true])]);
   document.getElementById("ulNone").onclick = () => put([...LL.flatMap((l) => [["ls:" + l.id, false], ["ws:" + l.id, false]]), ...WL.map(([k]) => ["lab:" + k, false])]);

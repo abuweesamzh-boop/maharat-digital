@@ -167,12 +167,12 @@ async function loadClasses() {
   holder.innerHTML = classes.map((c, i) => `
     <div class="folder-card" style="--folder-color:${CLASS_COLORS[i % CLASS_COLORS.length]}" onclick="openClass('${c.id}', '${escapeAttr(c.title)}')">
       <div class="folder-actions-row">
-        <button class="folder-mini-btn" onclick="event.stopPropagation(); openEditClassModal('${c.id}', '${escapeAttr(c.title)}')" title="تعديل">${icon("edit", 14)}</button>
+        <button class="folder-mini-btn" onclick="event.stopPropagation(); openEditClassModal('${c.id}', '${escapeAttr(c.title)}', '${c.grade === "2" ? "2" : "1"}')" title="تعديل">${icon("edit", 14)}</button>
         <button class="folder-mini-btn danger" onclick="event.stopPropagation(); deleteClass('${c.id}')" title="حذف">${icon("trash", 14)}</button>
       </div>
       <div class="folder-icon-badge">${icon("users", 22)}</div>
       <div class="folder-title">${escapeHtml(c.title)}</div>
-      <div class="folder-meta">${counts[i].count ?? 0} طالب</div>
+      <div class="folder-meta">${c.grade === "2" ? "الثاني المتوسط" : "الأول المتوسط"} · ${counts[i].count ?? 0} طالب</div>
     </div>`).join("");
 }
 
@@ -181,14 +181,16 @@ function escapeAttr(str) { return (str || "").replace(/'/g, "&#39;"); }
 
 function openAddClassModal() {
   document.getElementById("modalTitle").textContent = "إضافة فصل جديد";
-  document.getElementById("modalFields").innerHTML = `<div class="field"><label>اسم الفصل</label><input type="text" id="c_title" placeholder="مثال: الفصل 1" required /></div>`;
+  document.getElementById("modalFields").innerHTML = `<div class="field"><label>اسم الفصل</label><input type="text" id="c_title" placeholder="مثال: الفصل 1" required /></div><div class="field"><label>الصف الدراسي</label><select id="c_grade"><option value="1">الأول المتوسط</option><option value="2">الثاني المتوسط</option></select></div>`;
   document.getElementById("modalOverlay").classList.add("show");
   document.getElementById("modalForm").onsubmit = async (e) => {
     e.preventDefault();
     const submitBtn = document.getElementById("modalSubmit");
     submitBtn.disabled = true; submitBtn.innerHTML = '<span class="loading-spin"></span>';
     const title = document.getElementById("c_title").value.trim();
-    const { error } = await supabaseClient.from("classes").insert({ title });
+    const grade = document.getElementById("c_grade").value;
+    let { error } = await supabaseClient.from("classes").insert({ title, grade });
+    if (error && grade === "1") ({ error } = await supabaseClient.from("classes").insert({ title }));
     submitBtn.disabled = false; submitBtn.textContent = "حفظ";
     if (error) { alert("تعذر إضافة الفصل"); return; }
     document.getElementById("modalOverlay").classList.remove("show");
@@ -197,16 +199,16 @@ function openAddClassModal() {
   document.getElementById("modalCancel").onclick = () => document.getElementById("modalOverlay").classList.remove("show");
 }
 
-function openEditClassModal(classId, currentTitle) {
+function openEditClassModal(classId, currentTitle, currentGrade) {
   document.getElementById("modalTitle").textContent = "تعديل اسم الفصل";
-  document.getElementById("modalFields").innerHTML = `<div class="field"><label>اسم الفصل</label><input type="text" id="ec_title" value="${escapeAttr(currentTitle)}" required /></div>`;
+  document.getElementById("modalFields").innerHTML = `<div class="field"><label>اسم الفصل</label><input type="text" id="ec_title" value="${escapeAttr(currentTitle)}" required /></div><div class="field"><label>الصف الدراسي</label><select id="ec_grade"><option value="1" ${currentGrade !== "2" ? "selected" : ""}>الأول المتوسط</option><option value="2" ${currentGrade === "2" ? "selected" : ""}>الثاني المتوسط</option></select></div>`;
   document.getElementById("modalOverlay").classList.add("show");
   document.getElementById("modalForm").onsubmit = async (e) => {
     e.preventDefault();
     const submitBtn = document.getElementById("modalSubmit");
     submitBtn.disabled = true; submitBtn.innerHTML = '<span class="loading-spin"></span>';
     const title = document.getElementById("ec_title").value.trim();
-    const { error } = await supabaseClient.from("classes").update({ title }).eq("id", classId);
+    const { error } = await supabaseClient.from("classes").update({ title, grade: document.getElementById("ec_grade").value }).eq("id", classId);
     submitBtn.disabled = false; submitBtn.textContent = "حفظ";
     if (error) { alert("تعذر التعديل"); return; }
     document.getElementById("modalOverlay").classList.remove("show");
