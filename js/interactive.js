@@ -1,7 +1,7 @@
 /* قسم «الدروس التفاعلية» في لوحة المعلم: روابط الفصول + التحكم بالاختبارات + نتائج الطلاب */
 let interClassId = null, interGrade = "1";
 const interGp = () => (interGrade === "2" ? "2" : "");
-function interOpen(page, q) { window.open(learnBase() + (page === "lessons" ? "lessons/index" : page) + interGp() + ".html" + (q || ""), "_blank"); }
+function interOpen(page, q, g) { const gp = g === undefined ? interGp() : (g === "2" ? "2" : ""); window.open(learnBase() + (page === "lessons" ? "lessons/index" : page) + gp + ".html" + (q || ""), "_blank"); }
 
 async function renderInteractiveSection() {
   document.getElementById("pageTitle").textContent = "الدروس التفاعلية";
@@ -14,11 +14,14 @@ async function renderInteractiveSection() {
     <div class="section-card" style="margin-bottom:18px;">
       <div class="section-head"><h3>${icon("rocket")} منصة الطالب التفاعلية</h3></div>
       <p style="color:var(--text-muted); font-size:13px; line-height:1.9; margin-bottom:12px;">يدخل الطالب من <b>رابط فصله</b> فيختار اسمه، ثم يصل إلى الدروس التفاعلية والمعمل الافتراضي وأوراق العمل والاختبارات. تظهر نتائجه هنا وتُسحب إلى سجل المتابعة من داخل <b>الحصة</b> المرتبطة بالدرس (المهام الأدائية / التطبيق العملي / الاختبارات).</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn-add" onclick="interOpen('lessons')">${icon("folder", 14)} معاينة الدروس التفاعلية</button>
-        <button class="btn-add" onclick="interOpen('lab','?preview=1')">${icon("rocket", 14)} معاينة المعمل الافتراضي</button>
-        <button class="btn-add" onclick="interOpen('worksheets','?preview=1')">${icon("note", 14)} معاينة أوراق العمل</button>
-      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px;"><b style="min-width:120px">1️⃣ الأول المتوسط</b>
+        <button class="btn-add" onclick="interOpen('lessons','','1')">${icon("folder", 14)} الدروس</button>
+        <button class="btn-add" onclick="interOpen('lab','?preview=1','1')">${icon("rocket", 14)} المعمل</button>
+        <button class="btn-add" onclick="interOpen('worksheets','?preview=1','1')">${icon("note", 14)} أوراق العمل</button></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;"><b style="min-width:120px">2️⃣ الثاني المتوسط</b>
+        <button class="btn-add" onclick="interOpen('lessons','','2')">${icon("folder", 14)} الدروس</button>
+        <button class="btn-add" onclick="interOpen('lab','?preview=1','2')">${icon("rocket", 14)} المعمل</button>
+        <button class="btn-add" onclick="interOpen('worksheets','?preview=1','2')">${icon("note", 14)} أوراق العمل</button></div>
     </div>
     ${list.length === 0 ? `<div class="section-card"><div class="empty-state">أضف فصلاً وطلاباً من «سجل المتابعة» أولاً</div></div>` : `
     <div class="section-card" style="margin-bottom:18px;">
