@@ -88,7 +88,7 @@ async function loadHomeClassesAndActivity() {
   if (!clsEl || !actEl) return;
   const { data: classes } = await supabaseClient.from("classes").select("*").order("created_at", { ascending: true });
   const list = classes || [];
-  const palette = (typeof CLASS_COLORS !== "undefined") ? CLASS_COLORS : ["#0F6B5C"];
+  const palette = (typeof CLASS_COLORS !== "undefined") ? CLASS_COLORS : ["#1B3A7A"];
   clsEl.innerHTML = list.length === 0
     ? `<div class="empty-state" style="padding:20px;">ما فيه فصول بعد</div>`
     : `<div class="home-class-list">` + list.map((c, i) => `

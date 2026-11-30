@@ -2,7 +2,7 @@
 // الحصة التفاعلية: بنك دروس + مشغّل جلسة + فرق + عجلة
 // ============================================
 
-const TEAM_COLORS = ["#FF7A8A", "#F5A623", "#2DD8C8", "#A7EADD", "#5FD068", "#7DE1CD"];
+const TEAM_COLORS = ["#FF7A8A", "#F5A623", "#3865CD", "#A8BBE9", "#5FD068", "#7F9CDF"];
 const TEAM_NAMES = ["الفريق الوردي", "الفريق الذهبي", "الفريق الفيروزي", "الفريق البنفسجي", "الفريق الأخضر", "الفريق الأزرق"];
 
 let currentLesson = null;
@@ -429,7 +429,7 @@ function showPickedStudent(student, slide) {
   const scoringRow = document.getElementById("scoringRow");
   scoringRow.style.display = "flex";
   scoringRow.innerHTML = `
-    <button class="btn-add" id="correctBtn" style="width:auto; padding:10px 20px; background:var(--success); color:#06231F;"><i data-ic=check></i> إجابة صحيحة (+10)</button>
+    <button class="btn-add" id="correctBtn" style="width:auto; padding:10px 20px; background:var(--success); color:#081021;"><i data-ic=check></i> إجابة صحيحة (+10)</button>
     <button class="btn-secondary" id="wrongBtn" style="width:auto; padding:10px 20px; border-color:var(--danger); color:var(--danger);"><i data-ic=x></i> إجابة خاطئة</button>
   `;
 

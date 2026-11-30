@@ -1,4 +1,4 @@
-const EXT_COLORS = ["#0E352D", "#B8862E", "#3C6E5A", "#4B8A7D", "#208A75", "#8A4B3C"];
+const EXT_COLORS = ["#0E1A35", "#B8862E", "#3C4B6E", "#4B5E8A", "#224188", "#8A4B3C"];
 
 async function renderExternalLinksSection() {
   document.getElementById("pageTitle").textContent = "مهارات رقمية - الصفوف";

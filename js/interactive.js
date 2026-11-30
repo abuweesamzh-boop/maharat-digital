@@ -25,7 +25,7 @@ async function renderInteractiveSection() {
     </div>
     ${list.length === 0 ? `<div class="section-card"><div class="empty-state">أضف فصلاً وطلاباً من «سجل المتابعة» أولاً</div></div>` : `
     <div class="section-card" style="margin-bottom:18px;">
-      <div class="section-head"><h3>اختر الفصل <span style="font-size:14px;background:var(--navy,#0A4F44);color:#fff;border-radius:10px;padding:2px 10px;margin-inline-start:8px">${learnGradeName(interGrade)}</span></h3>
+      <div class="section-head"><h3>اختر الفصل <span style="font-size:14px;background:var(--navy,#0F2557);color:#fff;border-radius:10px;padding:2px 10px;margin-inline-start:8px">${learnGradeName(interGrade)}</span></h3>
         <select id="interClass" style="${LEARN_SELECT_STYLE} max-width:280px;">${list.map((c) => `<option value="${c.id}" ${String(c.id) === String(interClassId) ? "selected" : ""}>${escapeHtml(c.title)}</option>`).join("")}</select></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <button class="btn-add" id="interCopy">${icon("link", 14)} نسخ رابط طلاب هذا الفصل</button>

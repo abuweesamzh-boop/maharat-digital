@@ -1,4 +1,4 @@
-const CLASS_COLORS = ["#0F6B5C", "#0F766E", "#B7893A", "#B45309", "#1F8571", "#047857", "#138A74", "#0E7490"];
+const CLASS_COLORS = ["#1B3A7A", "#0F766E", "#B7893A", "#B45309", "#213E83", "#047857", "#2A52A3", "#203C7E"];
 let currentClass = null;
 
 async function renderClassesSection() {
@@ -30,7 +30,7 @@ async function renderClassesSection() {
 let dashPeriod = "p1", dashClassFilter = "all";
 const DASH_LEVELS = [
   { key: "star", label: "متميز", range: "90% فأكثر", color: "#047857", min: 90 },
-  { key: "good", label: "جيد", range: "80% – 89%", color: "#1F8571", min: 80 },
+  { key: "good", label: "جيد", range: "80% – 89%", color: "#213E83", min: 80 },
   { key: "mid", label: "يحتاج تحسين", range: "60% – 79%", color: "#B45309", min: 60 },
   { key: "low", label: "مقصّر", range: "أقل من 60%", color: "#B91C1C", min: -1 },
 ];
@@ -300,7 +300,7 @@ async function openClass(classId, title) {
 
     <div class="class-pane" data-pane="reports" style="${classActiveTab === "reports" ? "" : "display:none;"}">
       <div class="report-tiles">
-        <div class="report-tile" style="--tile-color:#0F6B5C" onclick="renderClassReport('${classId}', '${escapeAttr(title)}')">
+        <div class="report-tile" style="--tile-color:#1B3A7A" onclick="renderClassReport('${classId}', '${escapeAttr(title)}')">
           <div class="report-tile-ic">${icon("chart", 24)}</div>
           <div class="report-tile-t">تقرير الرصد</div>
           <div class="report-tile-d">جدول كامل بدرجات كل طلاب الفصل مع الطباعة والتصدير.</div>

@@ -22,7 +22,7 @@ async function renderAnnouncementsSection() {
     <button class="btn btn-primary" id="anAdd" style="margin-top:12px">نشر الإعلان</button>
   </div>
   <div class="section-card"><div class="section-head"><h3>الإعلانات المنشورة</h3></div>
-  ${(rows || []).length ? rows.map((r) => `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #DCE5E2;flex-wrap:wrap${r.active ? "" : ";opacity:.5"}">
+  ${(rows || []).length ? rows.map((r) => `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #DCE3F2;flex-wrap:wrap${r.active ? "" : ";opacity:.5"}">
     <div><b>${ANN_KINDS[r.kind] ? ANN_KINDS[r.kind][0] : "<i data-ic=megaphone></i>"} ${escapeHtml(r.title)}</b><div style="font-size:14px;color:var(--text-muted)">${escapeHtml(cn(r.class_id))}${r.due_date ? " • التسليم: " + r.due_date : ""}</div></div>
     <div style="display:flex;gap:6px"><button class="btn btn-ghost" data-t="${r.id}" data-a="${r.active}">${r.active ? "إخفاء" : "إظهار"}</button><button class="btn btn-ghost" data-d="${r.id}">حذف</button></div></div>`).join("") : `<div class="empty-state">لا توجد إعلانات</div>`}</div>`;
   document.getElementById("anAdd").onclick = async () => {

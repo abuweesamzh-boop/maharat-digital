@@ -105,7 +105,7 @@ async function renderMyTasks() {
   const holder = document.createElement("div");
   holder.className = "section-card";
   holder.style.marginTop = "20px";
-  const tile = (go, ico, t, d) => `<a data-go="${go}" href="${learnUrl(go)}" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,#0A4F44,#2A5D84);border-radius:16px;padding:16px;text-align:center;color:#fff"><div style="font-size:30px">${ico}</div><div style="font-weight:800">${t}</div><div style="font-size:14px;opacity:.85">${d}</div></a>`;
+  const tile = (go, ico, t, d) => `<a data-go="${go}" href="${learnUrl(go)}" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,#0F2557,#2A5D84);border-radius:16px;padding:16px;text-align:center;color:#fff"><div style="font-size:30px">${ico}</div><div style="font-weight:800">${t}</div><div style="font-size:14px;opacity:.85">${d}</div></a>`;
   holder.innerHTML = `<div class="section-head"><h3><i data-ic=book-open></i> مهامي اليومية</h3></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px">
       ${tile("exam", "<i data-ic=notebook-pen></i>", "الاختبار الإلكتروني", "يظهر إذا فتحه المعلم")}
@@ -129,14 +129,14 @@ async function renderMyTasks() {
         box.className = "section-card"; box.style.cssText = "margin-top:20px;border-inline-start:4px solid #EE8A2B";
         box.innerHTML = `<div class="section-head"><h3><i data-ic=megaphone></i> الإعلانات والواجبات</h3></div>` + mine.map((a) => {
           const late = a.due_date && a.due_date < today;
-          return `<div style="padding:10px 0;border-top:1px solid #DCE5E2"><div style="font-weight:800">${K[a.kind] || "<i data-ic=megaphone></i>"} ${escapeHtmlP(a.title)}</div>${a.body ? `<div style="font-size:15px;margin-top:4px;line-height:1.8">${escapeHtmlP(a.body)}</div>` : ""}${a.due_date ? `<div style="font-size:14px;margin-top:4px;color:${late ? "#c0392b" : "#27A15B"};font-weight:700">⏰ آخر موعد: ${a.due_date}${late ? " (انتهى)" : ""}</div>` : ""}${a.link && /^https?:\/\//.test(a.link) ? `<a href="${a.link.replace(/"/g, "")}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:#2A5D84;font-weight:700">فتح الرابط ◀</a>` : ""}</div>`;
+          return `<div style="padding:10px 0;border-top:1px solid #DCE3F2"><div style="font-weight:800">${K[a.kind] || "<i data-ic=megaphone></i>"} ${escapeHtmlP(a.title)}</div>${a.body ? `<div style="font-size:15px;margin-top:4px;line-height:1.8">${escapeHtmlP(a.body)}</div>` : ""}${a.due_date ? `<div style="font-size:14px;margin-top:4px;color:${late ? "#c0392b" : "#27A15B"};font-weight:700">⏰ آخر موعد: ${a.due_date}${late ? " (انتهى)" : ""}</div>` : ""}${a.link && /^https?:\/\//.test(a.link) ? `<a href="${a.link.replace(/"/g, "")}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:#2A5D84;font-weight:700">فتح الرابط ◀</a>` : ""}</div>`;
         }).join("");
         holder.parentNode.insertBefore(box, holder);
       }
     } catch (e) {}
     const { data: rows } = await supabaseClient.from("mh_results").select("kind,title,score,max,ref_id").eq("student_id", String(st.id)).in("kind", ["worksheet", "exam_written"]);
     const list = (rows || []).filter((r) => r.max > 0);
-    document.getElementById("myTaskRes").innerHTML = list.length ? `<div style="font-weight:800;margin-bottom:8px">نتائجي في الأوراق والاختبارات</div>` + list.map((r) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #DCE5E2"><span>${r.kind === "exam_written" ? "<i data-ic=notebook-pen></i>" : "<i data-ic=file-text></i>"} ${escapeHtmlP(r.title || r.ref_id)}</span><b>${Math.round(r.score * 10) / 10} / ${r.max}</b></div>`).join("") : `<div class="empty-state">لا توجد نتائج بعد — ابدأ بإحدى المهام أعلاه</div>`;
+    document.getElementById("myTaskRes").innerHTML = list.length ? `<div style="font-weight:800;margin-bottom:8px">نتائجي في الأوراق والاختبارات</div>` + list.map((r) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #DCE3F2"><span>${r.kind === "exam_written" ? "<i data-ic=notebook-pen></i>" : "<i data-ic=file-text></i>"} ${escapeHtmlP(r.title || r.ref_id)}</span><b>${Math.round(r.score * 10) / 10} / ${r.max}</b></div>`).join("") : `<div class="empty-state">لا توجد نتائج بعد — ابدأ بإحدى المهام أعلاه</div>`;
   } catch (e) {}
 }
 

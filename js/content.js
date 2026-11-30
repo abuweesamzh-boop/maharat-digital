@@ -1,5 +1,5 @@
 const BUCKET_NAME = "maharat-files";
-const FOLDER_COLORS = ["#0F6B5C", "#0F766E", "#B7893A", "#B45309", "#1F8571", "#047857", "#138A74", "#0E7490"];
+const FOLDER_COLORS = ["#1B3A7A", "#0F766E", "#B7893A", "#B45309", "#213E83", "#047857", "#2A52A3", "#203C7E"];
 let currentModule = null;
 let navStack = [];
 const MODULE_LABELS = { portfolio: { page: "ملف إنجاز المعلم", icon: "folder" }, external: { page: "مهارات رقمية - الصفوف", icon: "rocket" } };

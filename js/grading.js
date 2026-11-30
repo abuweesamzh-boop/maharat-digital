@@ -1139,9 +1139,9 @@ async function printClassQRCodes(classId, classTitle) {
   }
   const baseUrl = window.location.href.replace(/dashboard\.html.*$/, "");
   const cardsHtml = students.map((st) => {
-    const link = baseUrl + "parent.html?token=" + st.parent_token;
+    const link = baseUrl + "learn/login.html?t=" + st.parent_token;
     const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}`;
-    return `<div style="border:1px solid #ccc; border-radius:10px; padding:16px; text-align:center; page-break-inside:avoid; font-family:IBM Plex Sans Arabic, Arial, sans-serif; direction:rtl;"><img src="${qrImgUrl}" style="width:140px; height:140px; margin-bottom:10px;" /><div style="font-weight:700; font-size:14px; margin-bottom:4px;">${escapeHtml(st.full_name)}</div><div style="font-size:12px; color:#555;">${escapeHtml(st.grade || "")} — ${escapeHtml(classTitle)}</div><div style="font-size:9px; color:#999; margin-top:6px; word-break:break-all;">${st.parent_token}</div></div>`;
+    return `<div style="border:1px solid #ccc; border-radius:10px; padding:16px; text-align:center; page-break-inside:avoid; font-family:IBM Plex Sans Arabic, Arial, sans-serif; direction:rtl;"><img src="${qrImgUrl}" style="width:140px; height:140px; margin-bottom:10px;" /><div style="font-weight:700; font-size:14px; margin-bottom:4px;">${escapeHtml(st.full_name)}</div><div style="font-size:12px; color:#555;">${escapeHtml(st.grade || "")} — ${escapeHtml(classTitle)}</div><div style="margin-top:8px; font-size:12px; color:#555;">رمز الدخول</div><div style="font-size:22px; font-weight:800; letter-spacing:3px; color:#1B3A7A; direction:ltr;">${st.parent_token.slice(0, 8).toUpperCase()}</div><div style="font-size:11px; color:#777; margin-top:4px;">امسح الباركود أو اكتب الرمز في صفحة الدخول</div></div>`;
   });
   win.document.open();
   win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>باركودات ${escapeHtml(classTitle)}</title><style>@page { margin: 10mm; } body { margin: 20px; } h2 { font-family: IBM Plex Sans Arabic, Arial, sans-serif; margin-bottom: 20px; } .qr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }</style></head><body><h2>باركودات دخول أولياء الأمور — ${escapeHtml(classTitle)}</h2><div class="qr-grid">${cardsHtml.join("")}</div></body></html>`);
