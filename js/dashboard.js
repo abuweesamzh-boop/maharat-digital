@@ -13,7 +13,8 @@ async function guardAndLoad() {
   if (!sessionData.session) { window.location.href = "index.html"; return; }
   const userId = sessionData.session.user.id;
   const { data: profile, error } = await supabaseClient.from("users_profile").select("*").eq("id", userId).single();
-  if (error || !profile) { await supabaseClient.auth.signOut(); window.location.href = "index.html"; return; }
+  if (error || !profile) { try { localStorage.removeItem("maharat_teacher"); } catch (e) {} await supabaseClient.auth.signOut(); window.location.href = "index.html"; return; }
+  try { localStorage.setItem("maharat_teacher", "1"); } catch (e) {}
   currentProfile = profile;
   renderUserInfo(profile); renderNavByRole(profile.role); loadHomeStats();
   hydrateIcons(document);
@@ -52,7 +53,6 @@ async function loadHomeStats() {
       ${isTeacher ? `<div class="home-hero-actions">
         <button class="hero-btn solid" onclick="goToSection('classes')">${icon("list", 15)} سجل المتابعة</button>
         <button class="hero-btn" onclick="goToSection('portfolio')">${icon("folder", 15)} ملف الإنجاز</button>
-        <button class="hero-btn" onclick="goToSection('sharelinks')">${icon("link", 15)} رابط مشاركة</button>
       </div>` : ""}
     </div>
     <div class="stat-grid" id="statGrid">

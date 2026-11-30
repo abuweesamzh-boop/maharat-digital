@@ -216,14 +216,16 @@ select,input,button,textarea{font-family:inherit}
 .lc .acts{display:flex;gap:8px;margin-top:auto}.lc .nav-btn{flex:1;justify-content:center;padding:10px 8px;font-size:16px;background:var(--c1)}
 .lc .nav-btn:hover{background:var(--c2)}.lc .nav-btn.sec{background:#fff;color:var(--c1);border:1.5px solid var(--c1)}
 .nav-btn.dis{background:#E1E6F2!important;color:#7A86A8!important;box-shadow:none;cursor:not-allowed;border:0!important;transform:none!important}
+.tasks{padding:8px 16px}.task{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid #E1E8F5;flex-wrap:wrap}.task:last-child{border-bottom:0}
+.task .tk{width:44px;height:44px;border-radius:12px;background:#E8EEFB;display:grid;place-items:center;font-size:22px}.task .tt{flex:1;min-width:200px}.task .tt b{display:block;font-size:17px}.task .tt small{color:var(--mut);font-size:14px}
+.task.dn{opacity:.7}.task .chip{border-radius:20px;padding:3px 12px;font-size:14px;font-weight:700}
 </style></head><body><script src="config.js" onerror="void 0"></script><script>const CFG=window.MAHARAT_CONFIG||{};
 const TEACHER='فيصل بن تويم الزهراني',SCHOOL='متوسطة ابن الخطيب';
 
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getStudent(){try{const u=new URLSearchParams(location.search);
- if(u.get('preview')){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع المعاينة — لا تُسجَّل الدرجات'}}
- if(u.get('sid')){const s={id:u.get('sid'),name:u.get('sname')||'طالب',class_id:u.get('cid')||'',class_name:u.get('cname')||''};localStorage.setItem('maharat_student',JSON.stringify(s));return s}
+ if(u.get('preview')&&localStorage.getItem('maharat_teacher')==='1'){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع المعاينة — لا تُسجَّل الدرجات'}}
  const s=JSON.parse(localStorage.getItem('maharat_student')||'null');return s&&s.id?s:null}catch(e){return null}}
 const DB={
  on:()=>!!(CFG.url&&CFG.key),
@@ -275,47 +277,23 @@ function requireStudent(){const S=getStudent();if(!S){location.href='login.html'
 
 /* فتح الدروس/الأوراق: يرجع Set للمفتوح، أو null = الكل مسموح (معاينة/بدون قاعدة) */
 async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)return null;
- try{const r=await DB.get('mh_exam_access','select=exam_id,open&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
+ try{const r=await DB.get('mh_exam_access','select=*&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));window.__ACC=r;return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
 
-</script><script>document.body.innerHTML=`<div class="top"><span class="logo"><i>🎓</i><div>منصة المهارات الرقمية<small>المعلم: ${TEACHER}</small></div></span></div><div class="wrap" style="max-width:560px"><div class="card" id="box" style="text-align:center"><div style="font-size:56px">👋</div><h1>أهلاً بك!</h1><p style="color:var(--mut)">اختر شعبتك ثم اسمك للدخول</p><div id="f"></div></div></div><div class="ov" id="ov"></div>`;
+</script><script>document.body.innerHTML=`<div class="top"><span class="logo"><i>🎓</i><div>منصة المهارات الرقمية<small>المعلم: ${TEACHER}</small></div></span></div><div class="wrap" style="max-width:520px"><div class="card" id="box" style="text-align:center"><div style="font-size:56px">🔐</div><h1>دخول الطالب</h1><p style="color:var(--mut)">امسح الباركود الموجود على بطاقتك، أو اكتب رمز الدخول المكوّن من 8 أرقام</p><div id="f"></div></div></div><div class="ov" id="ov"></div>`;
 const Q=new URLSearchParams(location.search);
 function dest(gr){const x=gr==='2'?'2':'';const g=Q.get('go');return g==='ws'&&Q.get('ws')?'worksheets'+x+'.html#ws='+encodeURIComponent(Q.get('ws')):g==='ws'?'worksheets'+x+'.html':g==='exam'?'exam'+x+'.html':g==='lab'?'lab'+x+'.html':g==='lessons'?'lessons/index'+x+'.html':'hub'+x+'.html'}
-(async function(){const t=Q.get('t');if(!t||!DB.on())return;try{const r=await DB.rpc('learn_by_token',{p_token:t});const x=r&&r[0];if(x){localStorage.setItem('maharat_student',JSON.stringify({id:String(x.id),name:x.full_name,class_id:String(x.class_id||''),class_name:x.class_name||'',g:x.grade==='2'?'2':'1'}));location.replace(dest(x.grade))}}catch(e){}})();
-(function(){const c=Q.get('c');if(!Q.get('go')||!c)return;try{const s=JSON.parse(localStorage.getItem('maharat_student')||'null');if(s&&s.id&&s.id!=='guest'&&String(s.class_id)===c)location.replace(dest(s.g))}catch(e){}})();
-(async function(){
- const f=$('#f');
- if(!DB.on()){f.innerHTML='<div class="msg">لم يتم ربط المنصة بقاعدة البيانات بعد (config.js). يمكنك الدخول كضيف للتجربة.</div><button class="btn" id="g">الدخول كضيف</button>';$('#g').onclick=()=>{localStorage.setItem('maharat_student',JSON.stringify({id:'guest',name:'ضيف',class_id:'',class_name:''}));location.href='grades.html'};return}
- f.innerHTML='<div class="msg">جارٍ التحميل…</div>';
- let classes=[];try{classes=(await DB.rpc('learn_classes')).map(c=>({id:String(c.id),name:c.title,g:c.grade==='2'?'2':'1'}))}catch(e){f.innerHTML='<div class="msg">تعذّر الاتصال بالخادم. تأكد من الإنترنت وحاول مجدداً.</div>';return}
- const pre=new URLSearchParams(location.search).get('c');
- f.innerHTML=`<select id="cs" style="margin-bottom:10px"><option value="">— اختر الشعبة —</option>${classes.map(c=>`<option value="${esc(c.id)}" ${c.id===pre?'selected':''}>${esc(c.name)}</option>`).join('')}</select><select id="ss" disabled><option value="">— اختر اسمك —</option></select><div style="margin-top:14px"><button class="btn" id="go" disabled>دخول ◀</button></div><p id="er" style="color:var(--bad);font-weight:600"></p>`;
- let studs=[];
- async function loadS(){const c=$('#cs').value;const s=$('#ss');s.disabled=true;$('#go').disabled=true;s.innerHTML='<option value="">— اختر اسمك —</option>';if(!c)return;
-  try{studs=(await DB.rpc('learn_students',{p_class:c})).map(x=>({id:String(x.id),name:x.full_name,pin:null}));s.innerHTML='<option value="">— اختر اسمك —</option>'+studs.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');s.disabled=false}catch(e){$('#er').textContent='تعذّر تحميل الأسماء'}}
- $('#cs').onchange=loadS;$('#ss').onchange=()=>{$('#go').disabled=!$('#ss').value};
- $('#go').onclick=()=>{const st=studs.find(x=>String(x.id)===$('#ss').value);const c=classes.find(x=>x.id===$('#cs').value);if(!st)return;
-  const enter=()=>{localStorage.setItem('maharat_student',JSON.stringify({id:st.id,name:st.name,class_id:c.id,class_name:c.name,g:c.g}));location.href=dest(c.g)};
-  if(st.pin){const o=$('#ov');o.innerHTML=`<div class="modal"><h2>🔐 الرمز السري</h2><p>أدخل رمزك الخاص</p><input type="password" id="pn" inputmode="numeric" maxlength="8" style="text-align:center;font-size:22px"><p id="pe" style="color:var(--bad)"></p><button class="btn" id="pok">تأكيد</button></div>`;o.classList.add('show');$('#pok').onclick=()=>{if($('#pn').value===String(st.pin))enter();else $('#pe').textContent='رمز غير صحيح'}}
-  else enter()};
- if(pre)loadS();
-})();
+function enterAs(x){localStorage.setItem('maharat_student',JSON.stringify({id:String(x.id),name:x.full_name,class_id:String(x.class_id||''),class_name:x.class_name||'',g:x.grade==='2'?'2':'1'}));location.replace(dest(x.grade))}
 (function(){
- if(!DB.on())return;
- const f=$('#f');if(!f)return;
- const tabs=document.createElement('div');tabs.className='ltabs';tabs.innerHTML='<button class="on" data-t="n">🧑‍🎓 بالاسم</button><button data-t="c">📷 بالباركود أو الرمز</button>';
- f.before(tabs);
- const f2=document.createElement('div');f2.id='f2';f2.style.display='none';
- f2.innerHTML='<select id="cs2" style="margin-bottom:10px"><option value="">— الشعبة (للدخول برقم الطالب) —</option></select><input type="text" id="code" placeholder="رمز الطالب (8 خانات) أو رقمك في الشعبة" inputmode="text" autocomplete="off" style="text-align:center;font-size:20px;letter-spacing:2px;margin-bottom:10px"><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cgo">دخول ◀</button><button class="btn ghost" id="scan">📷 مسح الباركود</button></div><video id="vid" playsinline muted style="display:none;width:100%;border-radius:16px;margin-top:12px;background:#000"></video><p id="er2" style="color:var(--bad);margin-top:8px"></p>';
- f.after(f2);
- const fill=()=>{const o=document.querySelectorAll('#cs option');if(o.length>1&&$('#cs2').options.length<2){$('#cs2').innerHTML=Array.from(o).map((x,i)=>i?`<option value="${esc(x.value)}">${esc(x.textContent)}</option>`:'<option value="">— الشعبة (للدخول برقم الطالب) —</option>').join('')}};
- tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const c=b.dataset.t==='c';f.style.display=c?'none':'';f2.style.display=c?'':'none';if(c)fill()};
- setInterval(fill,800);
- async function enterBy(fn){const er=$('#er2');er.textContent='';try{const r=await fn();const x=r&&r[0];if(!x){er.textContent='لم يُعثر على الطالب. تأكد من الرمز أو الشعبة.';return}
-  localStorage.setItem('maharat_student',JSON.stringify({id:String(x.id),name:x.full_name,class_id:String(x.class_id||''),class_name:x.class_name||'',g:x.grade==='2'?'2':'1'}));location.href=dest(x.grade)}catch(e){er.textContent='تعذّر الدخول الآن، حاول مجدداً.'}}
- const byCode=v=>{v=(v||'').trim();if(!v)return;const m=v.match(/[?&]t=([a-zA-Z0-9]+)/);if(m)return enterBy(()=>DB.rpc('learn_by_token',{p_token:m[1]}));return enterBy(()=>DB.rpc('learn_by_code',{p_code:v,p_class:$('#cs2').value||null}))};
- $('#cgo').onclick=()=>byCode($('#code').value);$('#code').onkeydown=e=>{if(e.key==='Enter')byCode($('#code').value)};
- $('#scan').onclick=async()=>{const er=$('#er2');if(!('BarcodeDetector' in window)||!navigator.mediaDevices){er.textContent='المتصفح لا يدعم المسح هنا. استخدم كاميرا الجوال لمسح الباركود مباشرة، أو اكتب الرمز.';return}
+ const f=$('#f');
+ if(!DB.on()){f.innerHTML='<div class="msg">لم يتم ربط المنصة بقاعدة البيانات بعد (config.js).</div>';return}
+ f.innerHTML='<input type="text" id="code" placeholder="••••••••" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" style="text-align:center;font-size:30px;letter-spacing:8px;margin-bottom:12px;direction:ltr"><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="cgo">دخول ◀</button><button class="btn ghost" id="scan">📷 مسح الباركود</button></div><video id="vid" playsinline muted style="display:none;width:100%;border-radius:16px;margin-top:12px;background:#000"></video><p id="er" style="color:var(--bad);margin-top:10px;font-weight:700"></p>';
+ const er=$('#er');
+ async function enter(fn){er.textContent='';try{const r=await fn();const x=r&&r[0];if(!x){er.textContent='الرمز غير صحيح. تأكد من الأرقام أو اطلب بطاقتك من المعلم.';return}enterAs(x)}catch(e){er.textContent='تعذّر الدخول الآن، تأكد من الإنترنت وحاول مجدداً.'}}
+ const byCode=v=>{v=String(v||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const m=v.match(/[?&]k=(\d{8})/)||v.match(/^(\d{8})$/);if(m)return enter(()=>DB.rpc('learn_by_code',{p_code:m[1]}));const t=v.match(/[?&]t=([a-zA-Z0-9]+)/);if(t)return enter(()=>DB.rpc('learn_by_token',{p_token:t[1]}));er.textContent='اكتب رمزاً من 8 أرقام.'};
+ $('#cgo').onclick=()=>byCode($('#code').value);$('#code').oninput=e=>{e.target.value=e.target.value.replace(/[^0-9٠-٩]/g,'')};$('#code').onkeydown=e=>{if(e.key==='Enter')byCode($('#code').value)};
+ $('#scan').onclick=async()=>{if(!('BarcodeDetector' in window)||!navigator.mediaDevices){er.textContent='المتصفح لا يدعم المسح هنا. امسح الباركود بكاميرا الجوال مباشرة، أو اكتب الرمز.';return}
   try{const v=$('#vid');const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});v.srcObject=st;v.style.display='block';await v.play();const d=new BarcodeDetector({formats:['qr_code']});
    const loop=async()=>{try{const c=await d.detect(v);if(c.length){st.getTracks().forEach(t=>t.stop());v.style.display='none';byCode(c[0].rawValue);return}}catch(e){}requestAnimationFrame(loop)};loop()}catch(e){er.textContent='تعذّر فتح الكاميرا. اسمح بالوصول أو اكتب الرمز.'}};
+ const k=Q.get('k'),t=Q.get('t');if(k)byCode('?k='+k);else if(t)byCode('?t='+t);
 })();
 </script><script src="ui.js"></script></body></html>

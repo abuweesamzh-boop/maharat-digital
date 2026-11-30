@@ -47,13 +47,11 @@ function renderLearnBar(sess, kind, students) {
         : `<button type="button" class="btn-add" id="lbToggle">…</button>
           <button type="button" class="btn-add" id="lbExam">${icon("check", 14)} نتائج هذا الاختبار (صفحة الاختبارات الإلكترونية)</button>
           <button type="button" class="btn-add" id="lbPrint">${icon("note", 14)} طباعة نماذج ورقية</button>`}
-        <button type="button" class="btn-secondary" id="lbLink">${icon("link", 14)} نسخ رابط الطلاب</button>
       </div>
       <p id="learnAutoMsg" style="margin-top:10px; font-weight:700; color:var(--text-primary); font-size:12.5px;"></p><p style="color:var(--text-muted); font-size:11.5px; margin-top:6px; line-height:1.8;">بعد السحب راجع الدرجات ثم اضغط «حفظ الكل». ${isCont ? "ورقة العمل تُحتسب في عمود المهام الأدائية (من 10)." : "تُحوَّل درجة الاختبار الإلكتروني إلى الدرجة من 30."}</p>
     </div>`;
   hydrateIcons(holder);
   const classId = sess.class_id;
-  document.getElementById("lbLink").onclick = () => learnCopy(learnStudentLink(classId, null, null, learnG2(key) ? "2" : ""), "تم نسخ رابط الطلاب — أرسله لهم");
   if (isCont) {
     document.getElementById("lbOpen").onclick = () => window.open(learnBase() + "lessons/" + key + ".html", "_blank");
     document.getElementById("lbWs").onclick = () => learnPullWorksheet(key, students);

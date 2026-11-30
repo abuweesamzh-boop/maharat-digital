@@ -59,30 +59,25 @@ function exRenderSend() {
   const holder = document.getElementById("exSend"); if (!holder) return;
   const { access, cid } = exCache;
   if (exExamId === "all") {
-    holder.innerHTML = `<div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("link")} إرسال الاختبارات</h3></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><button class="btn-add" id="exCopyAll">${icon("link", 14)} نسخ رابط الاختبارات للطلاب</button></div></div>`;
+    holder.innerHTML = `<div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("upload")} إرسال الاختبارات</h3></div>
+      <p style="color:var(--text-muted); font-size:16px;">اختر اختباراً من القائمة لإرساله إلى هذا الفصل. يرى الطلاب المُرسَل في صفحتهم الخاصة ضمن «المهام المطلوبة» ويسلّمونه من هناك.</p></div>`;
     hydrateIcons(holder);
-    document.getElementById("exCopyAll").onclick = () => learnCopy(learnStudentLink(cid, "exam"), "تم نسخ رابط الاختبارات");
     return;
   }
   const e = learnExam(exExamId), open = !!access[exExamId];
-  holder.innerHTML = `<div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("link")} إرسال: ${escapeHtml(e.t)}</h3>
-      <span style="font-weight:800; color:${open ? "#047857" : "#B91C1C"}">${open ? "● مفتوح للطلاب" : "● مغلق"}</span></div>
+  holder.innerHTML = `<div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("upload")} إرسال: ${escapeHtml(e.t)}</h3>
+      <span style="font-weight:800; color:${open ? "#047857" : "#B91C1C"}">${open ? "● مُرسَل للفصل" : "● مغلق"}</span></div>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-      <button class="btn-add" id="exToggle">${open ? "إغلاق الاختبار" : "فتح الاختبار للطلاب الآن"}</button>
-      <button class="btn-add" id="exCopy">${icon("link", 14)} نسخ رابط الاختبار</button>
-      <button class="btn-add" id="exMsg">${icon("note", 14)} نسخ رسالة جاهزة</button>
+      <input type="date" id="exDue" title="موعد التسليم" style="border:1.5px solid var(--border-soft);border-radius:12px;padding:9px 12px;font-family:inherit;font-size:16px"> <button class="btn-add" id="exToggle">${open ? "إيقاف الاختبار" : "إرسال الاختبار للفصل الآن"}</button>
       <button class="btn-add" id="exPrint">${icon("folder", 14)} طباعة نماذج ورقية (أ، ب)</button>
     </div>
-    <p style="color:var(--text-muted); font-size:11.5px; margin-top:8px;">افتح الاختبار وقت الحصة فقط ثم أغلقه. يدخل الطالب من الرابط، يختار اسمه، ويجد الاختبار مفتوحاً في صفحة «الاختبارات».</p></div>`;
+    <p style="color:var(--text-muted); font-size:11.5px; margin-top:8px;">أرسل الاختبار وقت الحصة أو بموعد تسليم، ثم أوقفه. يدخل الطالب برمزه أو باركوده ويجده في «المهام المطلوبة» بصفحته.</p></div>`;
   hydrateIcons(holder);
   document.getElementById("exToggle").onclick = async () => {
-    const { error } = await supabaseClient.from("mh_exam_access").upsert({ exam_id: exExamId, class_id: cid, open: !open }, { onConflict: "exam_id,class_id" });
+    const { error } = await supabaseClient.from("mh_exam_access").upsert({ exam_id: exExamId, class_id: cid, open: !open, ...(!open ? { sent_at: new Date().toISOString(), due_at: document.getElementById("exDue").value ? new Date(document.getElementById("exDue").value + "T23:59:00").toISOString() : null } : {}) }, { onConflict: "exam_id,class_id" });
     if (error) { alert("تعذر التغيير: " + error.message); return; }
     exLoad();
   };
-  document.getElementById("exCopy").onclick = () => learnCopy(learnStudentLink(cid, "exam"), "تم نسخ رابط الاختبار — أرسله للطلاب");
-  document.getElementById("exMsg").onclick = () => learnCopy(`السلام عليكم ورحمة الله وبركاته\nطلابي الأعزاء\n${e.t}\nالرابط: ${learnStudentLink(cid, "exam")}\nاختر اسمك ثم ابدأ الاختبار (محاولة واحدة، والوقت محدد).\nالمعلم: ${LEARN_TEACHER}`, "تم نسخ الرسالة");
   document.getElementById("exPrint").onclick = () => window.open(learnBase() + (learnG2(exExamId) ? "print2.html" : "print.html") + "?e=" + exExamId + "&f=2", "_blank");
 }
 

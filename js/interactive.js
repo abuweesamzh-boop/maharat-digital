@@ -10,46 +10,33 @@ async function renderInteractiveSection() {
   const list = classes || [];
   if (!interClassId || !list.find((c) => String(c.id) === String(interClassId))) interClassId = list[0] ? list[0].id : null;
   interGrade = learnGradeOf(list.find((c) => String(c.id) === String(interClassId)));
+  const cur = list.find((c) => String(c.id) === String(interClassId));
   area.innerHTML = `
     <div class="section-card" style="margin-bottom:18px;">
       <div class="section-head"><h3>${icon("rocket")} منصة الطالب التفاعلية</h3></div>
-      <p style="color:var(--text-muted); font-size:15px; line-height:1.9; margin-bottom:12px;">يدخل الطالب من <b>رابط فصله</b> فيختار اسمه، ثم يصل إلى الدروس التفاعلية والمعمل الافتراضي وأوراق العمل والاختبارات. تظهر نتائجه هنا وتُسحب إلى سجل المتابعة من داخل <b>الحصة</b> المرتبطة بالدرس (المهام الأدائية / التطبيق العملي / الاختبارات).</p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px;"><b style="min-width:120px">1️⃣ الأول المتوسط</b>
-        <button class="btn-add" onclick="interOpen('lessons','','1')">${icon("folder", 14)} الدروس</button>
-        <button class="btn-add" onclick="interOpen('lab','?preview=1','1')">${icon("rocket", 14)} المعمل</button>
-        <button class="btn-add" onclick="interOpen('worksheets','?preview=1','1')">${icon("note", 14)} أوراق العمل</button></div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;"><b style="min-width:120px">2️⃣ الثاني المتوسط</b>
-        <button class="btn-add" onclick="interOpen('lessons','','2')">${icon("folder", 14)} الدروس</button>
-        <button class="btn-add" onclick="interOpen('lab','?preview=1','2')">${icon("rocket", 14)} المعمل</button>
-        <button class="btn-add" onclick="interOpen('worksheets','?preview=1','2')">${icon("note", 14)} أوراق العمل</button></div>
+      <p style="color:var(--text-muted); font-size:16px; line-height:1.9; margin-bottom:14px;">يدخل كل طالب إلى <b>صفحته الخاصة</b> بالباركود أو برمز الدخول (8 أرقام) المطبوع على بطاقته، فيرى درجاته واختباراته والمهام المطلوبة والمنهج وأوراق العمل. لا توجد روابط تُنسخ: <b>أنت ترسل</b> الدرس أو الورقة أو الاختبار إلى الفصل من داخل المنصة، ويسلّمه الطالب من صفحته.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-add" onclick="goToSection('unlock')">${icon("upload", 16)} إرسال الدروس والأوراق للفصل</button>
+        <button class="btn-add" onclick="goToSection('examresults')">${icon("edit", 16)} إرسال الاختبارات</button>
+        <button class="btn-add" id="interCards">${icon("qr", 16)} بطاقات دخول الطلاب (باركود + رمز)</button>
+        <button class="btn-secondary" style="width:auto;padding:10px 16px" onclick="window.open(learnBase()+'print'+interGp()+'.html','_blank')">${icon("print", 16)} طباعة ورقة عمل / اختبار</button>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px;"><b>معاينة المنصة (للمعلم):</b>
+        <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('hub','?preview=1','1')">الأول المتوسط</button>
+        <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('hub','?preview=1','2')">الثاني المتوسط</button>
+        <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('lab','?preview=1','1')">المعمل 1</button>
+        <button class="btn-secondary" style="width:auto;padding:8px 14px" onclick="interOpen('lab','?preview=1','2')">المعمل 2</button></div>
     </div>
     ${list.length === 0 ? `<div class="section-card"><div class="empty-state">أضف فصلاً وطلاباً من «سجل المتابعة» أولاً</div></div>` : `
     <div class="section-card" style="margin-bottom:18px;">
-      <div class="section-head"><h3>اختر الفصل <span style="font-size:14px;background:var(--navy,#0F2557);color:#fff;border-radius:10px;padding:2px 10px;margin-inline-start:8px">${learnGradeName(interGrade)}</span></h3>
+      <div class="section-head"><h3>اختر الفصل <span style="font-size:14px;background:var(--navy,#1B3A7A);color:#fff;border-radius:10px;padding:2px 10px;margin-inline-start:8px">${learnGradeName(interGrade)}</span></h3>
         <select id="interClass" style="${LEARN_SELECT_STYLE} max-width:280px;">${list.map((c) => `<option value="${c.id}" ${String(c.id) === String(interClassId) ? "selected" : ""}>${escapeHtml(c.title)}</option>`).join("")}</select></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button class="btn-add" id="interCopy">${icon("link", 14)} نسخ رابط طلاب هذا الفصل</button>
-        <span id="interLinkTxt" style="font-size:14px; color:var(--text-muted); direction:ltr; word-break:break-all;"></span>
-      </div>
     </div>
-    <div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("note")} إرسال ورقة عمل للطلاب</h3></div>
-      <p style="color:var(--text-muted); font-size:12.5px; line-height:1.9; margin-bottom:10px;">اختر الدرس ثم انسخ الرابط أو الرسالة الجاهزة وأرسلها للطلاب (واتساب/منصة المدرسة). يحل الطالب الورقة ويسلّمها وتظهر درجته هنا، ثم <b>تُسحب تلقائياً إلى «المهام الأدائية»</b> عند فتح الحصة المرتبطة بالدرس في سجل المتابعة.</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <select id="interWs" style="${LEARN_SELECT_STYLE} max-width:360px;">${learnWsOptions(interGrade)}</select>
-        <button class="btn-add" id="interWsCopy">${icon("link", 14)} نسخ رابط الورقة</button>
-        <button class="btn-add" id="interWsMsg">${icon("note", 14)} نسخ رسالة جاهزة</button>
-        <button class="btn-add" id="interWsPrint">${icon("folder", 14)} طباعة الورقة</button>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-        <button class="btn-secondary" style="width:auto; padding:8px 14px;" id="interLessonsCopy">رابط الدروس</button>
-        <button class="btn-secondary" style="width:auto; padding:8px 14px;" id="interLabCopy">رابط المعمل الافتراضي</button>
-        <button class="btn-secondary" style="width:auto; padding:8px 14px;" id="interWsAllCopy">رابط كل أوراق العمل</button>
-      </div></div>
     <div class="section-card"><div class="section-head"><h3>${icon("chart")} نتائج الطلاب</h3></div><div id="interResults"><div class="empty-state">جاري التحميل...</div></div></div>`}`;
   hydrateIcons(area);
   if (!list.length) return;
   document.getElementById("interClass").addEventListener("change", (e) => { interClassId = e.target.value; renderInteractiveSection(); });
-  document.getElementById("interCopy").addEventListener("click", () => learnCopy(learnStudentLink(interClassId, null), "تم نسخ رابط الطلاب"));
+  document.getElementById("interCards").addEventListener("click", () => { const c = list.find((x) => String(x.id) === String(interClassId)); if (c) printClassQRCodes(c.id, c.title); });
   const wsKey = () => document.getElementById("interWs").value;
   const clsName = () => { const o = document.getElementById("interClass"); return o ? o.options[o.selectedIndex].text : ""; };
   document.getElementById("interWsCopy").addEventListener("click", () => learnCopy(learnWsLink(interClassId, wsKey()), "تم نسخ رابط الورقة — أرسله للطلاب"));
@@ -66,7 +53,6 @@ async function renderInteractiveSection() {
 
 async function interLoadClass() {
   const cid = String(interClassId);
-  document.getElementById("interLinkTxt").textContent = learnStudentLink(cid, null);
   interLoadResults(cid);
 }
 

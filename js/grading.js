@@ -1131,17 +1131,12 @@ async function printClassQRCodes(classId, classTitle) {
   win.document.close();
   const { data: students, error } = await supabaseClient.from("students").select("*").eq("class_id", classId).order("full_name", { ascending: true });
   if (error || !students || students.length === 0) { win.document.body.innerHTML = "<h2>ما فيه طلاب بهذا الفصل</h2>"; return; }
-  const missing = students.filter((s) => !s.parent_token);
-  for (const st of missing) {
-    const newToken = crypto.randomUUID().replace(/-/g, "");
-    await supabaseClient.from("students").update({ parent_token: newToken }).eq("id", st.id);
-    st.parent_token = newToken;
-  }
+  if (students.some((s) => !s.login_code)) { win.document.body.innerHTML = "<h2 style=\"font-family:sans-serif\">شغّل ملف «الدخول_بالرمز.sql» في Supabase أولاً ثم أعد المحاولة</h2>"; return; }
   const baseUrl = window.location.href.replace(/dashboard\.html.*$/, "");
   const cardsHtml = students.map((st) => {
-    const link = baseUrl + "learn/login.html?t=" + st.parent_token;
+    const link = baseUrl + "learn/login.html?k=" + st.login_code;
     const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}`;
-    return `<div style="border:1px solid #ccc; border-radius:10px; padding:16px; text-align:center; page-break-inside:avoid; font-family:IBM Plex Sans Arabic, Arial, sans-serif; direction:rtl;"><img src="${qrImgUrl}" style="width:140px; height:140px; margin-bottom:10px;" /><div style="font-weight:700; font-size:14px; margin-bottom:4px;">${escapeHtml(st.full_name)}</div><div style="font-size:12px; color:#555;">${escapeHtml(st.grade || "")} — ${escapeHtml(classTitle)}</div><div style="margin-top:8px; font-size:12px; color:#555;">رمز الدخول</div><div style="font-size:22px; font-weight:800; letter-spacing:3px; color:#1B3A7A; direction:ltr;">${st.parent_token.slice(0, 8).toUpperCase()}</div><div style="font-size:11px; color:#777; margin-top:4px;">امسح الباركود أو اكتب الرمز في صفحة الدخول</div></div>`;
+    return `<div style="border:1px solid #ccc; border-radius:10px; padding:16px; text-align:center; page-break-inside:avoid; font-family:IBM Plex Sans Arabic, Arial, sans-serif; direction:rtl;"><img src="${qrImgUrl}" style="width:140px; height:140px; margin-bottom:10px;" /><div style="font-weight:700; font-size:14px; margin-bottom:4px;">${escapeHtml(st.full_name)}</div><div style="font-size:12px; color:#555;">${escapeHtml(st.grade || "")} — ${escapeHtml(classTitle)}</div><div style="margin-top:8px; font-size:12px; color:#555;">رمز الدخول</div><div style="font-size:22px; font-weight:800; letter-spacing:3px; color:#1B3A7A; direction:ltr;">${st.login_code}</div><div style="font-size:11px; color:#777; margin-top:4px;">امسح الباركود أو اكتب الرمز في صفحة دخول الطالب · لا تشاركه مع أحد</div></div>`;
   });
   win.document.open();
   win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>باركودات ${escapeHtml(classTitle)}</title><style>@page { margin: 10mm; } body { margin: 20px; } h2 { font-family: IBM Plex Sans Arabic, Arial, sans-serif; margin-bottom: 20px; } .qr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }</style></head><body><h2>باركودات دخول أولياء الأمور — ${escapeHtml(classTitle)}</h2><div class="qr-grid">${cardsHtml.join("")}</div></body></html>`);

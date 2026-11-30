@@ -305,6 +305,9 @@ select,input,button,textarea{font-family:inherit}
 .lc .acts{display:flex;gap:8px;margin-top:auto}.lc .nav-btn{flex:1;justify-content:center;padding:10px 8px;font-size:16px;background:var(--c1)}
 .lc .nav-btn:hover{background:var(--c2)}.lc .nav-btn.sec{background:#fff;color:var(--c1);border:1.5px solid var(--c1)}
 .nav-btn.dis{background:#E1E6F2!important;color:#7A86A8!important;box-shadow:none;cursor:not-allowed;border:0!important;transform:none!important}
+.tasks{padding:8px 16px}.task{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid #E1E8F5;flex-wrap:wrap}.task:last-child{border-bottom:0}
+.task .tk{width:44px;height:44px;border-radius:12px;background:#E8EEFB;display:grid;place-items:center;font-size:22px}.task .tt{flex:1;min-width:200px}.task .tt b{display:block;font-size:17px}.task .tt small{color:var(--mut);font-size:14px}
+.task.dn{opacity:.7}.task .chip{border-radius:20px;padding:3px 12px;font-size:14px;font-weight:700}
 /* ===== تخطيط المعمل المرتّب ===== */
 #app{grid-template-rows:auto 1fr}
 main{display:flex!important;flex-direction:column;min-height:0;grid-template-columns:none!important}
@@ -388,8 +391,7 @@ const TEACHER='فيصل بن تويم الزهراني',SCHOOL='متوسطة ا�
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getStudent(){try{const u=new URLSearchParams(location.search);
- if(u.get('preview')){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع المعاينة — لا تُسجَّل الدرجات'}}
- if(u.get('sid')){const s={id:u.get('sid'),name:u.get('sname')||'طالب',class_id:u.get('cid')||'',class_name:u.get('cname')||''};localStorage.setItem('maharat_student',JSON.stringify(s));return s}
+ if(u.get('preview')&&localStorage.getItem('maharat_teacher')==='1'){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع المعاينة — لا تُسجَّل الدرجات'}}
  const s=JSON.parse(localStorage.getItem('maharat_student')||'null');return s&&s.id?s:null}catch(e){return null}}
 const DB={
  on:()=>!!(CFG.url&&CFG.key),
@@ -443,7 +445,7 @@ function requireStudent(){const S=getStudent();if(!S){location.href='login.html'
 
 /* فتح الدروس/الأوراق: يرجع Set للمفتوح، أو null = الكل مسموح (معاينة/بدون قاعدة) */
 async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)return null;
- try{const r=await DB.get('mh_exam_access','select=exam_id,open&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
+ try{const r=await DB.get('mh_exam_access','select=*&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));window.__ACC=r;return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
 
 const WORLDS=[
 {id:'g2w1',icon:'🔀',name:'عالم الشروط',lab:'py'},
@@ -693,7 +695,7 @@ def _lab_run(code, inputs, use_prompt):
         if frame.f_code.co_filename!='<lab>': return None
         def lt(frame,ev,arg):
             cnt[0]+=1
-            if cnt[0]%2000==0 and time.time()-t0>4: raise TimeoutError('انتهى الوقت: ربما هناك حلقة لا تنتهي')
+            if cnt[0]%2000==0 and time.time()-t0>2.5: raise TimeoutError('توقّف تلقائياً بعد 2.5 ثانية: ربما هناك حلقة لا تنتهي')
             return lt
         return lt
     err=None; old=sys.stdout; sys.stdout=out
@@ -1089,7 +1091,10 @@ async function run(){
  const c=curC();if(!await ensurePy())return;
  const ed=$('#ed'),nrm=normCode(ed.value);if(nrm!==ed.value){ed.value=nrm;edInput();toast('✨ صحّحنا علامات التنصيص/الأرقام العربية تلقائياً')}
  const ib=$('#inp');const ins=ib&&ib.value.trim()?ib.value.split('\n'):[];
- const r=Py.run(nrm,ins,false);const con=$('#con');
+ const rb=$('#runB'),rt=rb&&rb.textContent;if(rb){rb.disabled=true;rb.textContent='⏳ جارٍ التشغيل…'}$('#con').innerHTML='<span class="info">⏳ جارٍ تشغيل البرنامج…</span>';
+ await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
+ let r;try{r=Py.run(nrm,ins,false)}finally{if(rb){rb.disabled=false;rb.textContent=rt}}
+ const con=$('#con');
  con.textContent=r.out;if(r.err){con.innerHTML=esc(r.out)+`<span class="err">\n${esc(r.err.type)}: ${esc(r.err.msg)}</span>`}
  else if(!r.out)con.innerHTML='<span class="info">(انتهى البرنامج دون أي مخرجات)</span>';
  showErr(r);
