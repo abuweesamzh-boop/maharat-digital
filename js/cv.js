@@ -279,7 +279,7 @@ function buildCvBodyHtml() {
 }
 
 
-const CV_ACCENT = "#0F2542";
+const CV_ACCENT = "#0E352D";
 const CV_GOLD = "#B8862E";
 
 function cvPhotoHtml(size, borderColor) {
@@ -287,7 +287,7 @@ function cvPhotoHtml(size, borderColor) {
   if (d.photo_url) {
     return `<img src="${d.photo_url}" style="width:${size}px; height:${size}px; border-radius:50%; object-fit:cover; border:3px solid ${borderColor}; flex-shrink:0;" />`;
   }
-  return `<div style="width:${size}px; height:${size}px; border-radius:50%; background:#e8ecf2; border:3px solid ${borderColor}; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:${Math.round(size * 0.4)}px; font-weight:800; color:${CV_ACCENT};">${escapeHtmlCv((d.full_name || "؟").charAt(0))}</div>`;
+  return `<div style="width:${size}px; height:${size}px; border-radius:50%; background:#E8F2F0; border:3px solid ${borderColor}; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:${Math.round(size * 0.4)}px; font-weight:800; color:${CV_ACCENT};">${escapeHtmlCv((d.full_name || "؟").charAt(0))}</div>`;
 }
 
 function sectionTitleHtml(text, color) {
@@ -301,8 +301,8 @@ function renderTemplateHtml(template) {
   const contact = [d.email, d.phone].filter(Boolean).join("   ·   ");
 
   const pageOuter = (innerHtml, frameColor) => `
-    <div style="width:210mm; min-height:297mm; margin:0 auto; background:#fff; box-sizing:border-box; border:2px solid ${frameColor || CV_ACCENT}; padding:6mm; font-family:'Tajawal',Arial,sans-serif; direction:rtl; color:#222;">
-      <div style="width:100%; height:100%; border:1px solid #d9dde5; box-sizing:border-box; padding:14mm 15mm;">
+    <div style="width:210mm; min-height:297mm; margin:0 auto; background:#fff; box-sizing:border-box; border:2px solid ${frameColor || CV_ACCENT}; padding:6mm; font-family:'IBM Plex Sans Arabic',Arial,sans-serif; direction:rtl; color:#222;">
+      <div style="width:100%; height:100%; border:1px solid #D9E5E3; box-sizing:border-box; padding:14mm 15mm;">
         ${innerHtml}
       </div>
     </div>`;
@@ -350,12 +350,12 @@ function renderTemplateHtml(template) {
   if (template === "wave") {
     const inner = `
       <div style="display:flex; gap:0; margin:-14mm -15mm; min-height:297mm;">
-        <div style="width:36%; background:#1B2430; color:#fff; padding:30px 20px;">
+        <div style="width:36%; background:#1B302C; color:#fff; padding:30px 20px;">
           <div style="display:flex; justify-content:center; margin-bottom:16px;">${cvPhotoHtml(100, CV_GOLD)}</div>
           <div style="text-align:center; font-size:16px; font-weight:800; margin-bottom:2px;">${escapeHtmlCv(d.full_name)}</div>
           <div style="text-align:center; font-size:11px; color:${CV_GOLD}; margin-bottom:22px;">${escapeHtmlCv(d.job_title)}</div>
-          ${eduHtml ? `<div style="background:#fff; color:#1B2430; border-radius:0 32px 32px 0; padding:14px 16px; margin:0 -20px 16px 0;"><div style="font-weight:800; font-size:12px; margin-bottom:8px;">التعليم</div>${eduHtml}</div>` : ""}
-          ${d.skills.length ? `<div style="background:#26313F; border-radius:0 32px 32px 0; padding:14px 16px; margin:0 -20px 16px 0;"><div style="font-weight:800; font-size:12px; margin-bottom:8px; color:${CV_GOLD};">المهارات</div>${d.skills.map((s) => `<div style="font-size:10.5px; padding:2px 0;">• ${escapeHtmlCv(s)}</div>`).join("")}</div>` : ""}
+          ${eduHtml ? `<div style="background:#fff; color:#1B302C; border-radius:0 32px 32px 0; padding:14px 16px; margin:0 -20px 16px 0;"><div style="font-weight:800; font-size:12px; margin-bottom:8px;">التعليم</div>${eduHtml}</div>` : ""}
+          ${d.skills.length ? `<div style="background:#263F3A; border-radius:0 32px 32px 0; padding:14px 16px; margin:0 -20px 16px 0;"><div style="font-weight:800; font-size:12px; margin-bottom:8px; color:${CV_GOLD};">المهارات</div>${d.skills.map((s) => `<div style="font-size:10.5px; padding:2px 0;">• ${escapeHtmlCv(s)}</div>`).join("")}</div>` : ""}
         </div>
         <div style="width:64%; padding:30px 26px;">
           ${d.summary ? sectionTitleHtml("نبذة عني") + `<div style="font-size:11.5px; line-height:1.85; color:#444; margin-bottom:16px;">${escapeHtmlCv(d.summary)}</div>` : ""}
@@ -364,7 +364,7 @@ function renderTemplateHtml(template) {
           ${poolHtml}
         </div>
       </div>`;
-    return pageOuter(inner, "#1B2430");
+    return pageOuter(inner, "#1B302C");
   }
 
   // modern (افتراضي)
@@ -378,7 +378,7 @@ function renderTemplateHtml(template) {
       </div>
     </div>
     ${d.summary ? `<div style="font-size:11.5px; line-height:1.85; color:#444; margin-bottom:18px;">${escapeHtmlCv(d.summary)}</div>` : ""}
-    ${d.skills.length ? `<div style="margin-bottom:18px;">${d.skills.map((s) => `<span style="display:inline-block; padding:5px 13px; margin:3px; border-radius:999px; font-size:10.5px; background:#f0f1f6; border:1px solid #dde1ea;">${escapeHtmlCv(s)}</span>`).join("")}</div>` : ""}
+    ${d.skills.length ? `<div style="margin-bottom:18px;">${d.skills.map((s) => `<span style="display:inline-block; padding:5px 13px; margin:3px; border-radius:999px; font-size:10.5px; background:#EBF1EF; border:1px solid #DDEAE7;">${escapeHtmlCv(s)}</span>`).join("")}</div>` : ""}
     ${expHtml ? sectionTitleHtml("الخبرة العملية", CV_ACCENT) + expHtml : ""}
     ${eduHtml ? sectionTitleHtml("المؤهل العلمي", CV_ACCENT) + eduHtml : ""}
     ${poolHtml}`;
@@ -387,7 +387,7 @@ function renderTemplateHtml(template) {
 
 function updatePreview() {
   const wrap = document.getElementById("cvPreviewWrap");
-  wrap.innerHTML = `<div style="padding:16px; background:#e9ebf0; display:flex; justify-content:center;">${renderTemplateHtml(cvData.template)}</div>`;
+  wrap.innerHTML = `<div style="padding:16px; background:#E9F0EF; display:flex; justify-content:center;">${renderTemplateHtml(cvData.template)}</div>`;
 }
 
 // ============ التنزيل ============

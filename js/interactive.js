@@ -13,7 +13,7 @@ async function renderInteractiveSection() {
   area.innerHTML = `
     <div class="section-card" style="margin-bottom:18px;">
       <div class="section-head"><h3>${icon("rocket")} منصة الطالب التفاعلية</h3></div>
-      <p style="color:var(--text-muted); font-size:13px; line-height:1.9; margin-bottom:12px;">يدخل الطالب من <b>رابط فصله</b> فيختار اسمه، ثم يصل إلى الدروس التفاعلية والمعمل الافتراضي وأوراق العمل والاختبارات. تظهر نتائجه هنا وتُسحب إلى سجل المتابعة من داخل <b>الحصة</b> المرتبطة بالدرس (المهام الأدائية / التطبيق العملي / الاختبارات).</p>
+      <p style="color:var(--text-muted); font-size:15px; line-height:1.9; margin-bottom:12px;">يدخل الطالب من <b>رابط فصله</b> فيختار اسمه، ثم يصل إلى الدروس التفاعلية والمعمل الافتراضي وأوراق العمل والاختبارات. تظهر نتائجه هنا وتُسحب إلى سجل المتابعة من داخل <b>الحصة</b> المرتبطة بالدرس (المهام الأدائية / التطبيق العملي / الاختبارات).</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px;"><b style="min-width:120px">1️⃣ الأول المتوسط</b>
         <button class="btn-add" onclick="interOpen('lessons','','1')">${icon("folder", 14)} الدروس</button>
         <button class="btn-add" onclick="interOpen('lab','?preview=1','1')">${icon("rocket", 14)} المعمل</button>
@@ -25,11 +25,11 @@ async function renderInteractiveSection() {
     </div>
     ${list.length === 0 ? `<div class="section-card"><div class="empty-state">أضف فصلاً وطلاباً من «سجل المتابعة» أولاً</div></div>` : `
     <div class="section-card" style="margin-bottom:18px;">
-      <div class="section-head"><h3>اختر الفصل <span style="font-size:12px;background:var(--navy,#1B2F6B);color:#fff;border-radius:10px;padding:2px 10px;margin-inline-start:8px">${learnGradeName(interGrade)}</span></h3>
+      <div class="section-head"><h3>اختر الفصل <span style="font-size:14px;background:var(--navy,#0A4F44);color:#fff;border-radius:10px;padding:2px 10px;margin-inline-start:8px">${learnGradeName(interGrade)}</span></h3>
         <select id="interClass" style="${LEARN_SELECT_STYLE} max-width:280px;">${list.map((c) => `<option value="${c.id}" ${String(c.id) === String(interClassId) ? "selected" : ""}>${escapeHtml(c.title)}</option>`).join("")}</select></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <button class="btn-add" id="interCopy">${icon("link", 14)} نسخ رابط طلاب هذا الفصل</button>
-        <span id="interLinkTxt" style="font-size:12px; color:var(--text-muted); direction:ltr; word-break:break-all;"></span>
+        <span id="interLinkTxt" style="font-size:14px; color:var(--text-muted); direction:ltr; word-break:break-all;"></span>
       </div>
     </div>
     <div class="section-card" style="margin-bottom:18px;"><div class="section-head"><h3>${icon("note")} إرسال ورقة عمل للطلاب</h3></div>

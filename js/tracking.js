@@ -74,18 +74,18 @@ async function loadStudentTracking(studentId) {
   if (error) { listEl.innerHTML = `<div class="empty-state">حدث خطأ</div>`; return; }
 
   if (!data || data.length === 0) {
-    listEl.innerHTML = `<div class="empty-state"><div class="ico">📋</div><div>ما فيه ملاحظات متابعة لهذا الطالب بعد</div></div>`;
+    listEl.innerHTML = `<div class="empty-state"><div class="ico"><i data-ic=clipboard-list></i></div><div>ما فيه ملاحظات متابعة لهذا الطالب بعد</div></div>`;
     return;
   }
 
   listEl.innerHTML = data.map((t) => `
     <div class="item-row">
       <div class="info">
-        <div class="t">${t.rating ? "⭐ " + escapeHtml(t.rating) : ""} ${t.tracked_date ? "· " + escapeHtml(t.tracked_date) : ""}</div>
+        <div class="t">${t.rating ? "<i data-ic=star></i> " + escapeHtml(t.rating) : ""} ${t.tracked_date ? "· " + escapeHtml(t.tracked_date) : ""}</div>
         <div class="d">${escapeHtml(t.note || "")}</div>
       </div>
       <div class="actions">
-        <button class="icon-btn danger" onclick="deleteTracking('${t.id}')" title="حذف">🗑️</button>
+        <button class="icon-btn danger" onclick="deleteTracking('${t.id}')" title="حذف"><i data-ic=trash-2></i></button>
       </div>
     </div>
   `).join("");

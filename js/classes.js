@@ -1,4 +1,4 @@
-const CLASS_COLORS = ["#4338CA", "#0F766E", "#BE185D", "#B45309", "#0369A1", "#047857", "#6D28D9", "#0E7490"];
+const CLASS_COLORS = ["#0F6B5C", "#0F766E", "#B7893A", "#B45309", "#1F8571", "#047857", "#138A74", "#0E7490"];
 let currentClass = null;
 
 async function renderClassesSection() {
@@ -30,7 +30,7 @@ async function renderClassesSection() {
 let dashPeriod = "p1", dashClassFilter = "all";
 const DASH_LEVELS = [
   { key: "star", label: "متميز", range: "90% فأكثر", color: "#047857", min: 90 },
-  { key: "good", label: "جيد", range: "80% – 89%", color: "#0369A1", min: 80 },
+  { key: "good", label: "جيد", range: "80% – 89%", color: "#1F8571", min: 80 },
   { key: "mid", label: "يحتاج تحسين", range: "60% – 79%", color: "#B45309", min: 60 },
   { key: "low", label: "مقصّر", range: "أقل من 60%", color: "#B91C1C", min: -1 },
 ];
@@ -274,9 +274,9 @@ async function openClass(classId, title) {
 
     <div class="section-card" id="importPanel" style="margin-bottom:18px; display:none;">
       <div class="section-head"><h3>استيراد من ملف إكسل</h3></div>
-      <p style="color:var(--text-muted); font-size:13px; margin-bottom:14px; line-height:1.8;">الأعمدة بالترتيب: <b>الاسم</b>، <b>الصف</b>، <b>الرقم</b>.</p>
+      <p style="color:var(--text-muted); font-size:15px; margin-bottom:14px; line-height:1.8;">الأعمدة بالترتيب: <b>الاسم</b>، <b>الصف</b>، <b>الرقم</b>.</p>
       <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="margin-bottom:12px;" />
-      <div id="importStatus" style="font-size:13px; color:var(--text-muted);"></div>
+      <div id="importStatus" style="font-size:15px; color:var(--text-muted);"></div>
       <button class="btn-add" id="importBtn" style="margin-top:10px;">${icon("upload", 14)} استيراد الملف</button>
     </div>
 
@@ -300,7 +300,7 @@ async function openClass(classId, title) {
 
     <div class="class-pane" data-pane="reports" style="${classActiveTab === "reports" ? "" : "display:none;"}">
       <div class="report-tiles">
-        <div class="report-tile" style="--tile-color:#4338CA" onclick="renderClassReport('${classId}', '${escapeAttr(title)}')">
+        <div class="report-tile" style="--tile-color:#0F6B5C" onclick="renderClassReport('${classId}', '${escapeAttr(title)}')">
           <div class="report-tile-ic">${icon("chart", 24)}</div>
           <div class="report-tile-t">تقرير الرصد</div>
           <div class="report-tile-d">جدول كامل بدرجات كل طلاب الفصل مع الطباعة والتصدير.</div>
@@ -315,7 +315,7 @@ async function openClass(classId, title) {
 
     <div class="class-pane" data-pane="behavior" style="${classActiveTab === "behavior" ? "" : "display:none;"}">
       <div class="report-tiles">
-        <div class="report-tile" style="--tile-color:#BE185D" onclick="renderBehaviorPage('${classId}', '${escapeAttr(title)}')">
+        <div class="report-tile" style="--tile-color:#B7893A" onclick="renderBehaviorPage('${classId}', '${escapeAttr(title)}')">
           <div class="report-tile-ic">${icon("note", 24)}</div>
           <div class="report-tile-t">الملاحظات السلوكية</div>
           <div class="report-tile-d">تدوين الملاحظات الإيجابية والسلبية لكل طالب بشكل منفصل عن الحصص، مع عرض أنواعها وتكرارها.</div>

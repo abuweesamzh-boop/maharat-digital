@@ -1,3 +1,4 @@
+let exSel = null;
 /* صفحة «الاختبارات الإلكترونية»: إرسال الاختبار للطلاب + فتح/إغلاق + نتائج الطلاب (منفصلة عن سجل المتابعة) + طباعة وتصدير */
 let exClassId = null, exExamId = null, exCache = null;
 
@@ -13,7 +14,7 @@ async function renderExamResultsSection() {
   const { data: classes } = await supabaseClient.from("classes").select("*").order("created_at", { ascending: true });
   const list = classes || [];
   if (!exClassId || !list.find((c) => String(c.id) === String(exClassId))) exClassId = list[0] ? list[0].id : null;
-  const exG = learnGradeOf(list.find((c) => String(c.id) === String(exClassId)));
+  const exG = exSel || learnGradeOf(list.find((c) => String(c.id) === String(exClassId)));
   window.__exG = exG;
   const EXL = LEARN_EXAMS.filter((e) => learnG2(e.id) === (exG === "2"));
   if (!exExamId || (exExamId !== "all" && !EXL.find((e) => e.id === exExamId))) exExamId = EXL[0].id;
@@ -25,13 +26,15 @@ async function renderExamResultsSection() {
       <p style="color:var(--text-muted); font-size:12.5px; line-height:1.9; margin-bottom:12px;">هذه الصفحة <b>مستقلة عن سجل المتابعة</b>: درجات الاختبارات الإلكترونية تُحفظ هنا فقط للمراجعة والطباعة والتصدير. كل طالب له محاولة واحدة، والاختبار موحّد لجميع الطلاب (نفس الأسئلة من 30 درجة) ويغطي جميع دروس الوحدة.</p>
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px;">
         <div class="field"><label>الفصل</label><select id="exClass" style="${LEARN_SELECT_STYLE}">${list.map((c) => `<option value="${c.id}" ${String(c.id) === String(exClassId) ? "selected" : ""}>${escapeHtml(c.title)}</option>`).join("")}</select></div>
+        <div class="field"><label>الصف</label><select id="exG" style="${LEARN_SELECT_STYLE}"><option value="1" ${exG === "1" ? "selected" : ""}>الأول المتوسط</option><option value="2" ${exG === "2" ? "selected" : ""}>الثاني المتوسط</option></select></div>
         <div class="field"><label>الاختبار</label><select id="exExam" style="${LEARN_SELECT_STYLE}">${examOpts}<option value="all" ${exExamId === "all" ? "selected" : ""}>— ملخص كل الاختبارات —</option></select></div>
       </div>
     </div>
     <div id="exSend"></div>
     <div class="section-card"><div class="section-head"><h3>${icon("chart")} النتائج</h3><div id="exActs" style="display:flex; gap:8px; flex-wrap:wrap;"></div></div><div id="exBody"><div class="empty-state">جاري التحميل...</div></div></div>`;
   hydrateIcons(area);
-  document.getElementById("exClass").addEventListener("change", (e) => { exClassId = e.target.value; renderExamResultsSection(); });
+  document.getElementById("exG").addEventListener("change", (e) => { exSel = e.target.value; exExamId = null; renderExamResultsSection(); });
+  document.getElementById("exClass").addEventListener("change", (e) => { exSel = null; exExamId = null; exClassId = e.target.value; renderExamResultsSection(); });
   document.getElementById("exExam").addEventListener("change", (e) => { exExamId = e.target.value; exLoad(); });
   exLoad();
 }
@@ -112,12 +115,12 @@ function exRenderBody() {
   const pass = pcts.filter((p) => p >= 50).length;
   const bins = [0, 0, 0, 0, 0]; pcts.forEach((p) => { bins[Math.min(4, Math.floor(p / 20))]++; });
   const maxBin = Math.max(1, ...bins);
-  const stat = (l, v) => `<div class="stat-card" style="flex:1; min-width:120px; background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:12px; padding:10px 12px; text-align:center;"><div style="font-size:11.5px; color:var(--text-muted);">${l}</div><div style="font-size:20px; font-weight:800;">${v}</div></div>`;
+  const stat = (l, v) => `<div class="stat-card" style="flex:1; min-width:120px; background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:12px; padding:10px 12px; text-align:center;"><div style="font-size:11.5px; color:var(--text-muted);">${l}</div><div style="font-size:21px; font-weight:800;">${v}</div></div>`;
   body.innerHTML = `
     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
       ${stat("أدّوا الاختبار", done.length + " / " + students.length)}${stat("المتوسط", avg === null ? "—" : avg + "%")}${stat("الأعلى", pcts.length ? Math.max(...pcts) + "%" : "—")}${stat("الأدنى", pcts.length ? Math.min(...pcts) + "%" : "—")}${stat("ناجحون (50%+)", pcts.length ? pass + " (" + Math.round((100 * pass) / pcts.length) + "%)" : "—")}
     </div>
-    <div style="display:flex; gap:6px; align-items:flex-end; height:70px; margin-bottom:14px;">${bins.map((n, i) => `<div style="flex:1; text-align:center; font-size:11px;"><div style="height:${Math.round((54 * n) / maxBin) + (n ? 4 : 0)}px; background:linear-gradient(180deg,var(--gold),#b8860b); border-radius:6px 6px 0 0; margin-bottom:2px;"></div>${i * 20}–${i === 4 ? 100 : i * 20 + 19}% (${n})</div>`).join("")}</div>
+    <div style="display:flex; gap:6px; align-items:flex-end; height:70px; margin-bottom:14px;">${bins.map((n, i) => `<div style="flex:1; text-align:center; font-size:13px;"><div style="height:${Math.round((54 * n) / maxBin) + (n ? 4 : 0)}px; background:linear-gradient(180deg,var(--gold),#b8860b); border-radius:6px 6px 0 0; margin-bottom:2px;"></div>${i * 20}–${i === 4 ? 100 : i * 20 + 19}% (${n})</div>`).join("")}</div>
     <div class="grade-table-wrap"><table class="grade-table"><thead><tr><th>#</th><th>الطالب</th><th>الحالة</th><th>الدرجة</th><th>النسبة</th><th>زمن الحل</th><th>تاريخ التسليم</th><th></th></tr></thead><tbody>
     ${data.map((d, i) => `<tr><td>${i + 1}</td><td class="student-name-cell">${escapeHtml(d.s.full_name)}</td>
       <td>${d.state === "done" ? `<span style="color:#047857; font-weight:800">سلّم${d.r.detail && d.r.detail.auto ? " (انتهى الوقت)" : ""}</span>` : d.state === "started" ? `<span style="color:#B45309; font-weight:800">بدأ ولم يسلّم</span>` : `<span style="color:#B91C1C">لم يؤدِّ</span>`}</td>
@@ -147,8 +150,8 @@ function exWireActs(cname, title, head, rows, note) {
   document.getElementById("exPrintRes").onclick = () => {
     const w = window.open("", "_blank"); if (!w) { alert("اسمح بالنوافذ المنبثقة للطباعة"); return; }
     w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
-      body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0}.m{color:#444;font-size:13px;margin:4px 0 14px}
-      table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #777;padding:5px 8px;text-align:center}th{background:#eee}td:nth-child(2){text-align:right}
+      body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{font-size:21px;margin:0}.m{color:#444;font-size:15px;margin:4px 0 14px}
+      table{width:100%;border-collapse:collapse;font-size:15px}th,td{border:1px solid #777;padding:5px 8px;text-align:center}th{background:#eee}td:nth-child(2){text-align:right}
       .f{margin-top:26px;display:flex;justify-content:space-between;font-weight:700}@page{size:A4;margin:12mm}</style></head><body>
       <div style="display:flex;justify-content:space-between"><div>المملكة العربية السعودية<br>الهيئة الملكية بينبع<br>متوسطة ابن الخطيب</div><div style="text-align:center"><h1>كشف درجات: ${escapeHtml(title)}</h1><div class="m">الفصل: ${escapeHtml(cname)} · المادة: المهارات الرقمية</div></div><div>${new Date().toLocaleDateString("ar-SA")}</div></div>
       ${note ? `<div class="m">${escapeHtml(note)}</div>` : ""}

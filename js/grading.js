@@ -1002,7 +1002,7 @@ function printClassReportTable(classTitle) {
   }).join("");
   win.document.write(`
     <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير الرصد ${escapeHtml(classTitle)}</title>
-    <style>@page { size: landscape; margin: 10mm; } body { font-family: Tajawal, Arial, sans-serif; direction: rtl; margin: 0; padding: 20px; } h2 { margin-bottom: 4px; } p { color: #555; margin-bottom: 16px; } table { width: 100%; border-collapse: collapse; font-size: 11px; } th, td { border: 1px solid #999; padding: 6px 8px; text-align: center; } thead th { background: #eee; }</style>
+    <style>@page { size: landscape; margin: 10mm; } body { font-family: IBM Plex Sans Arabic, Arial, sans-serif; direction: rtl; margin: 0; padding: 20px; } h2 { margin-bottom: 4px; } p { color: #555; margin-bottom: 16px; } table { width: 100%; border-collapse: collapse; font-size: 11px; } th, td { border: 1px solid #999; padding: 6px 8px; text-align: center; } thead th { background: #eee; }</style>
     </head><body><h2>تقرير الرصد: ${escapeHtml(classTitle)}</h2><p>${periodLabel}</p>
     <table><thead><tr><th>الطالب</th><th>مشاركة</th><th>واجبات</th><th>مهام أدائية</th><th>تطبيق عملي</th><th>المجموع (40)</th><th>تحريري</th><th>عملي</th><th>المجموع (60)</th><th>الإجمالي</th></tr></thead><tbody>${rowsHtml}</tbody></table>
     </body></html>`);
@@ -1016,7 +1016,7 @@ async function printAllStudentReports(classId, classTitle) {
   const studentsHtml = classReportCache.rowsData.map((r) => {
     const { continuousTotal, examsTotal } = calcSubtotals(r.results);
     return `
-    <div style="page-break-after: always; padding: 20px; font-family: Tajawal, Arial, sans-serif; direction: rtl;">
+    <div style="page-break-after: always; padding: 20px; font-family: IBM Plex Sans Arabic, Arial, sans-serif; direction: rtl;">
       <h2 style="margin-bottom:4px;">${escapeHtml(r.student.full_name)}</h2>
       <p style="color:#555; margin-bottom:20px;">${escapeHtml(classTitle)} — ${periodLabel}</p>
       <table style="width:100%; border-collapse: collapse; margin-bottom:20px;">
@@ -1117,7 +1117,7 @@ function printTeacherReport(classTitle) {
   const rowsHtml = teacherReportCache.rowsData.map((r) => `<tr><td style="text-align:right; font-weight:600;">${escapeHtml(r.student.full_name)}</td>${r.results.map((c) => { const lvl = classifyLevel(c.avg, c.target); return `<td>${c.avg}<br><span style="font-size:9px;">${lvl.label}</span></td>`; }).join("")}<td style="font-weight:800;">${r.total}</td><td>${r.absenceCount}</td><td>${r.posCount}</td><td>${r.negCount}</td></tr>`).join("");
   win.document.write(`
     <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير خاص بالفصل ${escapeHtml(classTitle)}</title>
-    <style>@page { size: landscape; margin: 10mm; } body { font-family: Tajawal, Arial, sans-serif; direction: rtl; margin: 0; padding: 20px; } h2 { margin-bottom: 4px; } p { color: #555; margin-bottom: 16px; } table { width: 100%; border-collapse: collapse; font-size: 11px; } th, td { border: 1px solid #999; padding: 6px 8px; text-align: center; } thead th { background: #eee; }</style>
+    <style>@page { size: landscape; margin: 10mm; } body { font-family: IBM Plex Sans Arabic, Arial, sans-serif; direction: rtl; margin: 0; padding: 20px; } h2 { margin-bottom: 4px; } p { color: #555; margin-bottom: 16px; } table { width: 100%; border-collapse: collapse; font-size: 11px; } th, td { border: 1px solid #999; padding: 6px 8px; text-align: center; } thead th { background: #eee; }</style>
     </head><body><h2>تقرير خاص بالفصل: ${escapeHtml(classTitle)}</h2><p>${periodLabel} · مستوى جيد · يحتاج تحسين · يحتاج متابعة عاجلة</p>
     <table><thead><tr><th>الطالب</th><th>مشاركة</th><th>واجبات</th><th>مهام أدائية</th><th>تطبيق عملي</th><th>تحريري</th><th>عملي</th><th>الإجمالي</th><th>عدد الغياب</th><th>إيجابية</th><th>سلبية</th></tr></thead><tbody>${rowsHtml}</tbody></table>
     </body></html>`);
@@ -1127,7 +1127,7 @@ function printTeacherReport(classTitle) {
 
 async function printClassQRCodes(classId, classTitle) {
   const win = window.open("", "_blank");
-  win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>باركودات ${escapeHtml(classTitle)}</title></head><body style="font-family:Tajawal, Arial, sans-serif; padding:40px; text-align:center;"><h2>جاري تجهيز الباركودات...</h2></body></html>`);
+  win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>باركودات ${escapeHtml(classTitle)}</title></head><body style="font-family:IBM Plex Sans Arabic, Arial, sans-serif; padding:40px; text-align:center;"><h2>جاري تجهيز الباركودات...</h2></body></html>`);
   win.document.close();
   const { data: students, error } = await supabaseClient.from("students").select("*").eq("class_id", classId).order("full_name", { ascending: true });
   if (error || !students || students.length === 0) { win.document.body.innerHTML = "<h2>ما فيه طلاب بهذا الفصل</h2>"; return; }
@@ -1141,10 +1141,10 @@ async function printClassQRCodes(classId, classTitle) {
   const cardsHtml = students.map((st) => {
     const link = baseUrl + "parent.html?token=" + st.parent_token;
     const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}`;
-    return `<div style="border:1px solid #ccc; border-radius:10px; padding:16px; text-align:center; page-break-inside:avoid; font-family:Tajawal, Arial, sans-serif; direction:rtl;"><img src="${qrImgUrl}" style="width:140px; height:140px; margin-bottom:10px;" /><div style="font-weight:700; font-size:14px; margin-bottom:4px;">${escapeHtml(st.full_name)}</div><div style="font-size:12px; color:#555;">${escapeHtml(st.grade || "")} — ${escapeHtml(classTitle)}</div><div style="font-size:9px; color:#999; margin-top:6px; word-break:break-all;">${st.parent_token}</div></div>`;
+    return `<div style="border:1px solid #ccc; border-radius:10px; padding:16px; text-align:center; page-break-inside:avoid; font-family:IBM Plex Sans Arabic, Arial, sans-serif; direction:rtl;"><img src="${qrImgUrl}" style="width:140px; height:140px; margin-bottom:10px;" /><div style="font-weight:700; font-size:14px; margin-bottom:4px;">${escapeHtml(st.full_name)}</div><div style="font-size:12px; color:#555;">${escapeHtml(st.grade || "")} — ${escapeHtml(classTitle)}</div><div style="font-size:9px; color:#999; margin-top:6px; word-break:break-all;">${st.parent_token}</div></div>`;
   });
   win.document.open();
-  win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>باركودات ${escapeHtml(classTitle)}</title><style>@page { margin: 10mm; } body { margin: 20px; } h2 { font-family: Tajawal, Arial, sans-serif; margin-bottom: 20px; } .qr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }</style></head><body><h2>باركودات دخول أولياء الأمور — ${escapeHtml(classTitle)}</h2><div class="qr-grid">${cardsHtml.join("")}</div></body></html>`);
+  win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>باركودات ${escapeHtml(classTitle)}</title><style>@page { margin: 10mm; } body { margin: 20px; } h2 { font-family: IBM Plex Sans Arabic, Arial, sans-serif; margin-bottom: 20px; } .qr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }</style></head><body><h2>باركودات دخول أولياء الأمور — ${escapeHtml(classTitle)}</h2><div class="qr-grid">${cardsHtml.join("")}</div></body></html>`);
   win.document.close();
   setTimeout(() => win.print(), 800);
 }

@@ -2,7 +2,7 @@
 // الحصة التفاعلية: بنك دروس + مشغّل جلسة + فرق + عجلة
 // ============================================
 
-const TEAM_COLORS = ["#FF7A8A", "#F5A623", "#2DD8C8", "#B892FF", "#5FD068", "#5FA8FF"];
+const TEAM_COLORS = ["#FF7A8A", "#F5A623", "#2DD8C8", "#A7EADD", "#5FD068", "#7DE1CD"];
 const TEAM_NAMES = ["الفريق الوردي", "الفريق الذهبي", "الفريق الفيروزي", "الفريق البنفسجي", "الفريق الأخضر", "الفريق الأزرق"];
 
 let currentLesson = null;
@@ -34,7 +34,7 @@ async function loadLessons() {
 
   holder.innerHTML = lessons.map((l, i) => `
     <div class="folder-card" style="--folder-color:${TEAM_COLORS[i % TEAM_COLORS.length]}" onclick="openLessonEditor('${l.id}', '${escapeAttrLs(l.title)}')">
-      <button class="folder-delete" onclick="event.stopPropagation(); deleteLesson('${l.id}')" title="حذف">✕</button>
+      <button class="folder-delete" onclick="event.stopPropagation(); deleteLesson('${l.id}')" title="حذف"><i data-ic=x></i></button>
       <div class="folder-avatar">${(l.title || "?").charAt(0)}</div>
       <div class="folder-title">${escapeHtmlLs(l.title)}</div>
       <div class="folder-meta">${counts[i].count ?? 0} شريحة</div>
@@ -83,13 +83,13 @@ async function openLessonEditor(lessonId, title) {
       <div class="section-head">
         <h3>شرائح الدرس</h3>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn-secondary" style="width:auto; padding:9px 16px;" id="addContentSlideBtn">📖 + شريحة شرح</button>
-          <button class="btn-secondary" style="width:auto; padding:9px 16px;" id="addQuestionSlideBtn">❓ + شريحة سؤال</button>
+          <button class="btn-secondary" style="width:auto; padding:9px 16px;" id="addContentSlideBtn"><i data-ic=book-open></i> + شريحة شرح</button>
+          <button class="btn-secondary" style="width:auto; padding:9px 16px;" id="addQuestionSlideBtn"><i data-ic=circle-help></i> + شريحة سؤال</button>
         </div>
       </div>
       <div id="slidesHolder"><div class="empty-state">جاري التحميل...</div></div>
     </div>
-    <button class="btn-add" id="startSessionBtn" style="width:100%; padding:16px; font-size:15px;">▶️ بدء حصة تفاعلية بهذا الدرس</button>
+    <button class="btn-add" id="startSessionBtn" style="width:100%; padding:16px; font-size:15px;"><i data-ic=chevron-left></i> بدء حصة تفاعلية بهذا الدرس</button>
   `;
   document.getElementById("addContentSlideBtn").addEventListener("click", () => openSlideModal("content"));
   document.getElementById("addQuestionSlideBtn").addEventListener("click", () => openSlideModal("question"));
@@ -107,14 +107,14 @@ async function loadSlides() {
   holder.innerHTML = currentLessonSlides.map((s, i) => `
     <div class="item-row">
       <div class="info">
-        <div class="t">${s.slide_type === "content" ? "📖" : "❓"} ${i + 1}. ${escapeHtmlLs(s.slide_type === "content" ? s.heading : s.question_text)}</div>
+        <div class="t">${s.slide_type === "content" ? "<i data-ic=book-open></i>" : "<i data-ic=circle-help></i>"} ${i + 1}. ${escapeHtmlLs(s.slide_type === "content" ? s.heading : s.question_text)}</div>
         <div class="d">${s.slide_type === "content" ? "شريحة شرح" : "شريحة سؤال"}</div>
       </div>
       <div class="actions">
         <button class="icon-btn" onclick="moveSlide('${s.id}', -1)" title="تحريك لأعلى" ${i === 0 ? "disabled" : ""}>▲</button>
         <button class="icon-btn" onclick="moveSlide('${s.id}', 1)" title="تحريك لأسفل" ${i === currentLessonSlides.length - 1 ? "disabled" : ""}>▼</button>
-        <button class="icon-btn" onclick="editSlide('${s.id}')" title="تعديل">✏️</button>
-        <button class="icon-btn danger" onclick="deleteSlide('${s.id}')" title="حذف">🗑</button>
+        <button class="icon-btn" onclick="editSlide('${s.id}')" title="تعديل"><i data-ic=pencil></i></button>
+        <button class="icon-btn danger" onclick="deleteSlide('${s.id}')" title="حذف"><i data-ic=trash-2></i></button>
       </div>
     </div>`).join("");
 }
@@ -301,7 +301,7 @@ async function startInteractiveSession(classId, students, teamCount) {
 
 function renderSessionPlayer() {
   const contentArea = document.getElementById("contentArea");
-  document.getElementById("pageTitle").textContent = "🎮 حصة تفاعلية — " + currentLesson.title;
+  document.getElementById("pageTitle").textContent = " حصة تفاعلية — " + currentLesson.title;
 
   contentArea.innerHTML = `
     <div class="scoreboard-row" id="scoreboardRow"></div>
@@ -309,7 +309,7 @@ function renderSessionPlayer() {
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
       <button class="btn-secondary" style="width:auto; padding:12px 20px;" id="prevSlideBtn">◀ السابق</button>
       <div style="color:var(--text-muted); font-size:13px;">شريحة ${sessionSlideIndex + 1} من ${sessionSlides.length}</div>
-      <button class="btn-add" style="width:auto; padding:12px 20px;" id="nextSlideBtn">${sessionSlideIndex === sessionSlides.length - 1 ? "إنهاء الحصة 🏁" : "التالي ▶"}</button>
+      <button class="btn-add" style="width:auto; padding:12px 20px;" id="nextSlideBtn">${sessionSlideIndex === sessionSlides.length - 1 ? "إنهاء الحصة <i data-ic=flag></i>" : "التالي <i data-ic=chevron-left></i>"}</button>
     </div>
   `;
 
@@ -357,14 +357,14 @@ function renderCurrentSlide() {
     ].filter((o) => o.text);
 
     stage.innerHTML = `
-      <h2 style="font-family:var(--font-display); font-size:22px; margin-bottom:24px; text-align:center;">❓ ${escapeHtmlLs(slide.question_text)}</h2>
+      <h2 style="font-family:var(--font-display); font-size:22px; margin-bottom:24px; text-align:center;"><i data-ic=circle-help></i> ${escapeHtmlLs(slide.question_text)}</h2>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:12px; margin-bottom:24px;">
         ${opts.map((o) => `<div class="quiz-option" data-key="${o.key}" id="opt_${o.key}">${o.key.toUpperCase()}) ${escapeHtmlLs(o.text)}</div>`).join("")}
       </div>
       <div id="pickedStudentBox" style="text-align:center; margin-bottom:16px; min-height:24px; font-weight:700;"></div>
       <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-        <button class="btn-add" id="spinWheelBtn" style="width:auto; padding:12px 24px;">🎡 أدر العجلة</button>
-        <button class="btn-secondary" style="width:auto; padding:12px 24px; display:none;" id="showAnswerBtn">👁️ إظهار الإجابة الصحيحة</button>
+        <button class="btn-add" id="spinWheelBtn" style="width:auto; padding:12px 24px;"><i data-ic=refresh-cw></i> أدر العجلة</button>
+        <button class="btn-secondary" style="width:auto; padding:12px 24px; display:none;" id="showAnswerBtn"><i data-ic=eye></i> إظهار الإجابة الصحيحة</button>
       </div>
       <div id="scoringRow" style="display:none; justify-content:center; gap:10px; margin-top:16px;"></div>
     `;
@@ -384,7 +384,7 @@ function openWheelModal(slide) {
   const allStudents = sessionTeams.flatMap((t) => t.students.map((s) => ({ ...s, teamColor: t.color })));
   if (allStudents.length === 0) return;
 
-  document.getElementById("modalTitle").textContent = "🎡 عجلة الاختيار العشوائي";
+  document.getElementById("modalTitle").textContent = " عجلة الاختيار العشوائي";
   document.getElementById("modalFields").innerHTML = `
     <div style="display:flex; justify-content:center; margin-bottom:20px;">
       <div class="wheel-pointer">▼</div>
@@ -412,7 +412,7 @@ function openWheelModal(slide) {
 
   setTimeout(() => {
     const picked = allStudents[targetIndex];
-    document.getElementById("wheelResultBox").textContent = "🎉 " + picked.full_name;
+    document.getElementById("wheelResultBox").textContent = " " + picked.full_name;
     setTimeout(() => {
       document.getElementById("modalOverlay").classList.remove("show");
       document.querySelector(".modal-actions").style.display = "";
@@ -423,14 +423,14 @@ function openWheelModal(slide) {
 
 function showPickedStudent(student, slide) {
   const team = findStudentTeam(student.id);
-  document.getElementById("pickedStudentBox").innerHTML = `🎯 دور: <span style="color:${team.color};">${escapeHtmlLs(student.full_name)}</span> (${team.name})`;
+  document.getElementById("pickedStudentBox").innerHTML = `<i data-ic=target></i> دور: <span style="color:${team.color};">${escapeHtmlLs(student.full_name)}</span> (${team.name})`;
   document.getElementById("showAnswerBtn").style.display = "";
 
   const scoringRow = document.getElementById("scoringRow");
   scoringRow.style.display = "flex";
   scoringRow.innerHTML = `
-    <button class="btn-add" id="correctBtn" style="width:auto; padding:10px 20px; background:var(--success); color:#06231F;">✓ إجابة صحيحة (+10)</button>
-    <button class="btn-secondary" id="wrongBtn" style="width:auto; padding:10px 20px; border-color:var(--danger); color:var(--danger);">✕ إجابة خاطئة</button>
+    <button class="btn-add" id="correctBtn" style="width:auto; padding:10px 20px; background:var(--success); color:#06231F;"><i data-ic=check></i> إجابة صحيحة (+10)</button>
+    <button class="btn-secondary" id="wrongBtn" style="width:auto; padding:10px 20px; border-color:var(--danger); color:var(--danger);"><i data-ic=x></i> إجابة خاطئة</button>
   `;
 
   document.getElementById("correctBtn").addEventListener("click", () => {
@@ -438,12 +438,12 @@ function showPickedStudent(student, slide) {
     sessionStudentStats[student.id].correct += 1;
     document.getElementById(`opt_${slide.correct_option}`).classList.add("correct-answer");
     renderScoreboard();
-    scoringRow.innerHTML = `<div style="color:var(--success); font-weight:700;">✓ تم تسجيل النقاط لفريق ${team.name}</div>`;
+    scoringRow.innerHTML = `<div style="color:var(--success); font-weight:700;"><i data-ic=check></i> تم تسجيل النقاط لفريق ${team.name}</div>`;
   });
   document.getElementById("wrongBtn").addEventListener("click", () => {
     document.getElementById(`opt_${slide.correct_option}`).classList.add("correct-answer");
     renderScoreboard();
-    scoringRow.innerHTML = `<div style="color:var(--danger); font-weight:700;">✕ بدون نقاط هالمرة</div>`;
+    scoringRow.innerHTML = `<div style="color:var(--danger); font-weight:700;"><i data-ic=x></i> بدون نقاط هالمرة</div>`;
   });
 }
 
@@ -453,7 +453,7 @@ function showPickedStudent(student, slide) {
 
 function renderSessionResults() {
   const contentArea = document.getElementById("contentArea");
-  document.getElementById("pageTitle").textContent = "🏁 نتائج الحصة";
+  document.getElementById("pageTitle").textContent = " نتائج الحصة";
 
   const sortedTeams = [...sessionTeams].sort((a, b) => b.score - a.score);
   const winner = sortedTeams[0];
@@ -462,7 +462,7 @@ function renderSessionResults() {
 
   contentArea.innerHTML = `
     <div class="section-card" style="text-align:center; padding:40px 20px;">
-      <div style="font-size:52px; margin-bottom:10px;">🏆</div>
+      <div style="font-size:52px; margin-bottom:10px;"><i data-ic=trophy></i></div>
       <h2 style="font-family:var(--font-display); font-size:26px; margin-bottom:6px;">الفريق الفائز: ${winner.name}</h2>
       <div style="color:var(--accent-cyan); font-size:32px; font-weight:800; margin-bottom:24px;">${winner.score} نقطة</div>
 
@@ -470,11 +470,11 @@ function renderSessionResults() {
         ${sortedTeams.map((t) => `<div class="team-badge" style="--team-color:${t.color};"><div class="team-badge-name">${t.name}</div><div class="team-badge-score">${t.score}</div></div>`).join("")}
       </div>
 
-      ${mvp && mvp.correct > 0 ? `<p style="font-size:16px;">⭐ أكثر طالب تفاعل: <b>${escapeHtmlLs(mvp.name)}</b> (${mvp.correct} إجابة صحيحة)</p>` : ""}
+      ${mvp && mvp.correct > 0 ? `<p style="font-size:16px;"><i data-ic=star></i> أكثر طالب تفاعل: <b>${escapeHtmlLs(mvp.name)}</b> (${mvp.correct} إجابة صحيحة)</p>` : ""}
 
       <div style="display:flex; justify-content:center; gap:12px; margin-top:30px; flex-wrap:wrap;">
-        <button class="btn-secondary" style="width:auto; padding:12px 24px;" onclick="window.print()">🖨️ طباعة النتائج</button>
-        <button class="btn-secondary" style="width:auto; padding:12px 24px;" id="saveResultsBtn">💾 حفظ النتيجة</button>
+        <button class="btn-secondary" style="width:auto; padding:12px 24px;" onclick="window.print()"><i data-ic=printer></i> طباعة النتائج</button>
+        <button class="btn-secondary" style="width:auto; padding:12px 24px;" id="saveResultsBtn"><i data-ic=save></i> حفظ النتيجة</button>
         <button class="btn-add" style="width:auto; padding:12px 24px;" onclick="renderLessonsSection()">إنهاء والعودة للدروس</button>
       </div>
     </div>
@@ -488,7 +488,7 @@ function renderSessionResults() {
       teams_snapshot: sortedTeams.map((t) => ({ name: t.name, score: t.score, students: t.students.map((s) => s.full_name) })),
       mvp_name: mvp ? mvp.name : null,
     });
-    if (error) { alert("تعذر الحفظ"); btn.disabled = false; btn.textContent = "💾 حفظ النتيجة"; return; }
-    btn.textContent = "✅ تم الحفظ";
+    if (error) { alert("تعذر الحفظ"); btn.disabled = false; btn.textContent = " حفظ النتيجة"; return; }
+    btn.textContent = " تم الحفظ";
   });
 }

@@ -54,8 +54,8 @@ function renderParentReport() {
   const student = PDATA.student;
   contentEl.innerHTML = `
     <div class="section-card" style="margin-bottom:18px;">
-      <div style="font-family:var(--font-display); font-weight:800; font-size:19px;">${escapeHtmlP(student.full_name)}</div>
-      <div style="color:var(--text-muted); font-size:13px;">${student.class_title ? escapeHtmlP(student.class_title) : ""}</div>
+      <div style="font-family:var(--font-display); font-weight:800; font-size:20px;">${escapeHtmlP(student.full_name)}</div>
+      <div style="color:var(--text-muted); font-size:15px;">${student.class_title ? escapeHtmlP(student.class_title) : ""}</div>
     </div>
     <div class="period-toggle" id="pPeriodToggle"><button data-p="p1" class="active">الفترة الأولى</button><button data-p="p2">الفترة الثانية</button></div>
     <div id="pReportBody"></div>
@@ -85,7 +85,7 @@ function fillReportBody() {
       <div class="stat-card"><div class="num">${examsTotal}</div><div class="lbl">مجموع الاختبارات من 60</div></div>
       <div class="stat-card"><div class="num">${r.attendanceRate !== null ? r.attendanceRate + "%" : "—"}</div><div class="lbl">نسبة الحضور (${r.presentCount}/${r.totalSessions})</div></div>
     </div>
-    <div class="component-ring-grid">${r.results.map((c) => { const lvl = classifyLevelP(c.avg, c.target); return `<div class="component-mini-card"><div class="val">${c.avg}</div><div class="of">من ${c.target}</div><div class="lbl">${c.label}</div><div style="font-size:11px; margin-top:6px; font-weight:700;" class="lvl-${lvl.cls}">${lvl.label}</div></div>`; }).join("")}</div>
+    <div class="component-ring-grid">${r.results.map((c) => { const lvl = classifyLevelP(c.avg, c.target); return `<div class="component-mini-card"><div class="val">${c.avg}</div><div class="of">من ${c.target}</div><div class="lbl">${c.label}</div><div style="font-size:13px; margin-top:6px; font-weight:700;" class="lvl-${lvl.cls}">${lvl.label}</div></div>`; }).join("")}</div>
   `;
 }
 
@@ -105,13 +105,13 @@ async function renderMyTasks() {
   const holder = document.createElement("div");
   holder.className = "section-card";
   holder.style.marginTop = "20px";
-  const tile = (go, ico, t, d) => `<a data-go="${go}" href="${learnUrl(go)}" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,#1B2F6B,#2F6FD6);border-radius:16px;padding:16px;text-align:center;color:#fff"><div style="font-size:30px">${ico}</div><div style="font-weight:800">${t}</div><div style="font-size:12px;opacity:.85">${d}</div></a>`;
-  holder.innerHTML = `<div class="section-head"><h3>📚 مهامي اليومية</h3></div>
+  const tile = (go, ico, t, d) => `<a data-go="${go}" href="${learnUrl(go)}" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,#0A4F44,#2A5D84);border-radius:16px;padding:16px;text-align:center;color:#fff"><div style="font-size:30px">${ico}</div><div style="font-weight:800">${t}</div><div style="font-size:14px;opacity:.85">${d}</div></a>`;
+  holder.innerHTML = `<div class="section-head"><h3><i data-ic=book-open></i> مهامي اليومية</h3></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px">
-      ${tile("exam", "📝", "الاختبار الإلكتروني", "يظهر إذا فتحه المعلم")}
-      ${tile("ws", "📄", "أوراق العمل", "حلّها وسلّمها")}
-      ${tile("lessons", "🎓", "الدروس التفاعلية", "اقرأ وتدرّب")}
-      ${tile("lab", "💻", "المعمل الافتراضي", "جرّب البرمجة")}
+      ${tile("exam", "<i data-ic=notebook-pen></i>", "الاختبار الإلكتروني", "يظهر إذا فتحه المعلم")}
+      ${tile("ws", "<i data-ic=file-text></i>", "أوراق العمل", "حلّها وسلّمها")}
+      ${tile("lessons", "<i data-ic=graduation-cap></i>", "الدروس التفاعلية", "اقرأ وتدرّب")}
+      ${tile("lab", "<i data-ic=flask-conical></i>", "المعمل الافتراضي", "جرّب البرمجة")}
     </div><div id="myTaskRes"></div>`;
   document.getElementById("parentContent").appendChild(holder);
   try {
@@ -123,20 +123,20 @@ async function renderMyTasks() {
       const { data: an } = await supabaseClient.from("mh_announcements").select("*").eq("active", true).order("created_at", { ascending: false });
       const mine = (an || []).filter((a) => !a.class_id || String(a.class_id) === String(st.class_id));
       if (mine.length) {
-        const K = { homework: "📚", project: "🧩", task: "✅", notice: "📢" };
+        const K = { homework: "<i data-ic=book-open></i>", project: "<i data-ic=puzzle></i>", task: "<i data-ic=circle-check></i>", notice: "<i data-ic=megaphone></i>" };
         const today = new Date().toISOString().slice(0, 10);
         const box = document.createElement("div");
         box.className = "section-card"; box.style.cssText = "margin-top:20px;border-inline-start:4px solid #EE8A2B";
-        box.innerHTML = `<div class="section-head"><h3>📢 الإعلانات والواجبات</h3></div>` + mine.map((a) => {
+        box.innerHTML = `<div class="section-head"><h3><i data-ic=megaphone></i> الإعلانات والواجبات</h3></div>` + mine.map((a) => {
           const late = a.due_date && a.due_date < today;
-          return `<div style="padding:10px 0;border-top:1px solid #e5e9f4"><div style="font-weight:800">${K[a.kind] || "📢"} ${escapeHtmlP(a.title)}</div>${a.body ? `<div style="font-size:13px;margin-top:4px;line-height:1.8">${escapeHtmlP(a.body)}</div>` : ""}${a.due_date ? `<div style="font-size:12px;margin-top:4px;color:${late ? "#c0392b" : "#27A15B"};font-weight:700">⏰ آخر موعد: ${a.due_date}${late ? " (انتهى)" : ""}</div>` : ""}${a.link && /^https?:\/\//.test(a.link) ? `<a href="${a.link.replace(/"/g, "")}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:#2F6FD6;font-weight:700">فتح الرابط ◀</a>` : ""}</div>`;
+          return `<div style="padding:10px 0;border-top:1px solid #DCE5E2"><div style="font-weight:800">${K[a.kind] || "<i data-ic=megaphone></i>"} ${escapeHtmlP(a.title)}</div>${a.body ? `<div style="font-size:15px;margin-top:4px;line-height:1.8">${escapeHtmlP(a.body)}</div>` : ""}${a.due_date ? `<div style="font-size:14px;margin-top:4px;color:${late ? "#c0392b" : "#27A15B"};font-weight:700">⏰ آخر موعد: ${a.due_date}${late ? " (انتهى)" : ""}</div>` : ""}${a.link && /^https?:\/\//.test(a.link) ? `<a href="${a.link.replace(/"/g, "")}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;color:#2A5D84;font-weight:700">فتح الرابط ◀</a>` : ""}</div>`;
         }).join("");
         holder.parentNode.insertBefore(box, holder);
       }
     } catch (e) {}
     const { data: rows } = await supabaseClient.from("mh_results").select("kind,title,score,max,ref_id").eq("student_id", String(st.id)).in("kind", ["worksheet", "exam_written"]);
     const list = (rows || []).filter((r) => r.max > 0);
-    document.getElementById("myTaskRes").innerHTML = list.length ? `<div style="font-weight:800;margin-bottom:8px">نتائجي في الأوراق والاختبارات</div>` + list.map((r) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #e5e9f4"><span>${r.kind === "exam_written" ? "📝" : "📄"} ${escapeHtmlP(r.title || r.ref_id)}</span><b>${Math.round(r.score * 10) / 10} / ${r.max}</b></div>`).join("") : `<div class="empty-state">لا توجد نتائج بعد — ابدأ بإحدى المهام أعلاه</div>`;
+    document.getElementById("myTaskRes").innerHTML = list.length ? `<div style="font-weight:800;margin-bottom:8px">نتائجي في الأوراق والاختبارات</div>` + list.map((r) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #DCE5E2"><span>${r.kind === "exam_written" ? "<i data-ic=notebook-pen></i>" : "<i data-ic=file-text></i>"} ${escapeHtmlP(r.title || r.ref_id)}</span><b>${Math.round(r.score * 10) / 10} / ${r.max}</b></div>`).join("") : `<div class="empty-state">لا توجد نتائج بعد — ابدأ بإحدى المهام أعلاه</div>`;
   } catch (e) {}
 }
 

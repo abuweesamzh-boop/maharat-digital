@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الدرس الرابع: الشروط المتداخلة | المهارات الرقمية</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap">
 <style>:root{
-  --accent:#0E7C7B; --accent-2:#0A5C5B; --accent-soft:#E3F3F1;
-  --bg:#F7F4EC; --card:#fff; --ink:#1F2A30; --muted:#66717A; --line:#E8E3D6;
+  --accent:#0F6B5C; --accent-2:#0A4F44; --accent-soft:#E5F2EE;
+  --bg:#F3F6F5; --card:#fff; --ink:#122E28; --muted:#566A70; --line:#DCE5E2;
   --ok:#047857; --ok-soft:#ECFDF5; --bad:#B91C1C; --bad-soft:#FEF2F2; --warn:#B45309; --warn-soft:#FFFBEB;
-  --pink:#E4572E; --teal:#0F766E; --gold:#F5B800;
-  --font:'Tajawal','IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+  --pink:#B7893A; --teal:#0F6B5C; --gold:#B7893A;
+  --font:'IBM Plex Sans Arabic','IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.9;font-size:clamp(16px,1.15vw + 11px,21px);direction:rtl;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.9;font-weight:500;font-size:clamp(18px,1.2vw + 12px,23px);direction:rtl;overflow:hidden}
 button{font-family:inherit;cursor:pointer}
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
 /* top bar */
 .top{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line);flex-shrink:0}
 .top .brand{font-weight:800;color:var(--accent);font-size:.95em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
 .top .grow{flex:1}
-.pts{background:linear-gradient(135deg,#F5B800,#F59E0B);color:#4A3200;font-weight:800;border-radius:999px;padding:5px 16px;font-size:.9em;white-space:nowrap;transition:transform .2s}
+.pts{background:linear-gradient(135deg,#B7893A,#8A6420);color:#fff;font-weight:800;border-radius:999px;padding:5px 16px;font-size:.9em;white-space:nowrap;transition:transform .2s}
 .pts.pop{transform:scale(1.18)}
 .ibtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;color:var(--ink);font-size:.85em}
 .ibtn:hover{background:var(--accent-soft);border-color:var(--accent)}
@@ -47,7 +47,7 @@ p{margin-bottom:10px}
 .nbtn[disabled]{opacity:.35;cursor:default}
 .count{font-size:.85em;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 14px}
 /* cover */
-.cover{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;color:#fff;border-radius:24px;padding:clamp(24px,5vw,70px);background:linear-gradient(135deg,var(--accent-2),#5B21B6 70%,var(--pink));position:relative;overflow:hidden;margin-top:6px}
+.cover{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;color:#fff;border-radius:24px;padding:clamp(24px,5vw,70px);background:linear-gradient(135deg,var(--accent-2),#0F6B5C 70%,var(--pink));position:relative;overflow:hidden;margin-top:6px}
 .cover::after{content:"";position:absolute;left:-80px;bottom:-80px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
 .cover .unit{font-size:.95em;opacity:.85}
 .cover h1{font-size:clamp(30px,5vw,60px);line-height:1.35;font-weight:800}
@@ -60,7 +60,7 @@ p{margin-bottom:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(27,29,58,.04),0 12px 24px -18px rgba(27,29,58,.25)}
 .card .ic{font-size:1.7em;line-height:1.3}
 .card h4{font-size:1.05em;font-weight:800;margin:2px 0 4px;color:var(--accent-2)}
-.card p{font-size:.92em;color:#3d4062;margin:0}
+.card p{font-size:.92em;color:#3D625B;margin:0}
 .card.col{border-top:5px solid var(--c,var(--accent))}
 .flip{perspective:900px;cursor:pointer;min-height:150px}
 .flip .in{position:relative;width:100%;height:100%;min-height:150px;transition:transform .5s;transform-style:preserve-3d}
@@ -73,7 +73,7 @@ p{margin-bottom:10px}
 /* notes */
 .note{border-radius:14px;padding:10px 16px;margin:12px 0;font-size:.92em;border-inline-start:6px solid var(--accent);background:var(--accent-soft)}
 .note b.h{display:block;color:var(--accent-2);margin-bottom:2px}
-.note.hist{background:#FDF2F8;border-color:var(--pink)}.note.hist b.h{color:var(--pink)}
+.note.hist{background:#F3FCFA;border-color:var(--pink)}.note.hist b.h{color:var(--pink)}
 .note.info{background:#ECFEFF;border-color:#0E7490}.note.info b.h{color:#0E7490}
 .note.tip{background:var(--warn-soft);border-color:var(--warn)}.note.tip b.h{color:var(--warn)}
 ul.l{list-style:none}ul.l li{position:relative;padding-inline-start:26px;margin-bottom:6px}
@@ -156,9 +156,9 @@ table.t td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:cente
 
 /* ===== Modern theme v2 ===== */
 :root{
-  --font:'IBM Plex Sans Arabic','Readex Pro','Tajawal','Segoe UI',Tahoma,sans-serif;
-  --font-d:'Readex Pro','IBM Plex Sans Arabic','Tajawal',sans-serif;
-  --bg:#F7F4EC; --line:#E8E3D6; --r:24px;
+  --font:'IBM Plex Sans Arabic','IBM Plex Sans Arabic','IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+  --font-d:'IBM Plex Sans Arabic','IBM Plex Sans Arabic','IBM Plex Sans Arabic',sans-serif;
+  --bg:#F3F6F5; --line:#DCE5E2; --r:24px;
   --sh:0 1px 2px rgba(30,27,75,.05),0 18px 40px -22px rgba(30,27,75,.35);
 }
 body{background:
@@ -169,17 +169,17 @@ h2.t{font-weight:700;letter-spacing:-.2px}
 .top{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top .brand{display:flex;align-items:center;gap:8px}
 .top .brand::before{content:"";width:12px;height:12px;border-radius:5px;background:linear-gradient(135deg,var(--accent),var(--pink));display:inline-block;transform:rotate(12deg)}
-.pts{box-shadow:0 8px 18px -10px #F59E0B;font-weight:700}
+.pts{box-shadow:0 8px 18px -10px #8A6420;font-weight:700}
 .ibtn{border-radius:12px;background:#fff}
 .bar{height:5px;background:transparent}
 .bar>i{border-radius:0 6px 6px 0}
 .kicker{background:linear-gradient(135deg,var(--accent-soft),#fff);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);font-weight:600}
 .kicker::before{content:"●";font-size:.6em;margin-inline-end:6px;vertical-align:middle}
 .nbtn,.btn,.startbtn{border-radius:999px;font-weight:600;letter-spacing:.2px;transition:transform .15s,box-shadow .15s}
-.nbtn{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#E4572E));box-shadow:0 14px 24px -14px var(--accent)}
+.nbtn{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#B7893A));box-shadow:0 14px 24px -14px var(--accent)}
 .nbtn:hover:not([disabled]),.btn:hover,.startbtn:hover{transform:translateY(-2px)}
 .nbtn.alt{background:#fff}
-.btn{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#E4572E))}
+.btn{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#B7893A))}
 .btn.ghost{background:#fff}
 .count{box-shadow:var(--sh)}
 /* cover */
@@ -203,7 +203,7 @@ h2.t{font-weight:700;letter-spacing:-.2px}
  background:linear-gradient(145deg,color-mix(in srgb,var(--c,var(--accent)) 22%,#fff),color-mix(in srgb,var(--c,var(--accent)) 8%,#fff));
  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c,var(--accent)) 28%,transparent),0 10px 18px -12px var(--c,var(--accent))}
 .card h4{font-weight:700;color:var(--c,var(--accent-2));font-size:1.08em}
-.card p{color:#454a6d}
+.card p{color:#456D65}
 /* flip */
 .flip .f,.flip .b{border-radius:var(--r)}
 .flip .f{background:
@@ -216,7 +216,7 @@ h2.t{font-weight:700;letter-spacing:-.2px}
 .flip:hover .in{filter:saturate(1.1)}
 /* notes */
 .note{border-radius:18px;border-inline-start-width:0;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);position:relative;padding:12px 18px}
-.note.hist{border-color:#F9A8D4}.note.info{border-color:#67E8F9}.note.tip{border-color:#FCD34D}
+.note.hist{border-color:#E9D3A3}.note.info{border-color:#67E8F9}.note.tip{border-color:#FCD34D}
 .note b.h{font-family:var(--font-d);font-weight:700}
 ul.l li::before{content:"";width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,var(--accent),var(--pink));transform:rotate(45deg);top:.6em;font-size:0}
 /* quiz */
@@ -232,7 +232,7 @@ ul.l li::before{content:"";width:9px;height:9px;border-radius:3px;background:lin
 .tl b{font-family:var(--font-d)}
 table.t{box-shadow:var(--sh);border-radius:18px}
 table.t th{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
-.cert{border-radius:28px;border:2px solid var(--gold);outline:6px solid #FEF3C7;outline-offset:-14px;background:linear-gradient(180deg,#FFFDF5,#fff)}
+.cert{border-radius:28px;border:2px solid var(--gold);outline:6px solid #FEF3C7;outline-offset:-14px;background:linear-gradient(180deg,#FBF8F0,#fff)}
 .menu{border-radius:20px;backdrop-filter:blur(14px);background:rgba(255,255,255,.95)}
 .pickname{border-radius:28px;font-family:var(--font-d);background:linear-gradient(135deg,var(--accent-soft),#fff)}
 .glos div{border-radius:14px}
@@ -240,7 +240,7 @@ table.t th{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 /* ===== tiles + story ===== */
 .tiles{gap:16px}
 .tile{position:relative;border:none;text-align:center;color:#fff;border-radius:26px;padding:26px 16px 18px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;overflow:hidden;
- background:radial-gradient(160px 130px at 90% 0%,rgba(255,255,255,.28),transparent 70%),linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 60%,#10202A));box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+ background:radial-gradient(160px 130px at 90% 0%,rgba(255,255,255,.28),transparent 70%),linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 60%,#102A25));box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
 .tile:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 30px 40px -22px var(--c)}
 .tile .ic{width:76px;height:76px;display:grid;place-items:center;border-radius:26px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);font-size:2.2em;margin-bottom:6px}
 .tile b{font-family:var(--font-d);font-weight:700;font-size:1.08em;line-height:1.5}
@@ -267,7 +267,7 @@ table.t th{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 .sdots i{width:34px;height:6px;border-radius:6px;background:rgba(255,255,255,.2);transition:.3s}
 .sdots i.done{background:var(--c)}.sdots i.cur{background:#fff;width:54px}
 .sact{display:flex;gap:12px;justify-content:center}
-.sbtn{border:none;border-radius:999px;padding:11px 34px;font-weight:700;font-size:1em;font-family:var(--font-d);background:#fff;color:#10202A}
+.sbtn{border:none;border-radius:999px;padding:11px 34px;font-weight:700;font-size:1em;font-family:var(--font-d);background:#fff;color:#102A25}
 .sbtn.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
 
 /* ===== master-detail cards ===== */
@@ -282,14 +282,14 @@ table.t th{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 .mi .ck{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.7em;font-weight:800;background:var(--line);color:transparent}
 .mi.seen .ck{background:var(--c);color:#fff}
 .mi:hover{transform:translateX(-4px)}
-.mi.on{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 65%,#10202A));color:#fff;border-color:transparent;transform:translateX(-8px);box-shadow:0 22px 34px -20px var(--c)}
+.mi.on{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 65%,#102A25));color:#fff;border-color:transparent;transform:translateX(-8px);box-shadow:0 22px 34px -20px var(--c)}
 .mi.on .ic{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
 .mi.on .mt small{color:rgba(255,255,255,.8)}.mi.on.seen .ck{background:#fff;color:var(--c)}
 .mpanel{background:#fff;border:1px solid var(--line);border-radius:28px;padding:clamp(16px,2.4vw,30px);box-shadow:var(--sh);min-height:320px;position:relative;overflow:hidden}
 .mpanel::before{content:"";position:absolute;top:0;inset-inline:0;height:6px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 30%,#fff))}
 .mpanel::after{content:"";position:absolute;top:-70px;inset-inline-start:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%);pointer-events:none}
 .mh{display:flex;align-items:center;gap:16px;margin-bottom:16px;position:relative}
-.mh .ic{width:68px;height:68px;display:grid;place-items:center;font-size:2em;border-radius:22px;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 60%,#10202A));box-shadow:0 16px 26px -14px var(--c);animation:bob 3.5s ease-in-out infinite}
+.mh .ic{width:68px;height:68px;display:grid;place-items:center;font-size:2em;border-radius:22px;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 60%,#102A25));box-shadow:0 16px 26px -14px var(--c);animation:bob 3.5s ease-in-out infinite}
 .mh h3{margin:0;font-family:var(--font-d);font-weight:800;font-size:1.35em;color:var(--ink)}
 .mh small{color:var(--muted);direction:ltr;display:block;text-align:start}
 .mls{display:flex;flex-direction:column;gap:10px;position:relative}
@@ -335,10 +335,10 @@ ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:auto
 .mm-b li{background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:999px;padding:4px 11px;font-size:.88em;animation:mmup .5s ease both;animation-delay:var(--d)}
 @keyframes mmpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes mmup{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-pre.code{direction:ltr;text-align:left;background:#1e2a33;color:#e8f1f2;border-radius:14px;padding:14px 18px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95em;line-height:1.7;overflow:auto;margin:10px 0;white-space:pre-wrap}
-pre.code .s{color:#8fe3a0}pre.code .k{color:#ff9bd0}pre.code .c{color:#8aa0ad}
-.out{direction:rtl;background:#e6f4ff;border:1px solid #b9dcf5;border-radius:12px;padding:10px 14px;margin:6px 0 12px;font-family:inherit}
-.out:before{content:"الناتج: ";font-weight:700;color:#1F6FB2}
+pre.code{direction:ltr;text-align:left;background:#1E332F;color:#e8f1f2;border-radius:14px;padding:14px 18px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95em;line-height:1.7;overflow:auto;margin:10px 0;white-space:pre-wrap}
+pre.code .s{color:#8fe3a0}pre.code .k{color:#AEECE0}pre.code .c{color:#8aa0ad}
+.out{direction:rtl;background:#EBFAF7;border:1px solid #BEF0E6;border-radius:12px;padding:10px 14px;margin:6px 0 12px;font-family:inherit}
+.out:before{content:"الناتج: ";font-weight:700;color:#28A98F}
 
 .mm-t{width:100%;margin-top:22px;background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.4));border:1.5px dashed var(--accent);border-radius:18px;padding:12px 16px}
 .mm-t h4{margin:0 0 8px;color:var(--accent)}.mm-t div{display:flex;flex-wrap:wrap;gap:8px}
@@ -370,23 +370,23 @@ pre.code .s{color:#8fe3a0}pre.code .k{color:#ff9bd0}pre.code .c{color:#8aa0ad}
 .g2body ol.steps{margin:12px 0}
 @media(max-width:860px){.g2st{grid-template-columns:1fr}.g2vis{position:relative;display:flex;align-items:center;gap:14px;padding:14px 18px;text-align:start}.g2ic{font-size:46px}.g2no,.g2lb{margin:0}}
 
-:root{--accent:#2F6FD6;--accent-2:#1B2F6B;--accent-soft:#E6EEFB}
+:root{--accent:#0F6B5C;--accent-2:#0A4F44;--accent-soft:#E5F2EE}
 
 
 
 /* ===== نمط المستويات الملوّنة ===== */
-:root{--font:'Tajawal','IBM Plex Sans Arabic',sans-serif;--font-d:'Cairo','Tajawal',sans-serif;--navy:#1B2F6B}
+:root{--font:'IBM Plex Sans Arabic','IBM Plex Sans Arabic',sans-serif;--font-d:'IBM Plex Sans Arabic','IBM Plex Sans Arabic',sans-serif;--navy:#0A4F44}
 body{font-family:var(--font)}
-.sttl{display:block;width:fit-content;max-width:100%;background:linear-gradient(135deg,#1B2F6B,#2A4BA0);color:#fff;border-radius:22px;padding:6px 26px;border:3px solid #fff;outline:2px solid #1B2F6B;box-shadow:0 12px 24px -14px rgba(27,47,107,.8);font-family:var(--font-d);font-weight:900}
-.kicker{background:#fff!important;color:var(--navy)!important;border:1.5px solid #B9D1F1!important;border-radius:14px 14px 14px 4px!important;padding:2px 20px!important;font-family:var(--font-d);font-weight:800!important}
+.sttl{display:block;width:fit-content;max-width:100%;background:linear-gradient(135deg,#0A4F44,#2AA088);color:#fff;border-radius:22px;padding:6px 26px;border:3px solid #fff;outline:2px solid #0A4F44;box-shadow:0 12px 24px -14px rgba(27,47,107,.8);font-family:var(--font-d);font-weight:900}
+.kicker{background:#fff!important;color:var(--navy)!important;border:1.5px solid #BBEFE5!important;border-radius:14px 14px 14px 4px!important;padding:2px 20px!important;font-family:var(--font-d);font-weight:800!important}
 .card{--c:#27A15B;border:2.5px solid var(--c)!important;border-radius:24px!important;background:color-mix(in srgb,var(--c) 5%,#fff)!important;box-shadow:0 16px 30px -24px var(--c)!important}
-.card:nth-child(4n+2){--c:#EE8A2B}.card:nth-child(4n+3){--c:#6B43C9}.card:nth-child(4n+4){--c:#2F6FD6}
+.card:nth-child(4n+2){--c:#B7893A}.card:nth-child(4n+3){--c:#2A5D84}.card:nth-child(4n+4){--c:#0F6B5C}
 .card h3,.card .ctitle{font-family:var(--font-d);font-weight:800;color:var(--c)}
-.opt{border-radius:999px!important;border:2px solid #C7D3EA!important;font-weight:700}
+.opt{border-radius:999px!important;border:2px solid #C9D6D2!important;font-weight:700}
 .opt:hover:not(:disabled){border-color:var(--accent)!important;transform:translateY(-2px)}
 .btn{border-radius:999px!important;font-family:var(--font-d)}
 .panel{border:2.5px solid var(--accent)!important;border-radius:24px!important}
-.top{background:linear-gradient(120deg,#DCEBFC,#F6FAFF 60%,#D3E5FA)!important}
+.top{background:linear-gradient(120deg,#DCE9E5,#F8FBFA 60%,#D3E4DF)!important}
 .brand{font-family:var(--font-d);font-weight:800;color:var(--navy)}
 
 .by{font-size:12px;opacity:.75;margin-inline-start:12px;white-space:nowrap}@media(max-width:820px){.by{display:none}}</style>
@@ -401,7 +401,7 @@ body{font-family:var(--font)}
 </div>
 <div class="menu" id="menu"></div>
 <script src="../config.js" onerror="void 0"></script><script src="config.js" onerror="void 0"></script>
-<script>window.LESSON={"id": "g2u3l4", "title": "الدرس الرابع: الشروط المتداخلة", "slides": [{"type": "cover", "unit": "الوحدة الثالثة: البرمجة مع بايثون · المهارات الرقمية · الصف الثاني المتوسط", "title": "الدرس الرابع: الشروط المتداخلة", "sub": "التداخل وجملة if المتداخلة", "tags": ["Nesting", "if داخل if", "and"], "menu": "الغلاف"}, {"type": "rules", "kicker": "قبل أن نبدأ", "title": "قواعد الحصة", "menu": "قواعد الحصة", "items": [["🤫", "أستمع جيداً عندما يتحدث المعلم أو زميلي."], ["🙋", "أرفع يدي قبل أن أتحدث أو أجيب."], ["🤝", "أتعاون مع مجموعتي وأحترم رأي الآخرين."], ["🧹", "أحافظ على نظافة المعمل وعلى الأجهزة."]]}, {"type": "cards", "kicker": "أهداف التعلم", "title": "ماذا سنتعلم اليوم؟", "menu": "الأهداف", "items": [{"icon": "↳", "title": "التداخل", "text": "أفهم معنى التداخل.", "color": "#0E7C7B"}, {"icon": "📝", "title": "الكتابة", "text": "أكتب if متداخلة بمسافات صحيحة.", "color": "#E4572E"}, {"icon": "🔁", "title": "البدائل", "text": "أستبدل التداخل بـ and عند اللزوم.", "color": "#D98E04"}, {"icon": "🧪", "title": "التتبع", "text": "أتتبع تنفيذ الجمل المتداخلة.", "color": "#1F6FB2"}]}, {"type": "html", "kicker": "المحطة 1", "title": "ما التداخل (Nesting)؟", "menu": "ما التداخل (Nesting)؟", "html": "<div class=\"g2st\" style=\"--accent:#2F6FD6;--accent-2:#1B2F6B;--accent-soft:#E6EEFB\"><aside class=\"g2vis\"><div class=\"g2ic\">↳</div><div class=\"g2no\">المحطة 1 من 4</div><div class=\"g2lb\">ما التداخل (Nesting)؟</div></aside><div class=\"g2body\"><p class=\"g2lead\"><b>التداخل</b> أن نضع جملة شرطية داخل جملة شرطية أخرى. تُفحص الداخلية فقط إذا تحقق شرط الخارجية. نحتاجه عندما يعتمد القرار الثاني على القرار الأول.</p><p>مثال في الحياة: إذا كان الجو ماطراً فهل معك مظلة؟ إن نعم فاخرج، وإن لا فابقَ.</p></div></div>"}, {"type": "quiz", "kicker": "أسئلة المحطة", "title": "اختبر نفسك قبل أن تكمل", "menu": "أسئلة المحطة", "points": 5, "questions": [{"q": "التداخل يعني:", "options": ["دالتين", "حلقتين متتاليتين", "ملفين", "جملة شرطية داخل جملة شرطية"], "answer": 3, "why": "جملة داخل جملة."}]}, {"type": "html", "kicker": "المحطة 2", "title": "الجملة الشرطية if المتداخلة", "menu": "الجملة الشرطية if المتداخلة", "html": "<div class=\"g2st\" style=\"--accent:#0F9D8A;--accent-2:#0B5E63;--accent-soft:#E3F7F3\"><aside class=\"g2vis\"><div class=\"g2ic\">📝</div><div class=\"g2no\">المحطة 2 من 4</div><div class=\"g2lb\">الجملة الشرطية if المتداخلة</div></aside><div class=\"g2body\"><p class=\"g2lead\">الصيغة وأمثلة:</p><pre class=\"code\" dir=\"ltr\" style=\"text-align:left\">age = 20\nhas_id = True\nif age &gt;= 18:\n    if has_id:\n        print(&quot;اسمح بالدخول&quot;)\n    else:\n        print(&quot;أحضر الهوية&quot;)\nelse:\n    print(&quot;غير مسموح&quot;)</pre><div class=\"out\" dir=\"ltr\" style=\"text-align:left\">اسمح بالدخول</div><p>لاحظ زيادة المسافة البادئة مع كل مستوى جديد.</p></div></div>"}, {"type": "quiz", "kicker": "أسئلة المحطة", "title": "اختبر نفسك قبل أن تكمل", "menu": "أسئلة المحطة", "points": 5, "questions": [{"q": "تُنفّذ الجملة الداخلية فقط إذا:", "options": ["تحقق شرط الخارجية", "لم يوجد شرط", "كان العدد زوجياً", "فشل شرط الخارجية"], "answer": 0, "why": "إذا تحقق شرط الخارجية."}, {"q": "يزداد مقدار المسافة البادئة مع كل:", "options": ["تعليق", "متغير", "مستوى تداخل جديد", "سطر"], "answer": 2, "why": "مستوى تداخل."}]}, {"type": "html", "kicker": "المحطة 3", "title": "بديل التداخل: and", "menu": "بديل التداخل: and", "html": "<div class=\"g2st\" style=\"--accent:#7A4FD6;--accent-2:#4A2B9C;--accent-soft:#EFE8FC\"><aside class=\"g2vis\"><div class=\"g2ic\">🔁</div><div class=\"g2no\">المحطة 3 من 4</div><div class=\"g2lb\">بديل التداخل: and</div></aside><div class=\"g2body\"><p class=\"g2lead\">كثيراً ما نستبدل التداخل بشرط واحد باستخدام <b>and</b>:</p><pre class=\"code\" dir=\"ltr\" style=\"text-align:left\">if age &gt;= 18 and has_id:\n    print(&quot;اسمح بالدخول&quot;)</pre><p>لكن التداخل أفضل عندما نريد <b>رسائل مختلفة</b> لكل حالة.</p></div></div>"}, {"type": "quiz", "kicker": "أسئلة المحطة", "title": "اختبر نفسك قبل أن تكمل", "menu": "أسئلة المحطة", "points": 5, "questions": [{"q": "يمكن دمج شرطين متتاليين في شرط واحد باستخدام:", "options": ["for", "and", "def", "else"], "answer": 1, "why": "and."}]}, {"type": "html", "kicker": "المحطة 4", "title": "مثال: الأعداد والتقدير", "menu": "مثال: الأعداد والتقدير", "html": "<div class=\"g2st\" style=\"--accent:#E8762B;--accent-2:#B04A0F;--accent-soft:#FDEEDF\"><aside class=\"g2vis\"><div class=\"g2ic\">🧪</div><div class=\"g2no\">المحطة 4 من 4</div><div class=\"g2lb\">مثال: الأعداد والتقدير</div></aside><div class=\"g2body\"><p class=\"g2lead\">برنامج يفحص عدداً: إذا كان موجباً فهل هو زوجي؟</p><pre class=\"code\" dir=\"ltr\" style=\"text-align:left\">n = int(input(&quot;n: &quot;))\nif n &gt; 0:\n    if n % 2 == 0:\n    \tprint(&quot;موجب زوجي&quot;)\n    else:\n        print(&quot;موجب فردي&quot;)\nelse:\n    print(&quot;ليس موجباً&quot;)</pre><div class=\"out\" dir=\"ltr\" style=\"text-align:left\">n: 6<br>موجب زوجي</div></div></div>"}, {"type": "quiz", "kicker": "أسئلة المحطة", "title": "اختبر نفسك قبل أن تكمل", "menu": "أسئلة المحطة", "points": 5, "questions": [{"q": "إذا أدخل المستخدم 0 في المثال السابق فالناتج:", "options": ["ليس موجباً", "خطأ", "موجب زوجي", "موجب فردي"], "answer": 0, "why": "0 ليس موجباً."}]}, {"type": "quiz", "kicker": "تقويم الدرس", "title": "أسئلة شاملة لكل محتويات الدرس", "menu": "تقويم الدرس (10 سؤالاً)", "points": 5, "questions": [{"q": "أي مما يلي يمثل جملة if متداخلة؟", "options": ["else بدون if", "if بعد if بنفس المستوى", "for داخل def", "if داخل if"], "answer": 3, "why": "التداخل."}, {"q": "ما ناتج a=5,b=2: if a>3: if b>3: print('X') else: print('Y')", "options": ["لا شيء", "Y", "X", "خطأ"], "answer": 1, "why": "a>3 صحيح، b>3 خاطئ فتنفذ else الداخلية."}, {"q": "نستخدم التداخل عندما:", "options": ["نريد استيراد مكتبة", "نريد طباعة فقط", "يعتمد قرار على قرار سابق", "نريد تكراراً"], "answer": 2, "why": "اعتماد القرار."}, {"q": "الجملة الداخلية تُكتب:", "options": ["بلا مسافة", "بمسافة بادئة أكبر", "بعد else فقط", "على السطر نفسه"], "answer": 1, "why": "مسافة أكبر."}, {"q": "أيهما يعادل التداخل البسيط (بلا رسائل مختلفة)؟", "options": ["شرط واحد مع and", "elif فقط", "not فقط", "or"], "answer": 0, "why": "and."}, {"q": "لو لم يتحقق شرط الخارجية فإن الداخلية:", "options": ["تُحذف من الملف", "تعطي خطأً", "تُفحص", "لا تُفحص"], "answer": 3, "why": "لا تُفحص."}, {"q": "في if x>0: if x<10: print('A') ناتج x=5:", "options": ["5", "لا شيء", "A", "خطأ"], "answer": 2, "why": "الشرطان صحيحان."}, {"q": "في المثال نفسه ناتج x=20:", "options": ["A", "خطأ", "20", "لا شيء"], "answer": 3, "why": "الداخلي خاطئ ولا else."}, {"q": "تصحيح الخطأ المحتمل في التداخل يكون بمراجعة:", "options": ["حجم الشاشة", "لون الخط", "المسافات البادئة", "اسم الملف فقط"], "answer": 2, "why": "المسافات."}, {"q": "أي الأمثلة يحتاج تداخلاً؟", "options": ["كرر الطباعة 5 مرات", "إذا كان الطالب ناجحاً فهل درجته فوق 90؟", "اطبع اسمك", "اجمع عددين"], "answer": 1, "why": "قرار يعتمد على قرار."}]}, {"type": "match", "kicker": "تدريب ختامي", "title": "تدريب ١: تتبع التنفيذ", "menu": "تدريب ١: تتبع التنفيذ", "prompt": "x=15: if x>10: (if x%2==0: 'A' else 'B') else 'C'", "rows": [{"label": "الناتج", "options": ["A", "B", "C"], "ok": 1}]}, {"type": "sort", "kicker": "تدريب ختامي", "title": "تدريب ٢: تداخل أم لا؟", "menu": "تدريب ٢: تداخل أم لا؟", "prompt": "صنّف الكود:", "cats": [{"id": "n", "label": "↳ تداخل", "color": "#2F6FD6"}, {"id": "f", "label": "▭ ليس تداخلاً", "color": "#EE8A2B"}], "items": [{"text": "if داخل if", "cat": "n", "why": "تداخل."}, {"text": "if ثم else", "cat": "f", "why": "هذا ليس تداخلاً."}, {"text": "if داخل else", "cat": "n", "why": "تداخل."}, {"text": "if ثم elif متتاليان", "cat": "f", "why": "بنفس المستوى."}]}, {"type": "discuss", "kicker": "تدريب ختامي", "title": "نشاط جماعي", "menu": "نشاط جماعي", "intro": "ناقش مع مجموعتك ثم قارن إجابتك بالنموذجية.", "questions": [{"q": "متى نفضل and على التداخل؟", "a": "عندما يكفي شرط مركب واحد دون الحاجة لرسائل مختلفة لكل حالة."}, {"q": "لماذا تزداد المسافة البادئة في التداخل؟", "a": "لأنها تبين الجملة التابعة لكل شرط وتحدد مستوى كل قرار."}]}, {"type": "reflect", "kicker": "تأمّل", "title": "سؤال أخير", "menu": "تأمّل", "q": "اكتب جملة واحدة تلخّص أهم معلومة تعلمتها اليوم، وسؤالاً واحداً ما زال في ذهنك."}, {"type": "map", "center": {"icon": "↳", "title": "الشروط المتداخلة", "sub": "الصف الثاني · الوحدة 3"}, "branches": [{"icon": "↳", "title": "التداخل", "kids": ["if داخل if", "اعتماد قرار على قرار"], "color": "#0E7C7B"}, {"icon": "↦", "title": "المسافات", "kids": ["مستوى جديد = مسافة أكبر"], "color": "#E4572E"}, {"icon": "🔁", "title": "البدائل", "kids": ["and", "شرط واحد مركب"], "color": "#6B43C9"}], "kicker": "ملخص الدرس", "title": "ملخص الدرس: خريطة المفاهيم", "menu": "الملخص (خريطة مفاهيم)", "terms": [["Nesting", "تداخل"], ["Nested if", "شرط متداخل"], ["Indentation", "مسافة بادئة"]]}], "accent": ["#2F6FD6", "#1B2F6B", "#E6EEFB"]};window.IMG={};</script>
+<script>window.LESSON={"id": "g2u3l4", "title": "الدرس الرابع: الشروط المتداخلة", "slides": [{"type": "cover", "unit": "الوحدة الثالثة: البرمجة مع بايثون · المهارات الرقمية · الصف الثاني المتوسط", "title": "الدرس الرابع: الشروط المتداخلة", "sub": "التداخل وجملة if المتداخلة", "tags": ["Nesting", "if داخل if", "and"], "menu": "الغلاف"}, {"type": "rules", "kicker": "قبل أن نبدأ", "title": "قواعد الحصة", "menu": "قواعد الحصة", "items": [["🤫", "أستمع جيداً عندما يتحدث المعلم أو زميلي."], ["🙋", "أرفع يدي قبل أن أتحدث أو أجيب."], ["🤝", "أتعاون مع مجموعتي وأحترم رأي الآخرين."], ["🧹", "أحافظ على نظافة المعمل وعلى الأجهزة."]]}, {"type": "cards", "kicker": "أهداف التعلم", "title": "ماذا سنتعلم اليوم؟", "menu": "الأهداف", "items": [{"icon": "↳", "title": "التداخل", "text": "أفهم معنى التداخل.", "color": "#0F6B5C"}, {"icon": "📝", "title": "الكتابة", "text": "أكتب if متداخلة بمسافات صحيحة.", "color": "#B7893A"}, {"icon": "🔁", "title": "البدائل", "text": "أستبدل التداخل بـ and عند اللزوم.", "color": "#D98E04"}, {"icon": "🧪", "title": "التتبع", "text": "أتتبع تنفيذ الجمل المتداخلة.", "color": "#28A98F"}]}, {"type": "html", "kicker": "المحطة 1", "title": "ما التداخل (Nesting)؟", "menu": "ما التداخل (Nesting)؟", "html": "<div class=\"g2st\" style=\"--accent:#0F6B5C;--accent-2:#0A4F44;--accent-soft:#E5F2EE\"><aside class=\"g2vis\"><div class=\"g2ic\">↳</div><div class=\"g2no\">المحطة 1 من 4</div><div class=\"g2lb\">ما التداخل (Nesting)؟</div></aside><div class=\"g2body\"><p class=\"g2lead\"><b>التداخل</b> أن نضع جملة شرطية داخل جملة شرطية أخرى. تُفحص الداخلية فقط إذا تحقق شرط الخارجية. نحتاجه عندما يعتمد القرار الثاني على القرار الأول.</p><p>مثال في الحياة: إذا كان الجو ماطراً فهل معك مظلة؟ إن نعم فاخرج، وإن لا فابقَ.</p></div></div>"}, {"type": "quiz", "kicker": "أسئلة المحطة", "title": "اختبر نفسك قبل أن تكمل", "menu": "أسئلة المحطة", "points": 5, "questions": [{"q": "التداخل يعني:", "options": ["دالتين", "حلقتين متتاليتين", "ملفين", "جملة شرطية داخل جملة شرطية"], "answer": 3, "why": "جملة داخل جملة."}]}, {"type": "html", "kicker": "المحطة 2", "title": "الجملة الشرطية if المتداخلة", "menu": "الجملة الشرطية if المتداخلة", "html": "<div class=\"g2st\" style=\"--accent:#2A5D84;--accent-2:#1B3F5E;--accent-soft:#E3EEF5\"><aside class=\"g2vis\"><div class=\"g2ic\">📝</div><div class=\"g2no\">المحطة 2 من 4</div><div class=\"g2lb\">الجملة الشرطية if المتداخلة</div></aside><div class=\"g2body\"><p class=\"g2lead\">الصيغة وأمثلة:</p><pre class=\"code\" dir=\"ltr\" style=\"text-align:left\">age = 20\nhas_id = True\nif age &gt;= 18:\n    if has_id:\n        print(&quot;اسمح بالدخول&quot;)\n    else:\n        print(&quot;أحضر الهوية&quot;)\nelse:\n    print(&quot;غير مسموح&quot;)</pre><div class=\"out\" dir=\"ltr\" style=\"text-align:left\">اسمح بالدخول</div><p>لاحظ زيادة المسافة البادئة مع كل مستوى جديد.</p></div></div>"}, {"type": "quiz", "kicker": "أسئلة المحطة", "title": "اختبر نفسك قبل أن تكمل", "menu": "أسئلة المحطة", "points": 5, "questions": [{"q": "تُنفّذ الجملة الداخلية فقط إذا:", "options": ["تحقق شرط الخارجية", "لم يوجد شرط", "كان العدد زوجياً", "فشل شرط الخارجية"], "answer": 0, "why": "إذا تحقق شرط الخارجية."}, {"q": "يزداد مقدار المسافة البادئة مع كل:", "options": ["تعليق", "متغير", "مستوى تداخل جديد", "سطر"], "answer": 2, "why": "مستوى تداخل."}]}, {"type": "html", "kicker": "المحطة 3", "title": "بديل التداخل: and", "menu": "بديل التداخل: and", "html": "<div class=\"g2st\" style=\"--accent:#B7893A;--accent-2:#8A6420;--accent-soft:#F6EBD3\"><aside class=\"g2vis\"><div class=\"g2ic\">🔁</div><div class=\"g2no\">المحطة 3 من 4</div><div class=\"g2lb\">بديل التداخل: and</div></aside><div class=\"g2body\"><p class=\"g2lead\">كثيراً ما نستبدل التداخل بشرط واحد باستخدام <b>and</b>:</p><pre class=\"code\" dir=\"ltr\" style=\"text-align:left\">if age &gt;= 18 and has_id:\n    print(&quot;اسمح بالدخول&quot;)</pre><p>لكن التداخل أفضل عندما نريد <b>رسائل مختلفة</b> لكل حالة.</p></div></div>"}, {"type": "quiz", "kicker": "أسئلة المحطة", "title": "اختبر نفسك قبل أن تكمل", "menu": "أسئلة المحطة", "points": 5, "questions": [{"q": "يمكن دمج شرطين متتاليين في شرط واحد باستخدام:", "options": ["for", "and", "def", "else"], "answer": 1, "why": "and."}]}, {"type": "html", "kicker": "المحطة 4", "title": "مثال: الأعداد والتقدير", "menu": "مثال: الأعداد والتقدير", "html": "<div class=\"g2st\" style=\"--accent:#2E7D5B;--accent-2:#1D5740;--accent-soft:#E3F1EA\"><aside class=\"g2vis\"><div class=\"g2ic\">🧪</div><div class=\"g2no\">المحطة 4 من 4</div><div class=\"g2lb\">مثال: الأعداد والتقدير</div></aside><div class=\"g2body\"><p class=\"g2lead\">برنامج يفحص عدداً: إذا كان موجباً فهل هو زوجي؟</p><pre class=\"code\" dir=\"ltr\" style=\"text-align:left\">n = int(input(&quot;n: &quot;))\nif n &gt; 0:\n    if n % 2 == 0:\n    \tprint(&quot;موجب زوجي&quot;)\n    else:\n        print(&quot;موجب فردي&quot;)\nelse:\n    print(&quot;ليس موجباً&quot;)</pre><div class=\"out\" dir=\"ltr\" style=\"text-align:left\">n: 6<br>موجب زوجي</div></div></div>"}, {"type": "quiz", "kicker": "أسئلة المحطة", "title": "اختبر نفسك قبل أن تكمل", "menu": "أسئلة المحطة", "points": 5, "questions": [{"q": "إذا أدخل المستخدم 0 في المثال السابق فالناتج:", "options": ["ليس موجباً", "خطأ", "موجب زوجي", "موجب فردي"], "answer": 0, "why": "0 ليس موجباً."}]}, {"type": "quiz", "kicker": "تقويم الدرس", "title": "أسئلة شاملة لكل محتويات الدرس", "menu": "تقويم الدرس (10 سؤالاً)", "points": 5, "questions": [{"q": "أي مما يلي يمثل جملة if متداخلة؟", "options": ["else بدون if", "if بعد if بنفس المستوى", "for داخل def", "if داخل if"], "answer": 3, "why": "التداخل."}, {"q": "ما ناتج a=5,b=2: if a>3: if b>3: print('X') else: print('Y')", "options": ["لا شيء", "Y", "X", "خطأ"], "answer": 1, "why": "a>3 صحيح، b>3 خاطئ فتنفذ else الداخلية."}, {"q": "نستخدم التداخل عندما:", "options": ["نريد استيراد مكتبة", "نريد طباعة فقط", "يعتمد قرار على قرار سابق", "نريد تكراراً"], "answer": 2, "why": "اعتماد القرار."}, {"q": "الجملة الداخلية تُكتب:", "options": ["بلا مسافة", "بمسافة بادئة أكبر", "بعد else فقط", "على السطر نفسه"], "answer": 1, "why": "مسافة أكبر."}, {"q": "أيهما يعادل التداخل البسيط (بلا رسائل مختلفة)؟", "options": ["شرط واحد مع and", "elif فقط", "not فقط", "or"], "answer": 0, "why": "and."}, {"q": "لو لم يتحقق شرط الخارجية فإن الداخلية:", "options": ["تُحذف من الملف", "تعطي خطأً", "تُفحص", "لا تُفحص"], "answer": 3, "why": "لا تُفحص."}, {"q": "في if x>0: if x<10: print('A') ناتج x=5:", "options": ["5", "لا شيء", "A", "خطأ"], "answer": 2, "why": "الشرطان صحيحان."}, {"q": "في المثال نفسه ناتج x=20:", "options": ["A", "خطأ", "20", "لا شيء"], "answer": 3, "why": "الداخلي خاطئ ولا else."}, {"q": "تصحيح الخطأ المحتمل في التداخل يكون بمراجعة:", "options": ["حجم الشاشة", "لون الخط", "المسافات البادئة", "اسم الملف فقط"], "answer": 2, "why": "المسافات."}, {"q": "أي الأمثلة يحتاج تداخلاً؟", "options": ["كرر الطباعة 5 مرات", "إذا كان الطالب ناجحاً فهل درجته فوق 90؟", "اطبع اسمك", "اجمع عددين"], "answer": 1, "why": "قرار يعتمد على قرار."}]}, {"type": "match", "kicker": "تدريب ختامي", "title": "تدريب ١: تتبع التنفيذ", "menu": "تدريب ١: تتبع التنفيذ", "prompt": "x=15: if x>10: (if x%2==0: 'A' else 'B') else 'C'", "rows": [{"label": "الناتج", "options": ["A", "B", "C"], "ok": 1}]}, {"type": "sort", "kicker": "تدريب ختامي", "title": "تدريب ٢: تداخل أم لا؟", "menu": "تدريب ٢: تداخل أم لا؟", "prompt": "صنّف الكود:", "cats": [{"id": "n", "label": "↳ تداخل", "color": "#35D0B1"}, {"id": "f", "label": "▭ ليس تداخلاً", "color": "#B7893A"}], "items": [{"text": "if داخل if", "cat": "n", "why": "تداخل."}, {"text": "if ثم else", "cat": "f", "why": "هذا ليس تداخلاً."}, {"text": "if داخل else", "cat": "n", "why": "تداخل."}, {"text": "if ثم elif متتاليان", "cat": "f", "why": "بنفس المستوى."}]}, {"type": "discuss", "kicker": "تدريب ختامي", "title": "نشاط جماعي", "menu": "نشاط جماعي", "intro": "ناقش مع مجموعتك ثم قارن إجابتك بالنموذجية.", "questions": [{"q": "متى نفضل and على التداخل؟", "a": "عندما يكفي شرط مركب واحد دون الحاجة لرسائل مختلفة لكل حالة."}, {"q": "لماذا تزداد المسافة البادئة في التداخل؟", "a": "لأنها تبين الجملة التابعة لكل شرط وتحدد مستوى كل قرار."}]}, {"type": "reflect", "kicker": "تأمّل", "title": "سؤال أخير", "menu": "تأمّل", "q": "اكتب جملة واحدة تلخّص أهم معلومة تعلمتها اليوم، وسؤالاً واحداً ما زال في ذهنك."}, {"type": "map", "center": {"icon": "↳", "title": "الشروط المتداخلة", "sub": "الصف الثاني · الوحدة 3"}, "branches": [{"icon": "↳", "title": "التداخل", "kids": ["if داخل if", "اعتماد قرار على قرار"], "color": "#0E7C7B"}, {"icon": "↦", "title": "المسافات", "kids": ["مستوى جديد = مسافة أكبر"], "color": "#E4572E"}, {"icon": "🔁", "title": "البدائل", "kids": ["and", "شرط واحد مركب"], "color": "#43C9AE"}], "kicker": "ملخص الدرس", "title": "ملخص الدرس: خريطة المفاهيم", "menu": "الملخص (خريطة مفاهيم)", "terms": [["Nesting", "تداخل"], ["Nested if", "شرط متداخل"], ["Indentation", "مسافة بادئة"]]}], "accent": ["#0F6B5C", "#0A4F44", "#E5F2EE"]};window.IMG={};</script>
 <script>(function(){
 'use strict';
 var L=window.LESSON, slides=L.slides;
@@ -543,7 +543,7 @@ function splitSteps(h){
 }
 function openStory(c,tile,key){
   SD.steps=splitSteps(c.text);SD.i=0;SD.tile=tile;SD.key=key;
-  story.style.setProperty('--c',c.color||'#0E7C7B');
+  story.style.setProperty('--c',c.color||'#0F6B5C');
   story.querySelector('.sbig').innerHTML=c.icon||'';
   story.querySelector('.sttl').innerHTML=c.title;
   story.querySelector('.ssub').innerHTML=c.sub||'';
@@ -718,4 +718,4 @@ function reportLesson(){
 })();
 
 </script>
-<script src="../config.js"></script><script src="../gate.js" data-id="g2u3l4"></script></body></html>
+<script src="../config.js"></script><script src="../gate.js" data-id="g2u3l4"></script><script src="../ui.js"></script></body></html>

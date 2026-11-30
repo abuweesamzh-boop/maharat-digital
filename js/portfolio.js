@@ -41,7 +41,7 @@ async function loadPortfolioItems() {
   if (!data || data.length === 0) {
     listEl.innerHTML = `
       <div class="empty-state">
-        <div class="ico">📁</div>
+        <div class="ico"><i data-ic=folder></i></div>
         <div>ما فيه عناصر مضافة بعد — اضغط "إضافة عنصر" للبدء</div>
       </div>
     `;
@@ -55,8 +55,8 @@ async function loadPortfolioItems() {
         <div class="d">${item.category ? escapeHtml(item.category) + " · " : ""}${item.description ? escapeHtml(item.description) : ""}</div>
       </div>
       <div class="actions">
-        ${item.file_url ? `<a class="icon-btn" href="${item.file_url}" target="_blank" title="عرض الملف">👁️</a>` : ""}
-        <button class="icon-btn danger" onclick="deletePortfolioItem('${item.id}')" title="حذف">🗑️</button>
+        ${item.file_url ? `<a class="icon-btn" href="${item.file_url}" target="_blank" title="عرض الملف"><i data-ic=eye></i></a>` : ""}
+        <button class="icon-btn danger" onclick="deletePortfolioItem('${item.id}')" title="حذف"><i data-ic=trash-2></i></button>
       </div>
     </div>
   `).join("");

@@ -82,7 +82,7 @@ async function learnPullWorksheet(key, students, auto) {
   if (auto) {
     const m = document.getElementById("learnAutoMsg");
     if (n > 0) {
-      if (m) m.innerHTML = `✅ سُحبت تلقائياً درجات <b>${n}</b> طالب من ورقة العمل إلى «المهام الأدائية» (${missing} لم يسلّموا بعد). راجع الحضور ثم اضغط <b>حفظ الكل</b>.`;
+      if (m) m.innerHTML = `<i data-ic=circle-check></i> سُحبت تلقائياً درجات <b>${n}</b> طالب من ورقة العمل إلى «المهام الأدائية» (${missing} لم يسلّموا بعد). راجع الحضور ثم اضغط <b>حفظ الكل</b>.`;
     } else if (m) m.innerHTML = `⏳ لم يسلّم أي طالب ورقة هذا الدرس بعد (${missing} طالب). ستُسحب الدرجات تلقائياً عند فتح الحصة بعد التسليم.`;
     return;
   }

@@ -16,7 +16,7 @@ async function renderStudentsSection() {
       </p>
       <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="margin-bottom:12px;" />
       <div id="importStatus" style="font-size:13px; color:var(--text-muted);"></div>
-      <button class="btn-add" id="importBtn" style="margin-top:10px;">📥 استيراد الملف</button>
+      <button class="btn-add" id="importBtn" style="margin-top:10px;"><i data-ic=download></i> استيراد الملف</button>
     </div>
 
     <div class="section-card">
@@ -46,7 +46,7 @@ async function loadStudents() {
   if (error) { listEl.innerHTML = `<div class="empty-state">حدث خطأ في تحميل البيانات</div>`; return; }
 
   if (!data || data.length === 0) {
-    listEl.innerHTML = `<div class="empty-state"><div class="ico">🎓</div><div>ما فيه طلاب مسجلين بعد</div></div>`;
+    listEl.innerHTML = `<div class="empty-state"><div class="ico"><i data-ic=graduation-cap></i></div><div>ما فيه طلاب مسجلين بعد</div></div>`;
     return;
   }
 
@@ -57,7 +57,7 @@ async function loadStudents() {
         <div class="d">الصف ${escapeHtml(s.grade)} · فصل ${escapeHtml(s.class_name)} · رقم ${escapeHtml(s.student_number)}</div>
       </div>
       <div class="actions">
-        <button class="icon-btn danger" onclick="deleteStudent('${s.id}')" title="حذف">🗑️</button>
+        <button class="icon-btn danger" onclick="deleteStudent('${s.id}')" title="حذف"><i data-ic=trash-2></i></button>
       </div>
     </div>
   `).join("");
@@ -163,7 +163,7 @@ async function handleExcelImport() {
         return;
       }
 
-      statusEl.textContent = `تم استيراد ${students.length} طالب بنجاح ✅`;
+      statusEl.textContent = `تم استيراد ${students.length} طالب بنجاح `;
       fileInput.value = "";
       await loadStudents();
     } catch (err) {
