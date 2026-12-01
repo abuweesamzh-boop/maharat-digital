@@ -583,3 +583,19 @@ body { font-family: var(--font-body); background: var(--bg-deep); color: var(--t
 .ul-today{border:none;border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;color:#fff;background:#B7893A;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
 .ul-today:hover{background:#9A7230;transform:translateY(-1px)}
 .ul-note{display:flex;gap:10px;align-items:flex-start;background:#EEF2FB;border:1px solid #D5DFF3;border-radius:14px;padding:14px 18px;font-size:16px;color:#2C3B66;line-height:1.9}
+
+/* منصة الطالب التفاعلية: ترتيب واضح */
+.pf-hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#0F2557,#1B3A7A);color:#fff;border-radius:20px;padding:20px 22px;margin-bottom:22px}
+.pf-hero h3{color:#fff;font-size:22px;margin:0 0 4px}.pf-hero p{margin:0;opacity:.92;line-height:1.9;font-size:15px}.pf-ic{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.pf-title{font-weight:800;font-size:17px;color:#0F2557;margin:6px 4px 10px}
+.pf-classes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.pf-c{border:2px solid #DCE3F2;background:#fff;border-radius:16px;padding:10px 20px;font:inherit;font-weight:800;color:#1B3A7A;cursor:pointer;text-align:center;transition:.15s}
+.pf-c small{display:block;font-weight:600;font-size:12px;color:#6B7280}.pf-c:hover{border-color:#B7893A}.pf-c.on{background:#1B3A7A;color:#fff;border-color:#1B3A7A;box-shadow:0 8px 18px -8px #1B3A7A}.pf-c.on small{color:#DCE4F6}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px}
+.pf-t{border:0;border-radius:20px;padding:18px;text-align:right;color:#fff;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s;box-shadow:0 10px 22px -12px rgba(15,37,87,.6)}
+.pf-t:hover{transform:translateY(-3px)}.pf-t span{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center}.pf-t b{font-size:17px}.pf-t small{opacity:.9;font-size:13px;line-height:1.7}
+.pf-t.t1{background:linear-gradient(135deg,#1B3A7A,#2A5D9E)}.pf-t.t2{background:linear-gradient(135deg,#B7893A,#D2A24F)}.pf-t.t3{background:linear-gradient(135deg,#12806F,#2BA08C)}.pf-t.t4{background:linear-gradient(135deg,#6A3FB5,#8A62D0)}
+.pf-prev{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:22px}
+.pf-pg{background:#fff;border:2px solid #DCE3F2;border-radius:18px;padding:14px}.pf-pg h4{margin:0 0 10px;color:#0F2557}.pf-pg div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pf-pg button{border:2px solid #DCE3F2;background:#F3F6FD;border-radius:12px;padding:10px 6px;font:inherit;font-weight:700;font-size:14px;color:#1B3A7A;cursor:pointer}.pf-pg button:hover{border-color:#B7893A;background:#FFF8E1}
+@media(max-width:640px){.pf-hero{flex-direction:column;text-align:center}}
