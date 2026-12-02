@@ -37,3 +37,21 @@ function start(){
 }
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
+
+/* زر الرجوع بين الصفحات */
+(function(){
+ try{
+  var f=location.pathname.split('/').pop()||'index.html',n=f.replace('.html','');
+  if(/^(grades|login|hub|hub2)$/.test(n))return;
+  var inL=/\/lessons\//.test(location.pathname),g2=/(^g2|2$)/.test(n);
+  var home=(inL?'../':'')+'hub'+(g2?'2':'')+'.html'+(/[?&]preview=1/.test(location.search)?'?preview=1':'');
+  var st=document.createElement('style');
+  st.textContent='.mh-back{position:fixed;top:10px;right:10px;z-index:9999;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 12px;border:0;border-radius:99px;background:rgba(30,41,59,.92);color:#fff;font:600 14px "IBM Plex Sans Arabic",system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}.mh-back:active{transform:scale(.96)}.mh-back svg{width:18px;height:18px}@media print{.mh-back{display:none!important}}';
+  document.head.appendChild(st);
+  var b=document.createElement('button');b.className='mh-back';b.type='button';b.setAttribute('aria-label','رجوع');
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg><span>رجوع</span>';
+  b.onclick=function(){var ok=false;try{ok=document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1}catch(e){}if(ok)history.back();else location.href=home};
+  var add=function(){if(document.body&&!b.isConnected)document.body.appendChild(b)};add();
+  new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true});
+ }catch(e){}
+})();
