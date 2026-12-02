@@ -251,7 +251,9 @@ const TEACHER='فيصل بن تويم الزهراني',SCHOOL='متوسطة ا�
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getStudent(){try{const u=new URLSearchParams(location.search);
- if(u.get('preview')&&localStorage.getItem('maharat_teacher')==='1'){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع المعاينة — لا تُسجَّل الدرجات'}}
+ if(u.get('vt')){try{sessionStorage.setItem('mh_vt',u.get('vt'))}catch(e){}}
+ let vt=null;try{vt=sessionStorage.getItem('mh_vt')}catch(e){}
+ if((u.get('preview')||vt)&&(localStorage.getItem('maharat_teacher')==='1'||vt)){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع الاطلاع — لا تُسجَّل الدرجات',visitor:!!vt}}
  const s=JSON.parse(localStorage.getItem('maharat_student')||'null');return s&&s.id?s:null}catch(e){return null}}
 const DB={
  on:()=>!!(CFG.url&&CFG.key),
@@ -304,6 +306,10 @@ function requireStudent(){const S=getStudent();if(!S){location.href='login.html'
 /* فتح الدروس/الأوراق: يرجع Set للمفتوح، أو null = الكل مسموح (معاينة/بدون قاعدة) */
 async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)return null;
  try{const r=await DB.get('mh_exam_access','select=*&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));window.__ACC=r;return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
+
+/* زائر برابط مشاركة مؤقت: يُتحقق من صلاحية الرابط، وإن انتهى أو أُلغي يُغلق العرض */
+(function(){let vt=null;try{vt=sessionStorage.getItem('mh_vt')}catch(e){}if(!vt||!DB.on())return;
+ DB.rpc('share_token_ok',{p_token:vt}).then(ok=>{if(ok!==true){try{sessionStorage.removeItem('mh_vt')}catch(e){}document.body.innerHTML='<div style="font-family:sans-serif;direction:rtl;text-align:center;padding:60px 20px"><h2>انتهت صلاحية رابط المشاركة</h2><p>اطلب من المعلم رابطاً جديداً.</p></div>'}}).catch(()=>{})})();
 
 </script><script>document.body.innerHTML=`<div class="top"><span class="logo"><i>🎓</i><div>منصة المهارات الرقمية<small>المعلم: ${TEACHER}</small></div></span></div><div class="wrap" style="max-width:520px"><div class="card" id="box" style="text-align:center"><div style="font-size:56px">🔐</div><h1>دخول الطالب</h1><p style="color:var(--mut)">امسح الباركود الموجود على بطاقتك، أو اكتب رمز الدخول المكوّن من 8 أرقام</p><div id="f"></div></div></div><div class="ov" id="ov"></div>`;
 const Q=new URLSearchParams(location.search);

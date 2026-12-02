@@ -55,7 +55,7 @@ function renderTabs() {
   contentEl.innerHTML = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;" id="viewTabsRow"></div><div id="viewTabBody"></div>`;
   const tabs = [
     { key: "tracking", icon: "list", label: "سجل المتابعة" }, { key: "portfolio", icon: "folder", label: "ملف إنجاز المعلم" },
-    { key: "extlinks", icon: "rocket", label: "مهارات رقمية - الصفوف" },
+    { key: "learn", icon: "rocket", label: "الدروس التفاعلية والاختبارات" },
   ];
   const tabsRow = document.getElementById("viewTabsRow");
   tabsRow.innerHTML = tabs.map((t) => `<button type="button" class="btn-secondary view-tab-btn" data-tab="${t.key}" style="width:auto; padding:10px 16px;">${icon(t.icon, 15)} ${t.label}</button>`).join("");
@@ -80,6 +80,7 @@ function updateTabStyles() {
 
 function renderTabBody() {
   if (viewTab === "tracking") renderTrackingTab();
+  else if (viewTab === "learn") renderLearnViewTab();
   else if (viewTab === "extlinks") { viewCurrentModule = "external"; renderFolderTab(); }
   else { viewCurrentModule = viewTab; renderFolderTab(); }
 }
@@ -241,3 +242,41 @@ function renderFolderLevel() {
 }
 
 initView();
+
+
+/* الدروس التفاعلية وأوراق العمل والاختبارات ونتائج الطلاب (عرض فقط) */
+let VIEW_LEARN = null;
+async function renderLearnViewTab() {
+  const body = document.getElementById("viewTabBody");
+  const token = new URLSearchParams(location.search).get("token");
+  const base = location.href.replace(/view\.html.*$/, "") + "learn/";
+  const q = "?preview=1&vt=" + encodeURIComponent(token);
+  const tile = (g, p, label, ic) => `<a class="pf-t" style="text-decoration:none" target="_blank" href="${base}${p}${g}.html${q}"><span>${icon(ic, 24)}</span><b>${label}</b></a>`;
+  const grade = (g, name) => `<div class="pf-pg"><h4>${name}</h4><div class="pf-grid">
+    ${tile(g, "hub", "الصفحة الرئيسية", "home")}<a class="pf-t" style="text-decoration:none" target="_blank" href="${base}lessons/index${g}.html${q}"><span>${icon("book-open", 24)}</span><b>الدروس التفاعلية</b></a>
+    ${tile(g, "worksheets", "أوراق العمل", "note")}${tile(g, "exam", "الاختبارات", "edit")}${tile(g, "lab", "المعمل الافتراضي", "code")}${tile(g, "print", "نماذج الطباعة", "print")}</div></div>`;
+  body.innerHTML = `<div class="section-card"><div class="section-head"><h3>${icon("rocket")} المحتوى التفاعلي (اطلاع فقط — لا تُسجَّل أي درجات)</h3></div>
+    <div class="pf-prev">${grade("", "الصف الأول المتوسط")}${grade("2", "الصف الثاني المتوسط")}</div></div>
+    <div class="section-card" style="margin-top:16px"><div class="section-head"><h3>${icon("chart")} نتائج الطلاب</h3></div><div id="viewLearnRes"><div class="empty-state">جاري التحميل...</div></div></div>`;
+  hydrateIcons(body);
+  const holder = document.getElementById("viewLearnRes");
+  if (!VIEW_LEARN) {
+    const { data, error } = await supabaseClient.rpc("get_shared_learn", { p_token: token });
+    if (error) { holder.innerHTML = `<div class="empty-state">نتائج الدروس التفاعلية غير مفعّلة بعد.</div>`; return; }
+    VIEW_LEARN = data;
+  }
+  const res = VIEW_LEARN.results || [], lab = VIEW_LEARN.lab || [];
+  const done = (r) => !(r.detail && r.detail.status === "started");
+  const classes = SHARED.classes || [];
+  holder.innerHTML = classes.map((c) => {
+    const st = (SHARED.students || []).filter((s) => String(s.class_id) === String(c.id));
+    if (!st.length) return "";
+    const rows = st.map((s) => {
+      const id = String(s.id), r = res.filter((x) => String(x.student_id) === id && done(x)), ws = r.filter((x) => x.kind === "worksheet"), ex = r.filter((x) => x.kind.indexOf("exam") === 0);
+      const l = lab.filter((x) => String(x.student_id) === id);
+      const avg = ws.length ? Math.round(ws.reduce((a, b) => a + (100 * b.score) / (b.max || 1), 0) / ws.length) + "%" : "—";
+      return `<tr><td class="student-name-cell">${escapeHtml(s.full_name)}</td><td>${ws.length}</td><td>${avg}</td><td>${ex.length ? ex.map((e) => Math.round((100 * e.score) / (e.max || 1)) + "%").join(" ، ") : "—"}</td><td>${l.length}</td><td>${l.reduce((a, b) => a + (b.xp || 0), 0)}</td></tr>`;
+    }).join("");
+    return `<h4 style="margin:14px 0 8px">${escapeHtml(c.title)}</h4><div class="grade-table-wrap"><table class="grade-table"><thead><tr><th>الطالب</th><th>أوراق مسلّمة</th><th>متوسطها</th><th>الاختبارات</th><th>تحديات المعمل</th><th>XP</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join("") || `<div class="empty-state">لا توجد بيانات</div>`;
+}
