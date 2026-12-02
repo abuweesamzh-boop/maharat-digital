@@ -413,6 +413,23 @@ header{background:linear-gradient(120deg,#DCE6F7,#F7F9FE 60%,#CFDAF0)!important}
 .brief .acts{grid-column:1/-1!important;grid-row:auto!important;flex-direction:row!important;flex-wrap:wrap}
 .pn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#B7893A;color:#fff;font-size:12px;font-weight:800;margin-inline-end:6px}
 .brief .task{display:block!important}.brief .task code{margin:0 3px}
+
+/* وضع السحب والترتيب */
+.pane.blkmode .chips,.pane.blkmode .edwrap{display:none}
+.bk{display:none;padding:10px;gap:10px;flex-direction:column;background:#F7F9FD}.pane.blkmode .bk{display:flex}
+.bkh{display:flex;flex-direction:column;gap:2px}.bkh b{color:#1B3A7A;font-size:15px}.bkh span{font-size:12px;color:#55638A}
+.bkt{font-weight:800;font-size:13px;color:#1B3A7A;margin-bottom:6px}.bkt em{font-style:normal;color:#6B7280;font-weight:600}
+.bkp,.bkw{background:#fff;border:1px solid #DCE3F2;border-radius:14px;padding:10px}
+.bkl{display:flex;flex-direction:column;gap:7px;min-height:44px;direction:ltr}.bkl.prog{min-height:90px;border:2px dashed #C9D4EE;border-radius:12px;padding:8px;background:#FBFCFF;transition:.15s}.bkl.prog.over{border-color:#0F766E;background:#EFFAF6}
+.tl{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #D5DEF3;border-radius:11px;padding:9px 11px;cursor:grab;touch-action:none;user-select:none;box-shadow:0 2px 0 #E4EAF8;font-family:'Fira Code',ui-monospace,monospace;font-size:13.5px;direction:ltr;transition:background .15s,border-color .15s}
+.tl code{flex:1;white-space:pre-wrap;word-break:break-word;font-family:inherit;color:#101A33}.tl .ic{width:20px;text-align:center}.tl:hover{border-color:#1B3A7A}
+.tl.good{background:#E8F8F0;border-color:#34B27B}.tl.mid{background:#FFF6E0;border-color:#E3A21A}.tl.bad{background:#FDECEC;border-color:#E05252;animation:bkShake .35s}
+.tl .rm{border:0;background:#0000000f;border-radius:50%;width:22px;height:22px;cursor:pointer;color:#55638A;font-size:12px}
+.tl.lift{opacity:.35}.tl.ph{min-height:38px;border:2px dashed #0F766E;background:#EFFAF6;box-shadow:none}.tl.ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.95;box-shadow:0 12px 24px -8px rgba(0,0,0,.35);transform:rotate(-1.5deg)}
+.bkempty{text-align:center;color:#8A97B8;padding:22px 0;font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;font-size:13px}
+.bkst{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;font-weight:800}.bkst span{border-radius:9px;padding:3px 9px}.bkst .g{background:#DFF5EC;color:#047857}.bkst .m{background:#FFF3DC;color:#8A5A00}.bkst .b{background:#FDE7E7;color:#B91C1C}
+.bkst .ok,.bkst .hn{flex-basis:100%;font-weight:700;padding:8px 10px;border-radius:10px}.bkst .ok{background:#DFF5EC;color:#047857}.bkst .hn{background:#FFF3DC;color:#8A5A00}
+@keyframes bkShake{20%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
 </style></head><body>
 <div id="app">
 <header>
@@ -433,7 +450,9 @@ const TEACHER='فيصل بن تويم الزهراني',SCHOOL='متوسطة ا�
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getStudent(){try{const u=new URLSearchParams(location.search);
- if(u.get('preview')&&localStorage.getItem('maharat_teacher')==='1'){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع المعاينة — لا تُسجَّل الدرجات'}}
+ if(u.get('vt')){try{sessionStorage.setItem('mh_vt',u.get('vt'))}catch(e){}}
+ let vt=null;try{vt=sessionStorage.getItem('mh_vt')}catch(e){}
+ if((u.get('preview')||vt)&&(localStorage.getItem('maharat_teacher')==='1'||vt)){return{id:'guest',name:'معاينة المعلم',class_id:'',class_name:'وضع الاطلاع — لا تُسجَّل الدرجات',visitor:!!vt}}
  const s=JSON.parse(localStorage.getItem('maharat_student')||'null');return s&&s.id?s:null}catch(e){return null}}
 const DB={
  on:()=>!!(CFG.url&&CFG.key),
@@ -488,6 +507,10 @@ function requireStudent(){const S=getStudent();if(!S){location.href='login.html'
 /* فتح الدروس/الأوراق: يرجع Set للمفتوح، أو null = الكل مسموح (معاينة/بدون قاعدة) */
 async function openSet(S,prefix){if(!S||S.id==='guest'||!DB.on()||!S.class_id)return null;
  try{const r=await DB.get('mh_exam_access','select=*&open=eq.true&class_id=eq.'+encodeURIComponent(S.class_id));window.__ACC=r;return new Set(r.filter(x=>x.exam_id.startsWith(prefix)).map(x=>x.exam_id.slice(prefix.length)))}catch(e){return null}}
+
+/* زائر برابط مشاركة مؤقت: يُتحقق من صلاحية الرابط، وإن انتهى أو أُلغي يُغلق العرض */
+(function(){let vt=null;try{vt=sessionStorage.getItem('mh_vt')}catch(e){}if(!vt||!DB.on())return;
+ DB.rpc('share_token_ok',{p_token:vt}).then(ok=>{if(ok!==true){try{sessionStorage.removeItem('mh_vt')}catch(e){}document.body.innerHTML='<div style="font-family:sans-serif;direction:rtl;text-align:center;padding:60px 20px"><h2>انتهت صلاحية رابط المشاركة</h2><p>اطلب من المعلم رابطاً جديداً.</p></div>'}}).catch(()=>{})})();
 
 const WORLDS=[
 {id:'w1',icon:'🖨️',name:'عالم الطباعة',lab:'py'},
@@ -1127,7 +1150,7 @@ function renderWork(){
  else{const wd=WORLDS.find(x=>x.id===c.w);
   const WC={w1:'#1B3A7A',w2:'#B7893A',w3:'#2A5D84',w4:'#2E7D5B',w5:'#44537A',w6:'#8A6420',g2w1:'#1B3A7A',g2w2:'#2A5D84',g2w3:'#B7893A',g2w4:'#2E7D5B',g2w5:'#44537A'};const idx=CH.filter(x=>x.w===c.w).indexOf(c)+1;
   brief=`<div class="brief" style="--c:${WC[c.w]||'#1B3A7A'}"><div class="top"><span class="qn">${idx}</span><h2>${esc(c.title)}</h2><span class="tag ${c.boss?'boss':''}">${wd.icon} ${wd.name}</span><span class="tag">+${c.xp} XP</span>${done(c.id)?`<span class="tag" style="background:#dcfce7;color:#166534">${stars(p.stars)} مكتمل</span>`:''}</div>
-  <div class="story">${c.story}</div><div class="task"><b class="lb">🎯 المطلوب منك</b>${c.task}</div><div class="how"><b class="lb">🛠️ الطريقة</b><span><i>1</i> اكتب الكود في المحرر</span><span><i>2</i> اضغط «تشغيل» وشاهد المخرجات</span><span><i>3</i> اضغط «تحقّق من الحل»</span></div>
+  <div class="story">${c.story}</div><div class="task"><b class="lb">🎯 المطلوب منك</b>${c.task}</div><div class="how"><b class="lb">🛠️ الطريقة</b><span><i>1</i> اسحب الأوامر ورتّبها (أو اكتب الكود)</span><span><i>2</i> اضغط «تشغيل» وشاهد المخرجات</span><span><i>3</i> اضغط «تحقّق من الحل»</span></div>
   <div class="acts"><button class="btn amber sm" id="hintB">💡 تلميح (${2-Math.min(S.hints,2)} متبقٍ)</button><button class="btn ghost sm" id="solB" style="display:none">👀 عرض الحل (نجمة واحدة فقط)</button><button class="btn ghost sm" id="resetB">↺ إعادة الكود الأصلي</button></div>
   <div class="hint" id="hintBox"></div></div>`}
  const chips=chipsFor(c.lab).map(t=>`<button data-ins="${esc(t)}" onmousedown="event.preventDefault()">${esc(t)}</button>`).join('');
@@ -1140,7 +1163,7 @@ function renderWork(){
   else ws=`<div class="ws two">${ed}<div class="right"><div class="pane"><div class="ph">🎨 لوحة الرسم</div><canvas id="cv"></canvas></div><div class="pane" style="flex:.45"><div class="ph">🖥️ المخرجات</div><div class="console" id="con"><span class="info">اضغط «تشغيل»…</span></div><div class="errfriendly" id="errf"></div></div></div></div>`}
  else ws=`<div class="ws"><div class="pane"><div class="ph">📊 ورقة العمل <span class="sp"></span>${free?'':'<button class="btn coral sm" id="checkB">✅ تحقّق من الحل</button>'}</div><div class="fbar"><b id="fref">—</b><input id="fin" placeholder="الصيغة…" dir="ltr"></div><div class="chips">${chips}</div><div class="sheetwrap" id="shw"></div></div></div>`;
  w.innerHTML=brief+ws;
- if(c.lab==='sheet')initSheet(c,p);else initEditor(code);
+ if(c.lab==='sheet')initSheet(c,p);else{initEditor(code);if(typeof initBlocks==='function')initBlocks(c)}
  const hb=$('#hintB');if(hb)hb.onclick=showHint;const sb=$('#solB');if(sb)sb.onclick=showSolution;
  const rb=$('#resetB');if(rb)rb.onclick=()=>{if(c.lab==='sheet'){initSheet(c,null,true)}else{$('#ed').value=c.starter||'';edInput()}};
  const rn=$('#runB');if(rn)rn.onclick=run;const ck=$('#checkB');if(ck)ck.onclick=doCheck;const cl=$('#clrB');if(cl)cl.onclick=()=>{$('#con').innerHTML='';$('#errf').classList.remove('show')};
@@ -1276,4 +1299,91 @@ function boot(){
   $('#work').innerHTML=`<div class="splash"><div><div style="font-size:64px">🧪</div><h2 class="disp" style="color:var(--teal)">أهلاً بك في معمل المهارات الرقمية</h2><p>${isGuest?'أنت في وضع الضيف: التقدم يُحفظ على هذا الجهاز فقط ولا تُسجَّل الدرجات للمعلم. للدخول بحسابك افتح رابط شعبتك.':'ابدأ التحديات من القائمة، اجمع النجوم والنقاط، وسيصل تقدمك إلى معلمك تلقائياً.'}</p><button class="btn" id="go" style="margin-top:10px">ابدأ التحدي ▶</button></div></div>`;
   $('#go').onclick=()=>openCh(first.id)}}
 document.addEventListener('DOMContentLoaded',()=>boot());
+
+/* ===== وضع السحب والترتيب: يبني الطالب برنامجه من أوامر جاهزة ويرى فوراً الصحيح والخطأ ===== */
+const BK={st:null};
+function bkSeed(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
+function bkShuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function bkLines(sol){return String(sol||'').split('\n').filter(l=>l.trim()&&!l.trim().startsWith('#')).map(l=>l.replace(/\s+$/,''))}
+function bkMut(l){
+ const ind=l.match(/^\s*/)[0],b=l.trim(),m=[];
+ if(/\)$/.test(b))m.push(ind+b.slice(0,-1));
+ const w=b.match(/^[a-z]+/);if(w&&['print','input','for','if','while','else','elif','def','return','import'].includes(w[0]))m.push(ind+w[0][0].toUpperCase()+b.slice(1));
+ if(/\d/.test(b))m.push(ind+b.replace(/\d+/,x=>String(+x+1)));
+ if(/:$/.test(b))m.push(ind+b.slice(0,-1));
+ if(/==/.test(b))m.push(ind+b.replace('==','='));
+ if(/\+/.test(b))m.push(ind+b.replace('+','-'));
+ if(/"/.test(b))m.push(ind+b.replace('"',''));
+ return m}
+function bkBuild(c){
+ const sol=bkLines(c.solution);if(sol.length<1||sol.length>14)return null;
+ const r=bkSeed(c.id),set=new Set(sol),want=Math.min(4,Math.max(2,Math.ceil(sol.length/2))),ds=[];
+ for(const l of bkShuffle(sol,r)){if(ds.length>=want)break;const ms=bkShuffle(bkMut(l),r);const m=ms.find(x=>!set.has(x)&&!ds.includes(x));if(m)ds.push(m)}
+ const tiles=sol.map(t=>({t,ok:true})).concat(ds.map(t=>({t,ok:false})));
+ tiles.forEach((x,i)=>x.id=i);
+ return {sol,tiles:bkShuffle(tiles,r),placed:[]}}
+function initBlocks(c){
+ const ed=$('#ed');if(!ed||!c||c.lab==='sheet'||S.free)return;
+ const pane=ed.closest('.pane'),B=bkBuild(c);if(!B){BK.st=null;return}
+ BK.st=B;BK.c=c;
+ let pref='b';try{pref=localStorage.getItem('lab_mode')||'b'}catch(e){}
+ const host=document.createElement('div');host.className='bk';host.id='bk';
+ host.innerHTML=`<div class="bkh"><b>🧩 رتّب الأوامر لتبني برنامجك</b><span>اسحب الأمر (أو المسه) إلى منطقة البرنامج بالترتيب الصحيح</span></div>
+ <div class="bkp"><div class="bkt">🧰 الأوامر المتاحة</div><div id="bkPool" class="bkl"></div></div>
+ <div class="bkw"><div class="bkt">▶ برنامجك <em id="bkCnt"></em></div><div id="bkProg" class="bkl prog"></div><div class="bkst" id="bkSt"></div></div>`;
+ pane.insertBefore(host,pane.querySelector('.chips'));
+ const mb=document.createElement('button');mb.className='btn ghost sm';mb.id='bkMode';
+ pane.querySelector('.ph').insertBefore(mb,pane.querySelector('.ph .sp').nextSibling);
+ const setMode=m=>{pane.classList.toggle('blkmode',m==='b');mb.textContent=m==='b'?'⌨️ التبديل للكتابة':'🧩 العودة للسحب';try{localStorage.setItem('lab_mode',m)}catch(e){}};
+ mb.onclick=()=>setMode(pane.classList.contains('blkmode')?'t':'b');
+ setMode(pref==='t'?'t':'b');
+ B.placed=[];bkDraw();
+ const rb=$('#resetB');if(rb){const o=rb.onclick;rb.onclick=()=>{B.placed=[];bkDraw();if(o)o()}}
+}
+function bkTile(x,state,i){
+ const ic=state==='good'?'✅':state==='mid'?'⚠️':state==='bad'?'❌':'';
+ const d=document.createElement('div');d.className='tl '+(state||'');d.dataset.id=x.id;
+ const ind=(x.t.match(/^\s*/)[0].length);
+ d.innerHTML=`<span class="ic">${ic}</span><code style="padding-inline-start:${Math.min(ind,12)*5}px">${esc(x.t.trim())}</code>${state!==undefined&&i!==undefined?'<button class="rm" aria-label="حذف">✕</button>':''}`;
+ return d}
+function bkDraw(){
+ const B=BK.st;if(!B)return;
+ const pool=$('#bkPool'),prog=$('#bkProg');if(!pool||!prog)return;
+ pool.innerHTML='';prog.innerHTML='';
+ B.tiles.filter(x=>!B.placed.includes(x.id)).forEach(x=>{const d=bkTile(x);pool.appendChild(d)});
+ let good=0,mid=0,bad=0;
+ B.placed.forEach((id,i)=>{const x=B.tiles.find(t=>t.id===id);const s=!x.ok?'bad':(B.sol[i]===x.t?'good':'mid');if(s==='good')good++;else if(s==='mid')mid++;else bad++;
+  const d=bkTile(x,s,i);d.dataset.i=i;prog.appendChild(d)});
+ if(!B.placed.length)prog.innerHTML='<div class="bkempty">⬇ اسحب الأوامر إلى هنا</div>';
+ $('#bkCnt').textContent=B.placed.length?`(${B.placed.length} من ${B.sol.length})`:`(${B.sol.length} أوامر)`;
+ const full=B.placed.length===B.sol.length&&good===B.sol.length;
+ $('#bkSt').innerHTML=B.placed.length?`<span class="g">✅ ${good} صحيح</span><span class="m">⚠️ ${mid} في غير مكانه</span><span class="b">❌ ${bad} خاطئ</span>`+(full?'<div class="ok">🎉 البرنامج مكتمل وصحيح — اضغط «تشغيل» ثم «تحقّق من الحل»</div>':bad?'<div class="hn">أزل الأوامر ذات علامة ❌ — فيها خطأ في الكتابة.</div>':mid?'<div class="hn">الأمر صحيح لكن ترتيبه يحتاج تعديل.</div>':''):'';
+ const ed=$('#ed');if(ed){ed.value=B.placed.map(id=>B.tiles.find(t=>t.id===id).t).join('\n');edInput()}
+ bkWire()}
+function bkWire(){
+ const B=BK.st,host=$('#bk');if(!host)return;
+ host.querySelectorAll('.tl').forEach(el=>{
+  const rm=el.querySelector('.rm');if(rm)rm.onclick=e=>{e.stopPropagation();B.placed.splice(+el.dataset.i,1);bkDraw()};
+  el.onpointerdown=e=>{if(e.target.closest('.rm'))return;bkDrag(e,el)}})}
+function bkDrag(e,el){
+ const B=BK.st,id=+el.dataset.id,fromProg=el.dataset.i!==undefined,prog=$('#bkProg'),pool=$('#bkPool');
+ const sx=e.clientX,sy=e.clientY;let moved=false,ghost=null,ph=null;
+ const r=el.getBoundingClientRect();
+ const move=ev=>{
+  if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;
+  if(!moved){moved=true;ghost=el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=r.width+'px';document.body.appendChild(ghost);el.classList.add('lift');ph=document.createElement('div');ph.className='tl ph';ph.innerHTML='&nbsp;'}
+  ghost.style.left=(ev.clientX-r.width/2)+'px';ghost.style.top=(ev.clientY-18)+'px';
+  const pr=prog.getBoundingClientRect(),over=ev.clientX>=pr.left&&ev.clientX<=pr.right&&ev.clientY>=pr.top-20&&ev.clientY<=pr.bottom+20;
+  prog.classList.toggle('over',over);
+  if(over){const kids=[...prog.querySelectorAll('.tl:not(.lift):not(.ph)')];let before=null;for(const k of kids){const kr=k.getBoundingClientRect();if(ev.clientY<kr.top+kr.height/2){before=k;break}}
+   prog.querySelector('.bkempty')&&prog.querySelector('.bkempty').remove();prog.insertBefore(ph,before)}else if(ph.parentNode)ph.remove()};
+ const up=ev=>{
+  document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);
+  prog.classList.remove('over');
+  if(!moved){/* لمسة: إضافة للبرنامج أو حذف */ if(fromProg){}else{B.placed.push(id)}bkDraw();return}
+  const over=ph&&ph.parentNode===prog;let idx=-1;
+  if(over){idx=[...prog.children].indexOf(ph);if(fromProg){const old=B.placed.indexOf(id);const cnt=[...prog.children].slice(0,idx).filter(k=>k.classList.contains('tl')&&!k.classList.contains('ph')&&!k.classList.contains('lift')).length;B.placed.splice(old,1);B.placed.splice(cnt,0,id)}else{const cnt=[...prog.children].slice(0,idx).filter(k=>k.classList.contains('tl')&&!k.classList.contains('ph')).length;B.placed.splice(cnt,0,id)}}
+  else if(fromProg){const pr2=pool.getBoundingClientRect();if(ev.clientY>=pr2.top-10||true){const o=B.placed.indexOf(id);if(o>=0)B.placed.splice(o,1)}}
+  if(ghost)ghost.remove();bkDraw()};
+ document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);e.preventDefault()}
 </script><script src="ui.js"></script></body></html>
