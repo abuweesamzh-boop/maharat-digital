@@ -18,6 +18,7 @@ function classifyLevelP(avg, target) {
   return { cls: "negative", label: "يحتاج متابعة عاجلة" };
 }
 
+let POV = {};
 async function initParent() {
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token");
@@ -26,6 +27,7 @@ async function initParent() {
   const { data, error } = await supabaseClient.rpc("get_student_public_report", { p_token: token });
   if (error || !data) { contentEl.innerHTML = `<div class="section-card"><div class="empty-state">هذا الرمز غير صالح.</div></div>`; return; }
   PDATA = data;
+  try { const { data: ov } = await supabaseClient.rpc("get_parent_overrides", { p_token: token }); POV = {}; (ov || []).forEach((o) => { (POV[o.period] = POV[o.period] || {})[o.comp_index] = Number(o.value); }); } catch (e) { POV = {}; }
   renderParentReport();
 }
 
@@ -40,7 +42,8 @@ function computeResults(period) {
     });
     const values = relevant.map((sc) => sc[def.field]).filter((v) => v !== null && v !== undefined);
     const avg = values.length > 0 ? values.reduce((a, b) => a + Number(b), 0) / values.length : 0;
-    return { ...def, avg: Math.round(avg * 100) / 100, count: values.length };
+    const o = POV[period], k = COMPONENT_DEFS_P.indexOf(def);
+    return { ...def, avg: (o && o[k] !== undefined) ? o[k] : Math.round(avg * 100) / 100, count: values.length };
   });
   const total = Math.round(results.reduce((s, r) => s + r.avg, 0) * 100) / 100;
   const continuousScores = scores.filter((sc) => sc.class_sessions.session_kind === "continuous");

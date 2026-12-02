@@ -1,5 +1,6 @@
 let SHARED = null;
 let viewTab = "tracking";
+let SHARED_OV = {};
 let viewNavStack = [];
 let viewCurrentModule = null;
 let viewCurrentClass = null;
@@ -47,6 +48,10 @@ async function initView() {
   const { data, error } = await supabaseClient.rpc("get_shared_data", { p_token: token });
   if (error) { contentEl.innerHTML = `<div class="section-card"><div class="empty-state">هذا الرابط غير صالح أو منتهي الصلاحية أو تم إلغاؤه.</div></div>`; return; }
   SHARED = data;
+  try {
+    const { data: ovs } = await supabaseClient.rpc("get_shared_overrides", { p_token: token });
+    SHARED_OV = {}; (ovs || []).forEach((o) => { (((SHARED_OV[o.student_id] = SHARED_OV[o.student_id] || {})[o.period] = SHARED_OV[o.student_id][o.period] || {})[o.comp_index] = Number(o.value)); });
+  } catch (e) { SHARED_OV = {}; }
   renderTabs();
 }
 
@@ -123,7 +128,8 @@ function calcResultsFor(studentId, period) {
     });
     const values = relevant.map((sc) => sc[def.field]).filter((v) => v !== null && v !== undefined);
     const avg = values.length > 0 ? values.reduce((a, b) => a + Number(b), 0) / values.length : 0;
-    return { ...def, avg: Math.round(avg * 100) / 100, count: values.length };
+    const o = (SHARED_OV[studentId] || {})[period], ed = o && o[COMPONENT_DEFS_VIEW.indexOf(def)] !== undefined;
+    return { ...def, avg: ed ? o[COMPONENT_DEFS_VIEW.indexOf(def)] : Math.round(avg * 100) / 100, count: values.length };
   });
   const total = Math.round(results.reduce((s, r) => s + r.avg, 0) * 100) / 100;
   const continuousScores = scores.filter((sc) => sessionMap[sc.session_id].session_kind === "continuous");
@@ -137,13 +143,13 @@ let viewClassReportKind = "rasd";
 function renderClassStudentsView() {
   const body = document.getElementById("viewTabBody");
   const students = (SHARED.students || []).filter((s) => s.class_id === viewCurrentClass.id).sort((x, y) => (x.full_name || "").localeCompare(y.full_name || "", "ar"));
-  const isSpecial = viewClassReportKind === "special";
+  const isSpecial = false;
   const head = isSpecial
     ? `<tr><th>الطالب</th><th>مشاركة</th><th>واجبات</th><th>مهام أدائية</th><th>تطبيق عملي</th><th>تحريري</th><th>عملي</th><th>الإجمالي</th><th>عدد الغياب</th><th>إيجابية</th><th>سلبية</th></tr>`
     : `<tr><th>الطالب</th><th>مشاركة</th><th>واجبات</th><th>مهام أدائية</th><th>تطبيق عملي</th><th>المجموع (40)</th><th>تحريري</th><th>عملي</th><th>المجموع (60)</th><th>الإجمالي</th><th>الحضور</th></tr>`;
   body.innerHTML = `
     <div class="breadcrumb-nav"><span class="crumb" onclick="viewCurrentClass=null; renderTrackingTab();">سجل المتابعة</span><span>/</span><span class="crumb current">${escapeHtml(viewCurrentClass.title)}</span></div>
-    <div class="period-toggle" id="viewKindToggle"><button data-k="rasd" class="${isSpecial ? "" : "active"}">تقرير الرصد</button><button data-k="special" class="${isSpecial ? "active" : ""}">تقرير خاص بالفصل</button></div>
+    <div class="period-toggle" id="viewKindToggle"><button data-k="rasd" class="active">تقرير الرصد</button></div>
     <div class="period-toggle" id="viewPeriodToggle"><button data-p="p1" class="${viewReportPeriod === "p1" ? "active" : ""}">الفترة الأولى</button><button data-p="p2" class="${viewReportPeriod === "p2" ? "active" : ""}">الفترة الثانية</button></div>
     ${isSpecial ? `<p style="color:var(--text-muted); font-size:12px; margin-bottom:14px;">مستوى جيد (80%+) · يحتاج تحسين (60-79%) · يحتاج متابعة عاجلة (أقل من 60%)</p>` : ""}
     <div class="section-card"><div class="grade-table-wrap"><table class="grade-table class-report-table">
@@ -166,7 +172,7 @@ function renderClassStudentsView() {
 
 function fillStudentsTable(students) {
   const tbody = document.getElementById("viewStudentsBody");
-  const isSpecial = viewClassReportKind === "special";
+  const isSpecial = false;
   if (students.length === 0) { tbody.innerHTML = `<tr><td colspan="11" class="empty-state">ما فيه طلاب</td></tr>`; return; }
   tbody.innerHTML = students.map((st) => {
     const r = calcResultsFor(st.id, viewReportPeriod);
@@ -185,7 +191,7 @@ function fillStudentsTable(students) {
     }
     const { continuousTotal, examsTotal } = calcSubtotalsView(r.results);
     const attStr = r.attendanceRate !== null ? r.attendanceRate + "%" : "—";
-    return `<tr style="cursor:pointer;" onclick="openViewStudentReport('${st.id}')">
+    return `<tr>
       <td class="student-name-cell">${escapeHtml(st.full_name)}</td>
       <td>${r.results[0].avg}</td><td>${r.results[1].avg}</td><td>${r.results[2].avg}</td><td>${r.results[3].avg}</td>
       <td style="font-weight:700;">${continuousTotal}</td>

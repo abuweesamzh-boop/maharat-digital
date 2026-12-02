@@ -28,14 +28,9 @@ function classifyLevel(avg, target) {
   return { cls: "negative", label: "يحتاج متابعة عاجلة" };
 }
 
-async function fetchStudentResults(studentId, period) {
-  const { data: scores, error } = await supabaseClient
-    .from("session_scores")
-    .select("*, class_sessions!inner(session_kind, period)")
-    .eq("student_id", studentId)
-    .eq("class_sessions.period", period);
-  const safe = error ? [] : (scores || []);
-  const results = COMPONENT_DEFS.map((def) => {
+/* مصدر واحد للدرجات: متوسطات الحصص ثم تعديلات «تقرير الرصد» (report_overrides) إن وُجدت */
+function computeResultsFromScores(safe, ov) {
+  const results = COMPONENT_DEFS.map((def, i) => {
     const relevant = safe.filter((sc) => {
       const kind = sc.class_sessions.session_kind;
       if (def.key === "written_exam") return kind === "written_exam";
@@ -43,14 +38,34 @@ async function fetchStudentResults(studentId, period) {
       return kind === "continuous";
     });
     const values = relevant.map((sc) => sc[def.field]).filter((v) => v !== null && v !== undefined);
-    const avg = values.length > 0 ? values.reduce((a, b) => a + Number(b), 0) / values.length : 0;
-    return { ...def, avg: Math.round(avg * 100) / 100, count: values.length };
+    let avg = values.length > 0 ? values.reduce((a, b) => a + Number(b), 0) / values.length : 0;
+    avg = Math.round(avg * 100) / 100;
+    const edited = ov && ov[i] !== undefined && ov[i] !== null;
+    return { ...def, avg: edited ? Number(ov[i]) : avg, count: values.length, edited: !!edited };
   });
   const total = Math.round(results.reduce((sum, r) => sum + r.avg, 0) * 100) / 100;
   const continuousScores = safe.filter((sc) => sc.class_sessions.session_kind === "continuous");
   const presentCount = continuousScores.filter((sc) => sc.attendance !== false).length;
   const attendanceRate = continuousScores.length > 0 ? Math.round((presentCount / continuousScores.length) * 100) : null;
   return { results, total, attendanceRate, presentCount, totalSessions: continuousScores.length };
+}
+async function fetchOverridesFor(studentId, period) {
+  try {
+    const { data, error } = await supabaseClient.from("report_overrides").select("comp_index, value").eq("student_id", studentId).eq("period", period);
+    if (error) return null;
+    const ov = {}; (data || []).forEach((r) => (ov[r.comp_index] = Number(r.value)));
+    return ov;
+  } catch (e) { return null; }
+}
+async function fetchStudentResults(studentId, period, raw) {
+  const { data: scores, error } = await supabaseClient
+    .from("session_scores")
+    .select("*, class_sessions!inner(session_kind, period)")
+    .eq("student_id", studentId)
+    .eq("class_sessions.period", period);
+  const safe = error ? [] : (scores || []);
+  const ov = raw ? null : await fetchOverridesFor(studentId, period);
+  return computeResultsFromScores(safe, ov);
 }
 
 function calcSubtotals(results) {
@@ -963,7 +978,7 @@ async function loadClassReportBody(classId, period, classTitle) {
   const { data: students } = await supabaseClient.from("students").select("*").eq("class_id", classId).order("full_name", { ascending: true });
   if (!students || students.length === 0) { body.innerHTML = `<tr><td colspan="10" class="empty-state">ما فيه طلاب بهذا الفصل</td></tr>`; return; }
   const rowsData = await Promise.all(students.map(async (st) => {
-    const r = await fetchStudentResults(st.id, period);
+    const r = await fetchStudentResults(st.id, period, true);
     r.results.forEach((x) => { x.orig = x.avg; });
     return { student: st, results: r.results, total: r.total };
   }));

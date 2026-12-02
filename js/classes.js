@@ -92,28 +92,19 @@ async function loadFollowDash(clsList) {
     .eq("class_sessions.period", period).order("session_id", { ascending: true }).order("student_id", { ascending: true }));
   if (period !== dashPeriod || filter !== dashClassFilter || !document.getElementById("fdBody")) return;
   const clsMap = {}; clsList.forEach((c) => (clsMap[c.id] = c.title));
+  /* نفس مصدر «تقرير الرصد»: متوسطات الحصص + تعديلات التقرير، من 100 */
+  const ovRows = await fetchAllPages(() => supabaseClient.from("report_overrides").select("student_id, comp_index, value").eq("period", period).order("student_id", { ascending: true }));
+  const ovBy = {}; (ovRows || []).forEach((o) => { (ovBy[o.student_id] = ovBy[o.student_id] || {})[o.comp_index] = Number(o.value); });
   const byStudent = {};
   rows.forEach((r) => { (byStudent[r.student_id] = byStudent[r.student_id] || []).push(r); });
   const stats = [];
   students.filter((st) => filter === "all" || st.class_id === filter).forEach((st) => {
-    const mine = byStudent[st.id] || [];
-    let total = 0, max = 0, weakest = null;
-    DASH_COMPS.forEach((comp) => {
-      const rel = mine.filter((r) => {
-        const kind = r.class_sessions && r.class_sessions.session_kind;
-        if (comp.key === "written") return kind === "written_exam";
-        if (comp.key === "practical_exam") return kind === "practical_exam";
-        return kind === "continuous";
-      });
-      const field = (comp.key === "written" || comp.key === "practical_exam") ? "exam_score" : comp.key;
-      const vals = rel.map((r) => r[field]).filter((v) => v !== null && v !== undefined);
-      if (!vals.length) return;
-      const avg = vals.reduce((a, b) => a + Number(b), 0) / vals.length;
-      total += avg; max += comp.target;
-      const ratio = avg / comp.target;
-      if (!weakest || ratio < weakest.ratio) weakest = { label: comp.label, ratio };
-    });
-    if (max > 0) stats.push({ id: st.id, name: st.full_name, cls: clsMap[st.class_id] || "", class_id: st.class_id, total: Math.round(total * 10) / 10, max, pct: Math.round((total / max) * 1000) / 10, weakest: weakest ? weakest.label : "" });
+    const mine = byStudent[st.id] || [], ov = ovBy[st.id];
+    if (!mine.length && !ov) return;
+    const rr = computeResultsFromScores(mine, ov);
+    let weakest = null;
+    rr.results.forEach((c) => { if (!c.count && !c.edited) return; const ratio = c.avg / c.target; if (!weakest || ratio < weakest.ratio) weakest = { label: c.label, ratio }; });
+    stats.push({ id: st.id, name: st.full_name, cls: clsMap[st.class_id] || "", class_id: st.class_id, total: rr.total, max: 100, pct: rr.total, weakest: weakest ? weakest.label : "" });
   });
   if (stats.length === 0) { body.innerHTML = `<div class="empty-state" style="padding:30px;">لا توجد درجات مرصودة في هذه الفترة بعد — ابدأ بإضافة حصة وتسجيل الدرجات.</div>`; return; }
   stats.sort((a, b) => b.pct - a.pct);
