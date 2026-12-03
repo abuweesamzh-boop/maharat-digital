@@ -430,11 +430,15 @@ header{background:linear-gradient(120deg,#DCE6F7,#F7F9FE 60%,#CFDAF0)!important}
 .bkst{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;font-weight:800}.bkst span{border-radius:9px;padding:3px 9px}.bkst .g{background:#DFF5EC;color:#047857}.bkst .m{background:#FFF3DC;color:#8A5A00}.bkst .b{background:#FDE7E7;color:#B91C1C}
 .bkst .ok,.bkst .hn{flex-basis:100%;font-weight:700;padding:8px 10px;border-radius:10px}.bkst .ok{background:#DFF5EC;color:#047857}.bkst .hn{background:#FFF3DC;color:#8A5A00}
 @keyframes bkShake{20%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+.pane.blkmode #runB{display:none}
+.ws.two.bkonly{grid-template-columns:1fr!important}.ws.two.bkonly>.pane:not(:first-child),.ws.two.bkonly>.right{display:none}
+.pane.blkmode .inbox{display:none!important}
+.bkst .gd{flex-basis:100%;background:#EEF4FF;color:#1B3A7A;font-weight:700;padding:8px 10px;border-radius:10px}.bkst .res{margin-top:4px;font-family:'Fira Code',monospace;direction:ltr;text-align:left;font-weight:600}
 </style></head><body>
 <div id="app">
 <header>
  <button class="btn sm ghost" id="menuBtn">☰ التحديات</button>
- <div class="logo"><i>🧪</i><div>معمل المهارات الرقمية<small>إعداد المعلم: فيصل بن تويم الزهراني</small></div></div>
+ <div class="logo"><i>🧪</i><div>معمل المهارات الرقمية<small>إعداد المعلم: فيصل بن تويم الزهراني · نسخة السحب v3</small></div></div>
  <span class="chip" id="syncb"></span>
  <div class="sp"></div>
  <div class="xpbox" id="lvlbox" style="cursor:pointer"><div class="l"><span id="lvl"></span><span id="xpv"></span></div><div class="bar"><b id="xpb"></b></div></div>
@@ -1150,7 +1154,7 @@ function renderWork(){
  else{const wd=WORLDS.find(x=>x.id===c.w);
   const WC={w1:'#1B3A7A',w2:'#B7893A',w3:'#2A5D84',w4:'#2E7D5B',w5:'#44537A',w6:'#8A6420',g2w1:'#1B3A7A',g2w2:'#2A5D84',g2w3:'#B7893A',g2w4:'#2E7D5B',g2w5:'#44537A'};const idx=CH.filter(x=>x.w===c.w).indexOf(c)+1;
   brief=`<div class="brief" style="--c:${WC[c.w]||'#1B3A7A'}"><div class="top"><span class="qn">${idx}</span><h2>${esc(c.title)}</h2><span class="tag ${c.boss?'boss':''}">${wd.icon} ${wd.name}</span><span class="tag">+${c.xp} XP</span>${done(c.id)?`<span class="tag" style="background:#dcfce7;color:#166534">${stars(p.stars)} مكتمل</span>`:''}</div>
-  <div class="story">${c.story}</div><div class="task"><b class="lb">🎯 المطلوب منك</b>${c.task}</div><div class="how"><b class="lb">🛠️ الطريقة</b><span><i>1</i> اسحب الأوامر ورتّبها (أو اكتب الكود)</span><span><i>2</i> اضغط «تشغيل» وشاهد المخرجات</span><span><i>3</i> اضغط «تحقّق من الحل»</span></div>
+  <div class="story">${c.story}</div><div class="task"><b class="lb">🎯 المطلوب منك</b>${c.task}</div><div class="how"><b class="lb">🛠️ الطريقة</b><span><i>1</i> اسحب الأوامر ورتّبها (أو اكتب الكود)</span><span><i>2</i> راقب علامات ✅ ⚠️ ❌ على كل أمر</span><span><i>3</i> عند اكتمال البرنامج الصحيح يُحتسب الحل تلقائياً</span><span><i>+</i> (في وضع الكتابة: «تشغيل» ثم «تحقّق»)</span></div>
   <div class="acts"><button class="btn amber sm" id="hintB">💡 تلميح (${2-Math.min(S.hints,2)} متبقٍ)</button><button class="btn ghost sm" id="solB" style="display:none">👀 عرض الحل (نجمة واحدة فقط)</button><button class="btn ghost sm" id="resetB">↺ إعادة الكود الأصلي</button></div>
   <div class="hint" id="hintBox"></div></div>`}
  const chips=chipsFor(c.lab).map(t=>`<button data-ins="${esc(t)}" onmousedown="event.preventDefault()">${esc(t)}</button>`).join('');
@@ -1218,6 +1222,7 @@ function showSolution(){const c=S.cur;S.sol=true;
 
 /* ---- check ---- */
 async function evalCh(c){
+ if(typeof bkActive==='function'&&bkActive())return bkEval(c);
  if(c.lab==='sheet')return sheetCheck(c.sheet,S.sheetRaw);
  if(!await ensurePy())return null;const code=$('#ed').value;
  if(c.lab==='py')return pyCheck(c,code);
@@ -1334,7 +1339,7 @@ function initBlocks(c){
  pane.insertBefore(host,pane.querySelector('.chips'));
  const mb=document.createElement('button');mb.className='btn ghost sm';mb.id='bkMode';
  pane.querySelector('.ph').insertBefore(mb,pane.querySelector('.ph .sp').nextSibling);
- const setMode=m=>{pane.classList.toggle('blkmode',m==='b');mb.textContent=m==='b'?'⌨️ التبديل للكتابة':'🧩 العودة للسحب';try{localStorage.setItem('lab_mode',m)}catch(e){}};
+ const ws=pane.closest('.ws');const setMode=m=>{pane.classList.toggle('blkmode',m==='b');if(ws)ws.classList.toggle('bkonly',m==='b');mb.textContent=m==='b'?'⌨️ التبديل للكتابة':'🧩 العودة للسحب';try{localStorage.setItem('lab_mode',m)}catch(e){}};
  mb.onclick=()=>setMode(pane.classList.contains('blkmode')?'t':'b');
  setMode(pref==='t'?'t':'b');
  B.placed=[];bkDraw();
@@ -1357,7 +1362,14 @@ function bkDraw(){
  if(!B.placed.length)prog.innerHTML='<div class="bkempty">⬇ اسحب الأوامر إلى هنا</div>';
  $('#bkCnt').textContent=B.placed.length?`(${B.placed.length} من ${B.sol.length})`:`(${B.sol.length} أوامر)`;
  const full=B.placed.length===B.sol.length&&good===B.sol.length;
- $('#bkSt').innerHTML=B.placed.length?`<span class="g">✅ ${good} صحيح</span><span class="m">⚠️ ${mid} في غير مكانه</span><span class="b">❌ ${bad} خاطئ</span>`+(full?'<div class="ok">🎉 البرنامج مكتمل وصحيح — اضغط «تشغيل» ثم «تحقّق من الحل»</div>':bad?'<div class="hn">أزل الأوامر ذات علامة ❌ — فيها خطأ في الكتابة.</div>':mid?'<div class="hn">الأمر صحيح لكن ترتيبه يحتاج تعديل.</div>':''):'';
+ const c=BK.c,tt=c&&c.py&&c.py.tests&&c.py.tests[0],outTxt=(c&&c.lab==='py'&&tt&&tt.out!==undefined&&!(tt.inp&&tt.inp.length))?tt.out:'';
+ let msg='';
+ if(full)msg=`<div class="ok">🎉 أحسنت! برنامجك صحيح${outTxt?`<div class="res">النتيجة: <b>${esc(outTxt)}</b></div>`:''}</div>`;
+ else if(bad)msg='<div class="hn">🛠️ عدّل البرنامج: احذف الأوامر ذات علامة ❌ — فيها خطأ.</div>';
+ else if(mid)msg='<div class="hn">🛠️ عدّل البرنامج: الأوامر صحيحة لكن ترتيبها يحتاج تغيير (⚠️).</div>';
+ else msg='<div class="gd">👍 أحسنت! أوامرك صحيحة حتى الآن — أكمل بقية الأوامر.</div>';
+ $('#bkSt').innerHTML=B.placed.length?`<span class="g">✅ ${good} صحيح</span><span class="m">⚠️ ${mid} في غير مكانه</span><span class="b">❌ ${bad} خاطئ</span>`+msg:'';
+ if(full){if(!B.fired){B.fired=true;setTimeout(()=>{if(bkActive()&&BK.st===B&&B.fired)doCheck()},700)}}else B.fired=false;
  const ed=$('#ed');if(ed){ed.value=B.placed.map(id=>B.tiles.find(t=>t.id===id).t).join('\n');edInput()}
  bkWire()}
 function bkWire(){
@@ -1386,4 +1398,13 @@ function bkDrag(e,el){
   else if(fromProg){const pr2=pool.getBoundingClientRect();if(ev.clientY>=pr2.top-10||true){const o=B.placed.indexOf(id);if(o>=0)B.placed.splice(o,1)}}
   if(ghost)ghost.remove();bkDraw()};
  document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);e.preventDefault()}
+
+function bkActive(){const ed=$('#ed');return !!(BK.st&&ed&&ed.closest('.pane').classList.contains('blkmode'))}
+function bkEval(c){
+ const B=BK.st,t=B.placed.map(id=>B.tiles.find(x=>x.id===id));
+ if(t.length===B.sol.length&&t.every((x,i)=>x.ok&&B.sol[i]===x.t))return {ok:true};
+ if(!t.length)return {ok:false,msg:'لم تضع أي أمر بعد. اسحب الأوامر إلى منطقة «برنامجك».'};
+ if(t.some(x=>!x.ok))return {ok:false,msg:'عدّل البرنامج: فيه أمر خاطئ (علامة ❌). احذفه واختر الأمر الصحيح.'};
+ if(t.some((x,i)=>B.sol[i]!==x.t)&&t.length>=B.sol.length)return {ok:false,msg:'عدّل البرنامج: الأوامر صحيحة لكن ترتيبها يحتاج تغيير (علامة ⚠️).'};
+ return {ok:false,msg:'برنامجك ناقص: أكمل بقية الأوامر الصحيحة ثم رتّبها.'}}
 </script><script src="ui.js"></script></body></html>
