@@ -787,7 +787,14 @@ async function pullReportOverridesFromDb(classId, period) {
     if (error) throw error;
     const ov = {};
     (data || []).forEach((r) => { (ov[r.student_id] = ov[r.student_id] || {})[r.comp_index] = Number(r.value); });
-    try { if (Object.keys(ov).length) localStorage.setItem(reportOverrideKey(classId, period), JSON.stringify(ov)); else localStorage.removeItem(reportOverrideKey(classId, period)); } catch (e) {}
+    try {
+      if (Object.keys(ov).length) localStorage.setItem(reportOverrideKey(classId, period), JSON.stringify(ov));
+      else {
+        /* قاعدة البيانات فارغة: إن وُجدت تعديلات محلية سابقة فارفعها بدل حذفها */
+        const loc = JSON.parse(localStorage.getItem(reportOverrideKey(classId, period)) || "null");
+        if (loc && Object.keys(loc).length) { await pushReportOverridesToDb(classId, period, loc); return; }
+      }
+    } catch (e) {}
     reportSyncOk = true;
   } catch (e) { reportSyncOk = false; }
   updateReportSyncHint();
